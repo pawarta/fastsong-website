@@ -1,0 +1,92 @@
+---
+title: "Domain to IP"
+description: "Quickly resolve any domain name to its IPv4 address. A simple, fast lookup for network troubleshooting and verification."
+keywords:
+  - "domain to IP"
+  - "resolve domain"
+  - "IP lookup"
+  - "DNS resolution"
+  - "find IP address"
+---
+
+{/* repo sync */}
+
+A Domain to IP tool translates a human-readable domain name into its numeric IPv4 address. This is one of the simplest networking diagnostics you can run, and it is often the first step when troubleshooting connectivity, verifying DNS propagation, or checking server locations.
+
+<Card title="Open Domain to IP" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/domain-to-ip.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter the domain">
+    Type the domain you want to resolve, such as `example.com`.
+  </Step>
+  <Step title="Run the lookup">
+    The tool performs a DNS resolution query.
+  </Step>
+  <Step title="View the IP">
+    The returned IPv4 address is shown, along with basic geolocation if available.
+  </Step>
+</Steps>
+
+## Features
+
+- Fast IPv4 resolution for any public domain
+- Optional geolocation hints for the returned IP
+- No setup or account needed
+- Works across mobile and desktop
+
+## Use cases
+
+- Confirming that DNS changes have taken effect
+- Identifying the hosting server location
+- Troubleshooting website connectivity issues
+- Verifying CDN or proxy configuration
+
+## Tips
+
+<Info>
+  Some domains use CDNs or load balancers, which means the resolved IP may vary depending on your geographic location or the current server health.
+</Info>
+
+- If you need IPv6, query AAAA records using the DNS Checker tool.
+- Compare results from different locations to detect geo-load balancing.
+- Use the IP in further network diagnostics like ping or traceroute.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can this resolve subdomains?">
+    Yes. Enter a full subdomain like `mail.example.com` to get its specific IP.
+  </Accordion>
+
+  <Accordion title="Why does the IP change between lookups?">
+    Load balancers, CDNs, and certain DNS configurations rotate IPs for performance and redundancy.
+  </Accordion>
+
+  <Accordion title="Does this show IPv6 addresses?">
+    This tool returns IPv4 by default. For IPv6, use the DNS Checker to query AAAA records.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="DNS Checker" icon="network-wired" href="/tools/dns-checker">
+    Query multiple DNS record types across resolvers.
+  </Card>
+
+  <Card title="Reverse IP Lookup" icon="rotate" href="/tools/reverse-ip-lookup">
+    Discover other domains on the same IP address.
+  </Card>
+
+  <Card title="WHOIS Lookup" icon="magnifying-glass" href="/tools/whois-lookup">
+    Check domain registration and registrar details.
+  </Card>
+
+  <Card title="HTTP Header Checker" icon="code" href="/tools/http-header-checker">
+    Inspect server response headers.
+  </Card>
+</CardGroup>

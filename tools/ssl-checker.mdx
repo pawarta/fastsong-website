@@ -1,0 +1,86 @@
+---
+title: "SSL Checker"
+description: "Verify HTTPS certificates and TLS configuration for any domain to confirm trust, expiry dates, and supported protocols."
+keywords:
+  - "SSL checker"
+  - "TLS check"
+  - "HTTPS certificate"
+  - "certificate expiry"
+  - "security check"
+---
+
+{/* repo sync */}
+
+The SSL Checker tests the HTTPS setup of any public domain. It connects to the server, reads the certificate chain, and reports on validity, expiry, supported TLS versions, and common security settings. Use it to catch expiring certificates, missing intermediates, and weak protocols before they affect visitors.
+
+<Card title="Open SSL Checker" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/ssl-checker.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter a domain">
+    Type the domain name you want to check, such as example.com. Include the port only if it is not 443.
+  </Step>
+  <Step title="Run the check">
+    Click the check button to initiate a TLS handshake from the server.
+  </Step>
+  <Step title="Review the results">
+    Read the certificate details, chain information, and protocol support shown in the report.
+  </Step>
+  <Step title="Address issues">
+    Renew expiring certificates, fix chain gaps, and disable outdated protocols based on the findings.
+  </Step>
+</Steps>
+
+## Features
+
+- Check certificate validity and expiry dates
+- Inspect the full certificate chain for completeness
+- See which TLS versions and cipher suites are supported
+- Detect hostname mismatches and untrusted issuers
+- No account or installation needed
+
+## Tips
+
+- Check both the www and non-www versions of your domain, as they may have different certificates.
+- An incomplete certificate chain is a common cause of warnings on mobile devices and API clients.
+- Plan renewal at least a week before expiry to avoid gaps caused by processing delays.
+- Disable TLS 1.0 and 1.1 if your server still supports them; they are considered outdated.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does my certificate work in some browsers but fail here?">
+    Some browsers can fetch missing intermediate certificates automatically, while other clients cannot. The checker shows exactly what your server sends, which helps reveal chain gaps.
+  </Accordion>
+
+  <Accordion title="Can I check a port other than 443?">
+    Yes. If the HTTPS service runs on a custom port, enter the domain with the port included.
+  </Accordion>
+
+  <Accordion title="Are the results stored or shared?">
+    No. The check reads publicly available certificate data and does not retain your search history.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="HTTPS Checker" icon="lock" href="/tools/http-header-checker">
+    Inspect response headers for security policies.
+  </Card>
+
+  <Card title="Domain Expiry Checker" icon="calendar-xmark" href="/tools/domain-expiry-checker">
+    Check when a domain registration expires.
+  </Card>
+
+  <Card title="Redirect Checker" icon="shuffle" href="/tools/redirect-checker">
+    Trace HTTP redirect chains.
+  </Card>
+
+  <Card title="HTTP Header Checker" icon="server" href="/tools/http-header-checker">
+    View headers returned by any URL.
+  </Card>
+</CardGroup>

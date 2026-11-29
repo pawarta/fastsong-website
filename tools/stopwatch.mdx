@@ -1,0 +1,220 @@
+---
+title: "Stopwatch"
+description: "Use this free online stopwatch to measure elapsed time with start, stop, lap, and reset controls. Track splits and intervals directly in your browser."
+keywords:
+  - "stopwatch"
+  - "online stopwatch"
+  - "lap timer"
+  - "elapsed time tracker"
+  - "interval timer"
+  - "browser stopwatch"
+  - "time measurement"
+  - "split timer"
+---
+
+{/* repo sync */}
+
+The stopwatch is a simple, accurate timer for measuring elapsed time. It includes start, stop, lap, and reset controls so you can track multiple intervals, record split times, and measure durations for workouts, cooking, experiments, presentations, or any activity that needs precise timing.
+
+## Try it
+
+<StopwatchWidget />
+
+## How to use
+
+<Steps>
+  <Step title="Start timing">
+    Press the Start button to begin counting. The display shows elapsed time in minutes, seconds, and milliseconds.
+  </Step>
+  <Step title="Record laps">
+    Press Lap while the stopwatch is running to capture the current time without stopping the timer.
+  </Step>
+  <Step title="Stop and review">
+    Press Stop to pause. Review your lap list to compare intervals and splits.
+  </Step>
+  <Step title="Reset">
+    Press Reset to clear the elapsed time and lap list. This prepares the stopwatch for the next session.
+  </Step>
+</Steps>
+
+## Features
+
+- Start, stop, lap, and reset controls
+- Running display with millisecond precision
+- Lap list with split times and differences
+- Works entirely in the browser
+- No download or installation needed
+
+## Use cases
+
+- Timing sports workouts and running splits
+- Measuring cooking and baking durations
+- Tracking presentation or speech length
+- Recording lap times for experiments or races
+
+## Tips
+
+<Tip>
+  Use lap mode to compare your performance across repeated intervals. The lap list shows how each split compares to the previous one.
+</Tip>
+
+- Keep the browser tab active for the most accurate timing, because background tabs may throttle JavaScript timers.
+- On mobile, prevent the screen from locking during long timing sessions to avoid interruptions.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is the timing accurate?">
+    It is accurate enough for everyday use. For race-certified timing, use dedicated timing hardware.
+  </Accordion>
+
+  <Accordion title="Can I save my lap times?">
+    The browser version displays laps while the page is open. Copy them manually or take a screenshot to keep a record.
+  </Accordion>
+
+  <Accordion title="Does it work offline?">
+    If the page is loaded, the stopwatch timer itself continues to work. However, reloading the page while offline requires cached access.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Countdown Timer" icon="hourglass-half" href="/tools/countdown-timer">
+    Set a timer that counts down to zero with an alert.
+  </Card>
+
+  <Card title="Practice Timer" icon="clock" href="/tools/practice-timer">
+    Structure practice sessions with focused intervals.
+  </Card>
+
+  <Card title="BPM Tap Tempo" icon="hand-pointer" href="/tools/bpm-tap-tempo">
+    Tap along to music to find the beats per minute.
+  </Card>
+
+  <Card title="Age Calculator" icon="cake-candles" href="/tools/age-calculator">
+    Calculate exact age from a birth date.
+  </Card>
+</CardGroup>
+
+export const StopwatchWidget = () => {
+  const [elapsed, setElapsed] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [laps, setLaps] = useState([]);
+  const startTimeRef = useRef(0);
+  const elapsedRef = useRef(0);
+  const rafRef = useRef(null);
+
+  const formatTime = (ms) => {
+    const min = Math.floor(ms / 60000);
+    const sec = Math.floor((ms % 60000) / 1000);
+    const centi = Math.floor((ms % 1000) / 10);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(min)}:${pad(sec)}.${pad(centi)}`;
+  };
+
+  const tick = () => {
+    const now = performance.now();
+    setElapsed(elapsedRef.current + (now - startTimeRef.current));
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const start = () => {
+    startTimeRef.current = performance.now();
+    setRunning(true);
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const stop = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    elapsedRef.current = elapsed;
+    setRunning(false);
+  };
+
+  const lap = () => {
+    setLaps((prev) => {
+      const lastTotal = prev.length > 0 ? prev[0].total : 0;
+      return [{ split: elapsed - lastTotal, total: elapsed }, ...prev];
+    });
+  };
+
+  const reset = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    setElapsed(0);
+    elapsedRef.current = 0;
+    setRunning(false);
+    setLaps([]);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const btn = (label, onClick, disabled, accent) => (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      style={{
+        padding: "10px 16px",
+        borderRadius: 8,
+        border: "1px solid rgba(127,127,127,.35)",
+        background: accent ? "rgba(13,110,253,.15)" : "transparent",
+        color: "inherit",
+        font: "inherit",
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.5 : 1,
+      }}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div
+        style={{
+          fontSize: 36,
+          fontWeight: 700,
+          fontFamily: "monospace",
+          textAlign: "center",
+          padding: "14px 10px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.25)",
+          background: "rgba(127,127,127,.05)",
+        }}
+      >
+        {formatTime(elapsed)}
+      </div>
+      <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+        {!running ? btn("Start", start, false, true) : btn("Stop", stop, false, false)}
+        {btn("Lap", lap, !running, false)}
+        {btn("Reset", reset, false, false)}
+      </div>
+      {laps.length > 0 && (
+        <div style={{ maxHeight: 200, overflow: "auto" }}>
+          <table style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ textAlign: "left" }}>
+                <th style={{ padding: "6px 4px", borderBottom: "1px solid rgba(127,127,127,.25)" }}>Lap</th>
+                <th style={{ padding: "6px 4px", borderBottom: "1px solid rgba(127,127,127,.25)" }}>Split</th>
+                <th style={{ padding: "6px 4px", borderBottom: "1px solid rgba(127,127,127,.25)" }}>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {laps.map((lapItem, i) => (
+                <tr key={i}>
+                  <td style={{ padding: "6px 4px" }}>{laps.length - i}</td>
+                  <td style={{ padding: "6px 4px", fontFamily: "monospace" }}>{formatTime(lapItem.split)}</td>
+                  <td style={{ padding: "6px 4px", fontFamily: "monospace" }}>{formatTime(lapItem.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};

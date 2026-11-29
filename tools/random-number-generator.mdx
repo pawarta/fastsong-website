@@ -1,0 +1,142 @@
+---
+title: "Random number generator"
+description: "Generate random numbers instantly with the FASTSONG random number generator. Set a minimum, maximum, and count to create lists of unique or repeating numbers."
+keywords:
+  - "random number generator"
+  - "randomizer"
+  - "number picker"
+  - "lucky number tool"
+  - "RNG online"
+---
+
+{/* repo sync */}
+
+The FASTSONG random number generator creates lists of numbers within a range you define. Use it for games, raffles, practice drills, or any situation where you need unpredictable values.
+
+<RandomNumberGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Set the range">
+    Enter the minimum and maximum values for the numbers you want to generate.
+  </Step>
+  <Step title="Choose the count">
+    Set how many numbers to produce. For small sets, you can require unique values.
+  </Step>
+  <Step title="Generate">
+    Press the Generate button to create your list. Press again for a new set.
+  </Step>
+</Steps>
+
+## Features
+
+- Custom minimum and maximum bounds
+- Adjustable count of generated numbers
+- Optional unique values mode
+- Quick regeneration with one click
+- No account required
+
+## Tips
+
+<Tip>
+  If you need unique numbers, make sure your range is larger than the count you request. Otherwise the generator may not be able to produce enough unique values.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is the result truly random?">
+    The generator uses a standard browser random function suitable for casual use. It is not cryptographically secure for passwords or high-stakes decisions.
+  </Accordion>
+
+  <Accordion title="Can I generate decimal numbers?">
+    This version focuses on whole integers. For decimals, generate integers in a larger range and divide by 10 or 100 as needed.
+  </Accordion>
+
+  <Accordion title="What happens if the range is too small for unique numbers?">
+    The tool may return duplicates or fewer results than requested if the range cannot satisfy the unique constraint.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Password generator" icon="key" href="/tools/password-generator">
+    Create strong, random passwords with customizable rules.
+  </Card>
+
+  <Card title="UUID generator" icon="fingerprint" href="/tools/uuid-generator">
+    Generate universally unique identifiers instantly.
+  </Card>
+
+  <Card title="Dice roller" icon="dice" href="/tools/random-number-generator">
+    Simulate dice rolls for tabletop games.
+  </Card>
+
+  <Card title="Percentage calculator" icon="calculator" href="/tools/percentage-calculator">
+    Compute percentages and ratios quickly.
+  </Card>
+</CardGroup>
+
+export const RandomNumberGenerator = () => {
+  const [min, setMin] = React.useState(1);
+  const [max, setMax] = React.useState(100);
+  const [count, setCount] = React.useState(5);
+  const [unique, setUnique] = React.useState(true);
+  const [results, setResults] = React.useState([]);
+
+  const generate = () => {
+    const lo = Math.min(min, max);
+    const hi = Math.max(min, max);
+    const n = Math.max(1, Math.min(1000, count));
+    const vals = [];
+    if (unique && hi - lo + 1 >= n) {
+      const pool = [];
+      for (let i = lo; i <= hi; i++) pool.push(i);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      for (let i = 0; i < n; i++) vals.push(pool[i]);
+    } else {
+      for (let i = 0; i < n; i++) {
+        vals.push(Math.floor(Math.random() * (hi - lo + 1)) + lo);
+      }
+    }
+    setResults(vals);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 12, padding: 16, background: 'rgba(127,127,127,.08)', color: 'inherit' }}>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Min
+          <input type="number" value={min} onChange={(e) => setMin(parseInt(e.target.value || 0, 10))} style={{ width: 80, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }} />
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Max
+          <input type="number" value={max} onChange={(e) => setMax(parseInt(e.target.value || 0, 10))} style={{ width: 80, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }} />
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Count
+          <input type="number" min={1} max={1000} value={count} onChange={(e) => setCount(parseInt(e.target.value || 1, 10))} style={{ width: 80, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }} />
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+          <input type="checkbox" checked={unique} onChange={(e) => setUnique(e.target.checked)} />
+          Unique
+        </label>
+      </div>
+      <button type="button" onClick={generate} style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#0d6efd', color: 'white', cursor: 'pointer' }}>Generate</button>
+      {results.length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {results.map((v, i) => (
+              <span key={i} style={{ display: 'inline-block', padding: '6px 10px', borderRadius: 8, background: 'rgba(127,127,127,.12)', fontVariantNumeric: 'tabular-nums' }}>{v}</span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

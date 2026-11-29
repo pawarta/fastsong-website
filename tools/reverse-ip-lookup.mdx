@@ -1,0 +1,92 @@
+---
+title: "Reverse IP Lookup"
+description: "Discover other domains hosted on the same IP address. Useful for shared hosting analysis and network research."
+keywords:
+  - "reverse IP lookup"
+  - "domains on same IP"
+  - "shared hosting check"
+  - "IP to domain"
+  - "neighboring domains"
+---
+
+{/* repo sync */}
+
+A Reverse IP Lookup reveals which other domain names resolve to the same IP address. This is particularly useful when a website is hosted on shared hosting, where many domains sit on a single server. Understanding neighboring domains helps with security research, SEO context, and hosting evaluation.
+
+<Card title="Open Reverse IP Lookup" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/reverse-ip-lookup.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter a domain or IP">
+    Type either a domain name or a known IP address.
+  </Step>
+  <Step title="Run the lookup">
+    The tool resolves the IP and queries databases for associated domains.
+  </Step>
+  <Step title="Review the list">
+    Browse the discovered domains sharing the same IP.
+  </Step>
+</Steps>
+
+## Features
+
+- Query by domain or direct IP address
+- Discover neighboring domains on shared hosting
+- Useful for hosting environment audits
+- Quick, no-signup lookup
+
+## Use cases
+
+- Auditing the hosting environment of your own domain
+- Researching the reputation of shared neighbors
+- Investigating whether a dedicated or shared IP is in use
+- Security assessments and footprinting
+
+## Tips
+
+<Info>
+  Not all domains on an IP will be publicly discoverable. Some may be unindexed, use CDNs that mask the origin IP, or sit behind reverse proxies.
+</Info>
+
+- A dedicated IP usually returns only your domain.
+- Shared hosting can host hundreds of sites on one IP.
+- Use alongside DNS and WHOIS lookups for a fuller picture.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can I find every domain on an IP?">
+    No. Results depend on available data sources and indexing coverage. Some domains may not be detected.
+  </Accordion>
+
+  <Accordion title="Does a reverse lookup reveal private subdomains?">
+    Only if those subdomains are publicly indexed and associated with the IP in lookup databases.
+  </Accordion>
+
+  <Accordion title="Why do results differ between tools?">
+    Different tools use different data sources and update frequencies, which affects comprehensiveness.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Domain to IP" icon="globe" href="/tools/domain-to-ip">
+    Resolve a domain name directly to its IP address.
+  </Card>
+
+  <Card title="DNS Checker" icon="network-wired" href="/tools/dns-checker">
+    Query DNS records across global resolvers.
+  </Card>
+
+  <Card title="WHOIS Lookup" icon="magnifying-glass" href="/tools/whois-lookup">
+    View registration details and name servers.
+  </Card>
+
+  <Card title="HTTP Header Checker" icon="code" href="/tools/http-header-checker">
+    Inspect server headers for any domain.
+  </Card>
+</CardGroup>

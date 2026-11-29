@@ -1,0 +1,146 @@
+---
+title: "URL Encoder"
+description: "Encode and decode URLs and query parameters. Convert special characters to percent-encoded values safely for links, APIs, and web forms."
+keywords:
+  - "URL encoder"
+  - "URL decoder"
+  - "percent encoding"
+  - "query string"
+  - "URL escape"
+  - "web development"
+  - "API tools"
+---
+
+{/* repo sync */}
+
+The URL encoder converts special characters in text into percent-encoded values that are safe to use in URLs and query strings. It also decodes encoded strings back to their original form. This is essential when building links, sending data through APIs, or handling user input in web applications.
+
+## Try it
+
+<URLEncoder />
+
+## How to use
+
+<Steps>
+  <Step title="Enter your text or URL">
+    Paste the string you want to encode or the encoded string you want to decode.
+  </Step>
+  <Step title="Select encode or decode">
+    Choose Encode to convert special characters to percent-encoded values, or Decode to reverse the process.
+  </Step>
+  <Step title="Run the conversion">
+    Click the Run button to see the result instantly.
+  </Step>
+  <Step title="Copy the output">
+    Use the copy button to paste the result into your code, browser address bar, or API request.
+  </Step>
+</Steps>
+
+## Features
+
+- Encode special characters to percent-encoded values
+- Decode percent-encoded strings back to readable text
+- Handles spaces, symbols, and non-ASCII characters
+- Works entirely in the browser
+
+## Tips
+
+<Tip>
+  When building query strings manually, always encode keys and values to prevent broken links and server errors.
+</Tip>
+
+- encodeURIComponent is best for query parameters. encodeURI is better for full URLs because it leaves protocol slashes and colons intact.
+- decodeURIComponent will throw an error on malformed input. The tool catches and displays these errors for you.
+- Some APIs expect plus signs (+) instead of %20 for spaces. Check your API documentation if decoding looks unusual.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What does percent encoding do?">
+    It replaces unsafe ASCII characters with a percent sign (%) followed by two hexadecimal digits so the character can travel safely in a URL.
+  </Accordion>
+
+  <Accordion title="Should I encode the whole URL or just parameters?">
+    Encode only the parameter values or paths that contain user input. Encoding the protocol (https://) or domain will break the link.
+  </Accordion>
+
+  <Accordion title="Does this handle Unicode?">
+    Yes. Non-ASCII characters are encoded as UTF-8 byte sequences, which is the standard behavior for modern browsers and APIs.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Base64 Encoder" icon="code" href="/tools/base64-encoder">
+    Encode and decode Base64 strings.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format and validate JSON data.
+  </Card>
+
+  <Card title="QR Code Generator" icon="qrcode" href="/tools/qr-code-generator">
+    Create QR codes for URLs and text.
+  </Card>
+
+  <Card title="Online Code Editor" icon="code" href="/tools/online-code-editor">
+    Write HTML, CSS, and JavaScript with live preview.
+  </Card>
+</CardGroup>
+
+export const URLEncoder = () => {
+  const [mode, setMode] = useState("encode");
+  const [input, setInput] = useState("https://fastsong.eu.org/?q=hello world");
+  const [output, setOutput] = useState("");
+  const [error, setError] = useState("");
+
+  const run = () => {
+    setError("");
+    try {
+      if (mode === "encode") {
+        setOutput(encodeURIComponent(input));
+      } else {
+        setOutput(decodeURIComponent(input));
+      }
+    } catch (e) {
+      setError(e.message);
+      setOutput("");
+    }
+  };
+
+  const copy = async () => {
+    if (!output) return;
+    try { await navigator.clipboard.writeText(output); } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button type="button" onClick={() => setMode("encode")} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: mode === "encode" ? "rgba(13,110,253,.12)" : "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>Encode</button>
+          <button type="button" onClick={() => setMode("decode")} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: mode === "decode" ? "rgba(13,110,253,.12)" : "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>Decode</button>
+        </div>
+        <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={mode === "encode" ? "Enter text to encode" : "Enter encoded text to decode"}
+          rows={4}
+          style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", fontFamily: "monospace", fontSize: 13, background: "rgba(127,127,127,.08)", color: "inherit", resize: "vertical" }}
+        />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" onClick={run} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", fontSize: 14, cursor: "pointer" }}>Run</button>
+          <button type="button" onClick={copy} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>Copy Output</button>
+        </div>
+        {error && (
+          <div style={{ padding: 10, borderRadius: 8, background: "rgba(220,53,69,.12)", color: "inherit", fontSize: 13 }}>
+            <strong>Error:</strong> {error}
+          </div>
+        )}
+        {output && (
+          <pre style={{ padding: 10, borderRadius: 8, background: "rgba(127,127,127,.12)", fontFamily: "monospace", fontSize: 13, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{output}</pre>
+        )}
+      </div>
+    </div>
+  );
+};

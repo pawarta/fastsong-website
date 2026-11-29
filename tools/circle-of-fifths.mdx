@@ -1,0 +1,191 @@
+---
+title: "Circle of Fifths"
+sidebarTitle: "Circle of Fifths"
+description: "Interactive circle of fifths showing major keys, relative minors, and key signatures to help you understand key relationships in music theory."
+keywords:
+  - "circle of fifths"
+  - "key signatures"
+  - "relative minor"
+  - "music theory"
+  - "major keys"
+  - "chord progression"
+---
+
+{/* repo sync */}
+
+The FASTSONG Circle of Fifths visualizes the relationships between musical keys. The outer ring shows major keys arranged by perfect fifth intervals, while the inner ring shows their relative minors. Clicking any key reveals its number of sharps or flats and its relative minor, helping you understand key signatures and modulations.
+
+## Try it
+
+<CircleOfFifths />
+
+## How to use
+
+<Steps>
+  <Step title="Look at the circle">
+    The outer ring displays all 12 major keys arranged clockwise in ascending perfect fifths.
+  </Step>
+  <Step title="Click a major key">
+    Selecting a key shows its signature (how many sharps or flats) and its relative minor.
+  </Step>
+  <Step title="Explore relative minors">
+    The inner ring lines up each relative minor directly inside its related major key.
+  </Step>
+</Steps>
+
+## Features
+
+- Interactive SVG circle with all 12 major keys and relative minors
+- Click any key to see its signature details
+- Relative minor displayed alongside each major key
+- Visual arrangement by perfect fifths shows key relationships
+- No installation required
+
+## Tips
+
+<Tip>
+  Keys on the right side of the circle use sharps; keys on the left use flats. C major at the top has no sharps or flats.
+</Tip>
+
+- Moving clockwise adds one sharp (or removes a flat) with each step
+- Moving counterclockwise adds one flat (or removes a sharp) with each step
+- Relative minors share the same key signature as their major counterpart but start on a different tonic
+- Adjacent keys on the circle are closely related and make smooth modulations in composition
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is the circle of fifths used for?">
+    Musicians use it to understand key relationships, build chord progressions, remember key signatures, and plan key changes in compositions.
+  </Accordion>
+
+  <Accordion title="Why do some keys have both sharp and flat versions?">
+    Enharmonic keys like F# major and Gb major contain the same pitches but use different notation. The circle typically shows the more common notation.
+  </Accordion>
+
+  <Accordion title="How do I find the relative minor of a major key?">
+    The relative minor is always a minor third (three semitones) below the major key tonic. On the circle, it appears directly inside the major key.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Key Finder" icon="key" href="/tools/key-finder">
+    Identify the key of a song or progression.
+  </Card>
+
+  <Card title="Chord Finder" icon="guitar" href="/tools/chord-finder">
+    Look up chords in any key.
+  </Card>
+
+  <Card title="Scale Finder" icon="sliders" href="/tools/scale-finder">
+    Browse scales and modes.
+  </Card>
+
+  <Card title="Ear Training" icon="headphones" href="/tools/ear-training">
+    Train your ear to hear key centers.
+  </Card>
+</CardGroup>
+
+export const CircleOfFifths = () => {
+  const majors = ["C", "G", "D", "A", "E", "B", "F#", "C#", "Ab", "Eb", "Bb", "F"];
+  const minors = ["Am", "Em", "Bm", "F#m", "C#m", "G#m", "D#m", "A#m", "Fm", "Cm", "Gm", "Dm"];
+  const sigs = [0, 1, 2, 3, 4, 5, 6, 7, -4, -3, -2, -1];
+  const [selected, setSelected] = useState(0);
+
+  const outerR = 110;
+  const innerR = 70;
+  const cx = 140;
+  const cy = 140;
+
+  const angle = (i) => (i - 3) * (Math.PI / 6); // start C at top
+
+  const labelPos = (r, i) => {
+    const a = angle(i);
+    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  };
+
+  const sigText = (s) => {
+    if (s === 0) return "0 sharps/flats";
+    if (s > 0) return `${s} sharp${s > 1 ? "s" : ""}`;
+    return `${Math.abs(s)} flat${Math.abs(s) > 1 ? "s" : ""}`;
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 24, maxWidth: 560 }}>
+      <svg viewBox="0 0 280 280" style={{ width: "100%", display: "block" }}>
+        {/* outer ring segments */}
+        {majors.map((m, i) => {
+          const a1 = angle(i) - Math.PI / 12;
+          const a2 = angle(i) + Math.PI / 12;
+          const x1 = cx + outerR * Math.cos(a1);
+          const y1 = cy + outerR * Math.sin(a1);
+          const x2 = cx + outerR * Math.cos(a2);
+          const y2 = cy + outerR * Math.sin(a2);
+          const largeArc = 0;
+          const isSel = i === selected;
+          return (
+            <g key={`o${i}`} onClick={() => setSelected(i)} style={{ cursor: "pointer" }}>
+              <path
+                d={`M ${cx} ${cy} L ${x1} ${y1} A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2} ${y2} Z`}
+                fill={isSel ? "rgba(13,110,253,.18)" : "rgba(127,127,127,.06)"}
+                stroke={isSel ? "#0d6efd" : "rgba(127,127,127,.3)"}
+                strokeWidth={isSel ? 2 : 1}
+              />
+              <text
+                x={cx + (outerR - 18) * Math.cos(angle(i))}
+                y={cy + (outerR - 18) * Math.sin(angle(i))}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize="13"
+                fontWeight={isSel ? 700 : 500}
+                fill="currentColor"
+              >
+                {m}
+              </text>
+            </g>
+          );
+        })}
+        {/* inner ring segments */}
+        {minors.map((m, i) => {
+          const a1 = angle(i) - Math.PI / 12;
+          const a2 = angle(i) + Math.PI / 12;
+          const x1 = cx + innerR * Math.cos(a1);
+          const y1 = cy + innerR * Math.sin(a1);
+          const x2 = cx + innerR * Math.cos(a2);
+          const y2 = cy + innerR * Math.sin(a2);
+          const largeArc = 0;
+          const isSel = i === selected;
+          return (
+            <g key={`i${i}`} onClick={() => setSelected(i)} style={{ cursor: "pointer" }}>
+              <path
+                d={`M ${cx} ${cy} L ${x1} ${y1} A ${innerR} ${innerR} 0 ${largeArc} 1 ${x2} ${y2} Z`}
+                fill={isSel ? "rgba(13,110,253,.12)" : "rgba(127,127,127,.04)"}
+                stroke={isSel ? "#0d6efd" : "rgba(127,127,127,.2)"}
+                strokeWidth={isSel ? 2 : 1}
+              />
+              <text
+                x={cx + (innerR - 14) * Math.cos(angle(i))}
+                y={cy + (innerR - 14) * Math.sin(angle(i))}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize="11"
+                fontWeight={isSel ? 700 : 400}
+                fill="currentColor"
+              >
+                {m}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <div style={{ textAlign: "center", marginTop: 12, fontSize: 15, fontWeight: 600 }}>
+        {majors[selected]} major &middot; Relative minor: {minors[selected]}
+      </div>
+      <div style={{ textAlign: "center", marginTop: 4, fontSize: 13, opacity: 0.7 }}>
+        Key signature: {sigText(sigs[selected])}
+      </div>
+    </div>
+  );
+};

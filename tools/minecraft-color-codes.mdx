@@ -1,0 +1,201 @@
+---
+title: "Minecraft Color Codes"
+description: "View Minecraft formatting codes and color values. Preview how chat colors, styles, and hex swatches look in-game for servers and plugins."
+keywords:
+  - "Minecraft colors"
+  - "Minecraft formatting"
+  - "color codes"
+  - "chat colors"
+  - "Minecraft server"
+  - "text formatting"
+  - "game design"
+---
+
+{/* repo sync */}
+
+Minecraft uses special formatting codes to change the color and style of text in chat, signs, books, and server messages. Each code starts with the section symbol (§) followed by a single character. Understanding these codes helps server owners, plugin developers, and content creators design better in-game messages and user interfaces.
+
+## Color codes reference
+
+The table below lists all 16 standard Minecraft color codes with their names, HEX values, and in-game IDs.
+
+| Code | Color Name | HEX |
+| --- | --- | --- |
+| §0 | Black | #000000 |
+| §1 | Dark Blue | #0000AA |
+| §2 | Dark Green | #00AA00 |
+| §3 | Dark Aqua | #00AAAA |
+| §4 | Dark Red | #AA0000 |
+| §5 | Dark Purple | #AA00AA |
+| §6 | Gold | #FFAA00 |
+| §7 | Gray | #AAAAAA |
+| §8 | Dark Gray | #555555 |
+| §9 | Blue | #5555FF |
+| §a | Green | #55FF55 |
+| §b | Aqua | #55FFFF |
+| §c | Red | #FF5555 |
+| §d | Light Purple | #FF55FF |
+| §e | Yellow | #FFFF55 |
+| §f | White | #FFFFFF |
+
+## Formatting styles
+
+In addition to colors, Minecraft supports text styles using the same § prefix.
+
+| Code | Style |
+| --- | --- |
+| §k | Obfuscated |
+| §l | Bold |
+| §m | Strikethrough |
+| §n | Underline |
+| §o | Italic |
+| §r | Reset |
+
+## Preview
+
+<MinecraftPreview />
+
+## How to use
+
+<Steps>
+  <Step title="Find your color">
+    Look up the color or style you want from the tables above.
+  </Step>
+  <Step title="Write the code">
+    Insert § followed by the code character directly before the text you want to format.
+  </Step>
+  <Step title="Combine styles">
+    You can combine a color with a style by using both codes in sequence, such as §c§l for bold red text.
+  </Step>
+  <Step title="Reset when needed">
+    Use §r to return to default formatting before the next segment of text.
+  </Step>
+</Steps>
+
+## Tips
+
+<Tip>
+  Some platforms require you to type § using Alt+21 on the numeric keypad, or you can copy and paste the symbol directly.
+</Tip>
+
+- Always place formatting codes immediately before the text they affect.
+- Use §r to avoid color bleeding into later text segments.
+- In JSON text components, use the "color" and "bold" fields instead of § codes.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Where do these codes work?">
+    They work in chat, signs, books, anvils, and server console messages on Java Edition. Bedrock Edition also supports § codes in many places.
+  </Accordion>
+
+  <Accordion title="Can I use multiple styles at once?">
+    Yes. You can combine one color with any number of style codes. The order matters: place the color first, then styles.
+  </Accordion>
+
+  <Accordion title="Why does my text not change color?">
+    Make sure the § symbol is intact and immediately followed by a valid code character. Extra spaces or wrong characters will break formatting.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Color Code Generator" icon="palette" href="/tools/color-code-generator">
+    Pick colors and convert between HEX, RGB, and HSL.
+  </Card>
+
+  <Card title="Online Code Editor" icon="code" href="/tools/online-code-editor">
+    Write and preview code snippets in your browser.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format Minecraft JSON text components cleanly.
+  </Card>
+
+  <Card title="Invisible Character" icon="eye-slash" href="/tools/invisible-character">
+    Copy special blank characters for usernames and formatting.
+  </Card>
+</CardGroup>
+
+export const MinecraftPreview = () => {
+  const colors = [
+    { code: "0", name: "Black", hex: "#000000" },
+    { code: "1", name: "Dark Blue", hex: "#0000AA" },
+    { code: "2", name: "Dark Green", hex: "#00AA00" },
+    { code: "3", name: "Dark Aqua", hex: "#00AAAA" },
+    { code: "4", name: "Dark Red", hex: "#AA0000" },
+    { code: "5", name: "Dark Purple", hex: "#AA00AA" },
+    { code: "6", name: "Gold", hex: "#FFAA00" },
+    { code: "7", name: "Gray", hex: "#AAAAAA" },
+    { code: "8", name: "Dark Gray", hex: "#555555" },
+    { code: "9", name: "Blue", hex: "#5555FF" },
+    { code: "a", name: "Green", hex: "#55FF55" },
+    { code: "b", name: "Aqua", hex: "#55FFFF" },
+    { code: "c", name: "Red", hex: "#FF5555" },
+    { code: "d", name: "Light Purple", hex: "#FF55FF" },
+    { code: "e", name: "Yellow", hex: "#FFFF55" },
+    { code: "f", name: "White", hex: "#FFFFFF" },
+  ];
+
+  const [previewText, setPreviewText] = useState("Hello Minecraft!");
+  const [selectedColor, setSelectedColor] = useState("f");
+  const [bold, setBold] = useState(false);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Preview text
+          <input
+            type="text"
+            value={previewText}
+            onChange={(e) => setPreviewText(e.target.value)}
+            style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", fontSize: 14, background: "rgba(127,127,127,.08)", color: "inherit" }}
+          />
+        </label>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          {colors.map((c) => (
+            <button
+              key={c.code}
+              type="button"
+              onClick={() => setSelectedColor(c.code)}
+              title={c.name}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 6,
+                background: c.hex,
+                border: selectedColor === c.code ? "2px solid #0d6efd" : "1px solid rgba(127,127,127,.35)",
+                cursor: "pointer",
+              }}
+            />
+          ))}
+        </div>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
+          <input type="checkbox" checked={bold} onChange={(e) => setBold(e.target.checked)} />
+          Bold (§l)
+        </label>
+        <div
+          style={{
+            padding: 16,
+            borderRadius: 8,
+            background: "#1a1a2e",
+            color: colors.find((c) => c.code === selectedColor)?.hex || "#FFFFFF",
+            fontWeight: bold ? 700 : 400,
+            fontFamily: "monospace",
+            fontSize: 18,
+            minHeight: 56,
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
+          {previewText || "Preview"}
+        </div>
+        <div style={{ fontSize: 13, opacity: 0.7 }}>
+          Code: §{selectedColor}{bold ? "§l" : ""}{previewText}
+        </div>
+      </div>
+    </div>
+  );
+};

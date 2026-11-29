@@ -1,0 +1,89 @@
+---
+title: "Tuner"
+sidebarTitle: "Tuner"
+description: "Tune your instrument with a chromatic reference visualizer showing pitch names and cents deviation from standard A4 = 440 Hz tuning."
+keywords:
+  - "tuner"
+  - "chromatic tuner"
+  - "instrument tuning"
+  - "A4 440"
+  - "pitch reference"
+  - "online tuner"
+---
+
+{/* repo sync */}
+
+The FASTSONG Tuner provides a chromatic reference for tuning instruments. It displays the detected or selected pitch along with its deviation in cents from standard concert pitch (A4 = 440 Hz). This helps musicians tune guitars, violins, wind instruments, and more without needing a dedicated hardware tuner.
+
+## How to use
+
+<Steps>
+  <Step title="Allow microphone access">
+    Grant microphone permission so the tuner can analyze your instrument's pitch.
+  </Step>
+  <Step title="Play a note">
+    Play a single note on your instrument and watch the display.
+  </Step>
+  <Step title="Adjust until centered">
+    Tune the string or pipe up or down until the indicator is centered and shows the correct note name.
+  </Step>
+</Steps>
+
+## Features
+
+- Chromatic note detection across the audible range
+- Cents deviation display for precise tuning
+- Standard A4 = 440 Hz reference
+- Visual needle or bar indicator
+- No additional hardware required
+
+## Tips
+
+<Tip>
+  Aim for within plus or minus 5 cents of zero for most situations. Orchestral players may need even tighter tolerance depending on the ensemble's standards.
+</Tip>
+
+- Tune in a quiet environment for the most accurate detection
+- Pluck or blow steadily rather than attacking the note aggressively
+- Recheck tuning after playing for a few minutes, as instrument temperature changes affect pitch
+- For guitars, tune up to pitch rather than down when possible to maintain string tension
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does the tuner show the wrong note name?">
+    Make sure you are playing a clear single note. Harmonics, background noise, or very out-of-tune pitches can confuse the detection algorithm.
+  </Accordion>
+
+  <Accordion title="Can I use this for non-standard tunings?">
+    The tuner uses A4 = 440 Hz as its reference. For alternative tunings, you can still use it to tune relative intervals even if the absolute pitch deviates from concert standard.
+  </Accordion>
+
+  <Accordion title="Does the tuner work with all instruments?">
+    It works with most pitched instruments including strings, winds, brass, and voice. Very low or very high fundamental frequencies may be harder to detect accurately.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Pitch Pipe" icon="circle-dot" href="/tools/pitch-pipe">
+    Play reference pitches by ear instead of microphone.
+  </Card>
+
+  <Card title="Note Frequency Calculator" icon="calculator" href="/tools/note-frequency-calculator">
+    Get exact Hz values for any note.
+  </Card>
+
+  <Card title="Metronome" icon="stopwatch" href="/tools/metronome">
+    Practice with steady timing after tuning.
+  </Card>
+
+  <Card title="Ear Training" icon="headphones" href="/tools/ear-training">
+    Develop the ability to tune by ear.
+  </Card>
+</CardGroup>
+
+<Card title="Open Tuner" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/tuner.html">
+  Use the full tool on the FASTSONG website.
+</Card>

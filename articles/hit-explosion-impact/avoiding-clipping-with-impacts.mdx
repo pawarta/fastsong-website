@@ -1,0 +1,107 @@
+---
+title: "Avoiding Clipping With Impacts"
+description: "Learn how to manage loud transients and peaks so your impact sounds stay punchy, clean, and distortion-free in music, trailers, and game audio."
+keywords:
+  - "avoid clipping"
+  - "impact mixing"
+  - "loud transients"
+  - "audio peaks"
+  - "limiter tips"
+  - "sound design mixing"
+  - "clean impacts"
+  - "royalty free sounds"
+  - "FASTSONG"
+  - "audio distortion"
+---
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+<ArticleGallery title="Avoiding Clipping With Impacts" count={4} />
+
+Impact sounds are designed to be loud. Their entire purpose is to peak aggressively and command attention. That same quality makes them one of the most common causes of clipping and distortion in a mix. Learning to manage impact levels without dulling their power is a critical skill for producers, sound designers, and mix engineers.
+
+## Why impacts cause clipping
+
+Clipping happens when an audio signal exceeds the maximum level a system can handle. Impacts naturally possess very high transient peaks. A single uncontrolled boom can push your master bus into the red, introducing harsh digital distortion and rendering your export unusable for broadcast or streaming.
+
+The challenge is that reducing the volume too much removes the punch. The solution lies in managing the peak while preserving the perceived loudness and character of the impact.
+
+## Tools for controlling impact peaks
+
+Several processing techniques help keep impacts clean without sacrificing energy.
+
+- **Limiting:** A limiter sets a strict ceiling on peak level. Fast attack and release settings catch transients immediately. Use transparent limiting to prevent audible pumping.
+- **Clipping:** A clipper shaves off the sharpest transient peaks more aggressively than a limiter. This adds harmonic saturation and can actually increase perceived loudness while controlling the highest spikes.
+- **Compression:** Medium attack compression reduces the dynamic range after the transient, bringing up the body and tail relative to the peak.
+- **Transient shaping:** Dedicated transient designers let you reduce the attack gain independently of the sustain, dialing back the spike while keeping the body intact.
+- **Multiband processing:** Low-end impacts can be processed separately from mid and high frequencies, allowing precise control over the sub-bass rumble without affecting the bright transient.
+
+## A practical mixing workflow
+
+<Steps>
+  <Step title="Set the impact level in context">
+    Place the impact in the full mix rather than soloing it. Loud in isolation does not mean loud in context.
+  </Step>
+  <Step title="Insert a clipper or limiter">
+    Choose a fast, clean limiter or a mild clipper on the impact track or group bus.
+  </Step>
+  <Step title="Dial in the threshold">
+    Lower the threshold until peaks stop exceeding your target maximum, usually minus one to minus three dB true peak.
+  </Step>
+  <Step title="Use sidechain ducking">
+    Route other tracks through a sidechain compressor triggered by the impact so elements briefly dip when the hit lands.
+  </Step>
+  <Step title="Check on multiple systems">
+    Test the mix on headphones, earbuds, laptop speakers, and studio monitors to confirm the impact translates cleanly everywhere.
+  </Step>
+</Steps>
+
+## Headroom and loudness standards
+
+Different platforms have different loudness requirements. Streaming services normalize audio, which can exaggerate clipping if your track is already brick-walled. Keeping around one to two dB of headroom on your master bus gives platforms room to process your audio without introducing distortion.
+
+<Tip>
+  If your impact sounds too quiet after limiting, boost the body with parallel compression or saturation rather than raising the raw peak level.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is the difference between a clipper and a limiter?">
+    A limiter reduces gain above a threshold using gain reduction. A clipper cuts off the waveform directly, adding saturation and sometimes a more aggressive sound.
+  </Accordion>
+
+  <Accordion title="Should I put a limiter on every impact track?">
+    Not necessarily. Group impacts into a bus and place one limiter there. This saves processing power and creates a unified peak behavior.
+  </Accordion>
+
+  <Accordion title="Can I recover a clipped recording?">
+    Mild clipping sometimes can be reduced with declipping plugins, but prevention is always better. Record and mix with proper gain staging from the start.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Impacts demand respect in the mix. Their peaks are powerful, but uncontrolled power leads to distortion and rejection. By using limiting, clipping, compression, and sidechain ducking strategically, you keep your impacts punchy and clean across every playback system. Browse FASTSONG impact sounds to find punchy, professional samples designed for loud, clear mixes.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Layering Impacts" icon="layer-group" href="/articles/hit-explosion-impact/layering-impacts">
+    Manage peaks across multiple stacked impact layers.
+  </Card>
+
+  <Card title="Sub Drops and Booms" icon="arrow-down" href="/articles/hit-explosion-impact/sub-drops-and-booms">
+    Control low-end peaks that often sneak past standard limiters.
+  </Card>
+
+  <Card title="Cinematic Hits for Trailers" icon="film" href="/articles/hit-explosion-impact/cinematic-hits-for-trailers">
+    Mix trailer hits loud and clear without destroying headroom.
+  </Card>
+
+  <Card title="Impact Sounds Explained" icon="waveform-lines" href="/articles/hit-explosion-impact/impact-sounds-explained">
+    Review the structure of impacts and why their transients are so aggressive.
+  </Card>
+</CardGroup>

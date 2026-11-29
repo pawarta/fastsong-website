@@ -1,0 +1,209 @@
+---
+title: "Percentage Calculator"
+description: "Calculate percentages, percentage change, and ratios with this free online percentage calculator. Solve common math problems involving percentages instantly."
+keywords:
+  - "percentage calculator"
+  - "percent calculator"
+  - "percentage change"
+  - "what percent"
+  - "percent of a number"
+  - "online percentage tool"
+  - "ratio calculator"
+  - "math percentage"
+---
+
+{/* repo sync */}
+
+The percentage calculator solves common percentage problems in seconds. It handles three typical questions: what is X percent of Y, X is what percent of Y, and what is the percentage change between two values. It is useful for shopping discounts, tip calculations, grade tracking, and data analysis.
+
+## Try it
+
+Use the calculators below for the three most common percentage problems.
+
+<PercentageCalculator />
+
+## How to use
+
+<Steps>
+  <Step title="Choose a calculation type">
+    Select whether you want to find a percentage of a number, find what percent one number is of another, or calculate percentage change.
+  </Step>
+  <Step title="Enter the values">
+    Fill in the input fields with your numbers. The tool calculates the result automatically.
+  </Step>
+  <Step title="Read and copy the result">
+    Use the output for budgeting, reports, invoices, or homework.
+  </Step>
+</Steps>
+
+## Features
+
+- Three common percentage calculations in one tool
+- Real-time results as you type
+- Simple, no-frills interface
+- Works on any browser or device
+- No need to remember formulas
+
+## Use cases
+
+- Calculating discounts and sale prices
+- Determining tips at restaurants
+- Finding percentage increases in prices or salaries
+- Computing test scores and grade percentages
+
+## Tips
+
+<Tip>
+  To quickly estimate 10 percent of any number, move the decimal point one place to the left. For 20 percent, double that result.
+</Tip>
+
+- For compound percentage changes, apply each change sequentially rather than adding percentages directly.
+- When comparing percentages, make sure both are calculated from the same base value.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How is percentage change calculated?">
+    Percentage change is calculated as (new value minus old value) divided by the old value, then multiplied by 100. A positive result means increase; negative means decrease.
+  </Accordion>
+
+  <Accordion title="Can I calculate reverse percentages?">
+    Yes, the "X is what percent of Y" mode finds what percentage one number represents of another.
+  </Accordion>
+
+  <Accordion title="Does it handle decimal inputs?">
+    Yes, you can enter decimal numbers for precise calculations.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Unit Converter" icon="ruler" href="/tools/unit-converter">
+    Convert between length, weight, and temperature units.
+  </Card>
+
+  <Card title="Age Calculator" icon="cake-candles" href="/tools/age-calculator">
+    Compute exact age in years, months, and days.
+  </Card>
+
+  <Card title="Currency Converter" icon="money-bill" href="/tools/currency-converter">
+    Convert money between currencies using live rates.
+  </Card>
+
+  <Card title="Random Number Generator" icon="shuffle" href="/tools/random-number-generator">
+    Generate random numbers for games, samples, and statistics.
+  </Card>
+</CardGroup>
+
+export const PercentageCalculator = () => {
+  const [mode, setMode] = useState("of");
+  const [a, setA] = useState(20);
+  const [b, setB] = useState(150);
+  const [oldVal, setOldVal] = useState(100);
+  const [newVal, setNewVal] = useState(120);
+
+  const inputStyle = {
+    padding: "10px 12px",
+    borderRadius: 8,
+    border: "1px solid rgba(127,127,127,.35)",
+    fontSize: 16,
+    background: "rgba(127,127,127,.08)",
+    color: "inherit",
+    width: "100%",
+  };
+
+  const resultBox = {
+    padding: "12px 14px",
+    borderRadius: 8,
+    border: "1px solid rgba(127,127,127,.25)",
+    fontSize: 18,
+    background: "rgba(127,127,127,.05)",
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 14 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {[
+          { key: "of", label: "X% of Y" },
+          { key: "is", label: "X is what % of Y" },
+          { key: "change", label: "% change" },
+        ].map((m) => (
+          <button
+            key={m.key}
+            type="button"
+            onClick={() => setMode(m.key)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: mode === m.key ? "rgba(13,110,253,.15)" : "transparent",
+              color: "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "of" && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            What is
+            <input type="number" value={a} onChange={(e) => setA(Number(e.target.value))} style={inputStyle} />
+          </label>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            percent of
+            <input type="number" value={b} onChange={(e) => setB(Number(e.target.value))} style={inputStyle} />
+          </label>
+          <div style={resultBox}>
+            <span style={{ opacity: 0.7, fontSize: 13 }}>Result</span>
+            <div style={{ fontWeight: 600, marginTop: 4 }}>{((a * b) / 100).toLocaleString(undefined, { maximumFractionDigits: 4 })}</div>
+          </div>
+        </div>
+      )}
+
+      {mode === "is" && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            X value
+            <input type="number" value={a} onChange={(e) => setA(Number(e.target.value))} style={inputStyle} />
+          </label>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            is what percent of
+            <input type="number" value={b} onChange={(e) => setB(Number(e.target.value))} style={inputStyle} />
+          </label>
+          <div style={resultBox}>
+            <span style={{ opacity: 0.7, fontSize: 13 }}>Result</span>
+            <div style={{ fontWeight: 600, marginTop: 4 }}>
+              {b === 0 ? "—" : ((a / b) * 100).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "%"}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mode === "change" && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            Old value
+            <input type="number" value={oldVal} onChange={(e) => setOldVal(Number(e.target.value))} style={inputStyle} />
+          </label>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            New value
+            <input type="number" value={newVal} onChange={(e) => setNewVal(Number(e.target.value))} style={inputStyle} />
+          </label>
+          <div style={resultBox}>
+            <span style={{ opacity: 0.7, fontSize: 13 }}>Percentage change</span>
+            <div style={{ fontWeight: 600, marginTop: 4 }}>
+              {oldVal === 0
+                ? "—"
+                : (((newVal - oldVal) / Math.abs(oldVal)) * 100).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "%"}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

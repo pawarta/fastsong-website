@@ -1,0 +1,138 @@
+---
+title: "Unix timestamp converter"
+description: "Convert between Unix timestamps and readable dates with the FASTSONG Unix timestamp converter. A quick helper for developers and anyone working with epoch time."
+keywords:
+  - "Unix timestamp converter"
+  - "epoch time"
+  - "timestamp to date"
+  - "date to timestamp"
+  - "developer tool"
+---
+
+{/* repo sync */}
+
+The FASTSONG Unix timestamp converter translates between machine-friendly Unix timestamps and human-readable dates. It is useful for debugging logs, scheduling scripts, or interpreting API responses.
+
+<UnixTimestampConverter />
+
+## How to use
+
+<Steps>
+  <Step title="Enter a timestamp">
+    Type a Unix timestamp in seconds into the input field to see the UTC and local date.
+  </Step>
+  <Step title="Or enter a date">
+    Use the date and time picker to convert a human-readable moment into a Unix timestamp.
+  </Step>
+  <Step title="Use Now for quick reference">
+    Press the Now button to populate the current moment instantly.
+  </Step>
+</Steps>
+
+## Features
+
+- Converts seconds-based Unix timestamps to ISO and local dates
+- Converts datetime-local input back to a timestamp
+- Now button for the current moment
+- Dual-direction conversion
+- No account required
+
+## Tips
+
+<Tip>
+  Some systems use milliseconds instead of seconds. If your date looks far in the future, try dividing the input by 1000.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is a Unix timestamp?">
+    It is the number of seconds that have elapsed since January 1, 1970, at midnight UTC. It is a common way to store time in databases and APIs.
+  </Accordion>
+
+  <Accordion title="Does this handle milliseconds?">
+    This widget works in seconds. For millisecond timestamps, divide by 1000 before entering.
+  </Accordion>
+
+  <Accordion title="Why do timestamps differ across time zones?">
+    Unix timestamps are always UTC-based. The local date display changes with your time zone, but the underlying timestamp value does not.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Time zone converter" icon="earth-americas" href="/tools/time-zone-converter">
+    Compare local times across major global cities.
+  </Card>
+
+  <Card title="Countdown timer" icon="hourglass-half" href="/tools/countdown-timer">
+    Set a timer for deadlines and practice sessions.
+  </Card>
+
+  <Card title="Stopwatch" icon="stopwatch" href="/tools/stopwatch">
+    Measure elapsed time for tasks.
+  </Card>
+
+  <Card title="JSON formatter" icon="code" href="/tools/json-formatter">
+    Pretty-print JSON data, including timestamps from APIs.
+  </Card>
+</CardGroup>
+
+export const UnixTimestampConverter = () => {
+  const [ts, setTs] = React.useState(Math.floor(Date.now() / 1000));
+  const [dt, setDt] = React.useState(() => {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    return now.toISOString().slice(0, 16);
+  });
+
+  const updateFromTs = (val) => {
+    const n = parseInt(val, 10);
+    if (Number.isNaN(n)) return;
+    setTs(n);
+    const d = new Date(n * 1000);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    setDt(d.toISOString().slice(0, 16));
+  };
+
+  const updateFromDt = (val) => {
+    setDt(val);
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return;
+    setTs(Math.floor(d.getTime() / 1000));
+  };
+
+  const now = () => {
+    const n = Math.floor(Date.now() / 1000);
+    setTs(n);
+    const d = new Date(n * 1000);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    setDt(d.toISOString().slice(0, 16));
+  };
+
+  const iso = new Date(ts * 1000).toISOString();
+  const local = new Date(ts * 1000).toString();
+
+  return (
+    <div className="not-prose" style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 12, padding: 16, background: 'rgba(127,127,127,.08)', color: 'inherit' }}>
+      <label style={{ display: 'block', marginBottom: 10 }}>
+        Unix timestamp (seconds)
+        <input type="number" value={ts} onChange={(e) => updateFromTs(e.target.value)} style={{ display: 'block', marginTop: 6, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }} />
+      </label>
+      <div style={{ marginBottom: 12 }}>
+        <div style={{ fontWeight: 600 }}>UTC (ISO)</div>
+        <code style={{ fontVariantNumeric: 'tabular-nums' }}>{iso}</code>
+      </div>
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontWeight: 600 }}>Local</div>
+        <div>{local}</div>
+      </div>
+      <label style={{ display: 'block', marginBottom: 10 }}>
+        Date and time
+        <input type="datetime-local" value={dt} onChange={(e) => updateFromDt(e.target.value)} style={{ display: 'block', marginTop: 6, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }} />
+      </label>
+      <button type="button" onClick={now} style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#0d6efd', color: 'white', cursor: 'pointer' }}>Now</button>
+    </div>
+  );
+};

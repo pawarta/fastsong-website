@@ -1,0 +1,226 @@
+---
+title: "Metronome"
+sidebarTitle: "Metronome"
+description: "A browser-based metronome with adjustable BPM, start and stop controls, and accented first beats to help you practice with steady timing."
+keywords:
+  - "metronome"
+  - "BPM"
+  - "tempo"
+  - "beat keeper"
+  - "practice tool"
+  - "timing"
+---
+
+{/* repo sync */}
+
+The FASTSONG Metronome helps you keep steady time while practicing. Set any tempo between 40 and 240 beats per minute, start the click, and hear a clear accent on the first beat of each measure. It uses the Web Audio API for precise timing, making it suitable for serious practice sessions.
+
+## Try it
+
+<Metronome />
+
+## How to use
+
+<Steps>
+  <Step title="Set the tempo">
+    Use the slider or type a BPM value between 40 and 240.
+  </Step>
+  <Step title="Start the metronome">
+    Click **Start** to begin the click track.
+  </Step>
+  <Step title="Practice along">
+    Play along with the beat. Beat 1 of each 4-beat measure carries an accent.
+  </Step>
+  <Step title="Stop when finished">
+    Click **Stop** to silence the metronome.
+  </Step>
+</Steps>
+
+## Features
+
+- BPM range from 40 to 240 beats per minute
+- Precise Web Audio API scheduling
+- Accent on beat 1 of each 4/4 measure
+- Responsive slider and number input
+- Runs entirely in the browser without installation
+
+## Tips
+
+<Tip>
+  Start at a slower tempo than you think you need. It is easier to build speed gradually while maintaining accuracy than to slow down from a rushed pace.
+</Tip>
+
+- Use the metronome for scales and arpeggios to develop even timing
+- Try placing beats on the offbeats to work on syncopation
+- Practice at different subdivisions by mentally grouping the clicks differently
+- Subdivide difficult passages at half speed, then build up
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does the metronome use Web Audio API instead of setInterval?">
+    The Web Audio API handles precise audio scheduling at the system level, avoiding timing drift that occurs with JavaScript timers like setInterval.
+  </Accordion>
+
+  <Accordion title="Can I change the time signature?">
+    The widget uses a 4/4 measure accent pattern. For other time signatures, use the base tempo and count mentally until additional features become available.
+  </Accordion>
+
+  <Accordion title="What should I do if the clicks sound uneven?">
+    Close other browser tabs consuming CPU resources and make sure your device is not in low power mode, which can throttle timers and audio playback.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="BPM Tap Tempo" icon="hand-pointer" href="/tools/bpm-tap-tempo">
+    Find the tempo of any song by tapping.
+  </Card>
+
+  <Card title="Tempo Delay Calculator" icon="gauge-high" href="/tools/tempo-delay-calculator">
+    Convert BPM to delay times for effects.
+  </Card>
+
+  <Card title="Practice Timer" icon="clock" href="/tools/practice-timer">
+    Time your focused practice sessions.
+  </Card>
+
+  <Card title="Drum Machine" icon="drum-steelpan" href="/tools/drum-machine">
+    Program drum patterns instead of a simple click.
+  </Card>
+</CardGroup>
+
+export const Metronome = () => {
+  const [bpm, setBpm] = useState(120);
+  const [running, setRunning] = useState(false);
+  const [beat, setBeat] = useState(0);
+  const audioCtxRef = useRef(null);
+  const nextNoteTimeRef = useRef(0);
+  const beatCountRef = useRef(0);
+  const timerRef = useRef(null);
+
+  const scheduleClick = (time, accent) => {
+    if (!audioCtxRef.current) return;
+    const ctx = audioCtxRef.current;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.value = accent ? 1000 : 800;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(time);
+    gain.gain.setValueAtTime(accent ? 0.3 : 0.15, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+    osc.stop(time + 0.06);
+  };
+
+  const scheduler = () => {
+    if (!audioCtxRef.current) return;
+    const ctx = audioCtxRef.current;
+    const lookahead = 0.1;
+    while (nextNoteTimeRef.current < ctx.currentTime + lookahead) {
+      const currentBeat = beatCountRef.current % 4;
+      scheduleClick(nextNoteTimeRef.current, currentBeat === 0);
+      const secondsPerBeat = 60.0 / bpm;
+      nextNoteTimeRef.current += secondsPerBeat;
+      beatCountRef.current += 1;
+      setBeat(currentBeat);
+    }
+    timerRef.current = setTimeout(scheduler, 25);
+  };
+
+  const start = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    nextNoteTimeRef.current = ctx.currentTime + 0.05;
+    beatCountRef.current = 0;
+    setRunning(true);
+    scheduler();
+  };
+
+  const stop = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
+    setRunning(false);
+    setBeat(0);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 24, maxWidth: 480 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 20 }}>
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            style={{
+              width: 18,
+              height: 18,
+              borderRadius: "50%",
+              background: running && beat === i ? "#0d6efd" : "rgba(127,127,127,.25)",
+              transition: "background 0.05s",
+            }}
+          />
+        ))}
+      </div>
+      <div style={{ textAlign: "center", fontSize: 42, fontWeight: 700, fontVariantNumeric: "tabular-nums", marginBottom: 20 }}>
+        {bpm} <span style={{ fontSize: 16, fontWeight: 400, opacity: 0.7 }}>BPM</span>
+      </div>
+      <label style={{ display: "grid", gap: 8, marginBottom: 20, fontSize: 14 }}>
+        Tempo
+        <input
+          type="range"
+          min={40}
+          max={240}
+          value={bpm}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            setBpm(v);
+          }}
+          style={{ width: "100%" }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
+        <button
+          type="button"
+          onClick={start}
+          disabled={running}
+          style={{
+            padding: "10px 24px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: running ? "rgba(127,127,127,.12)" : "#0d6efd",
+            color: running ? "inherit" : "#fff",
+            font: "inherit",
+            cursor: running ? "not-allowed" : "pointer",
+          }}
+        >
+          Start
+        </button>
+        <button
+          type="button"
+          onClick={stop}
+          style={{
+            padding: "10px 24px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: "rgba(127,127,127,.08)",
+            color: "inherit",
+            font: "inherit",
+            cursor: "pointer",
+          }}
+        >
+          Stop
+        </button>
+      </div>
+    </div>
+  );
+};

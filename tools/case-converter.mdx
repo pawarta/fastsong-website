@@ -1,0 +1,158 @@
+---
+title: "Case Converter"
+description: "Convert text between uppercase, lowercase, title case, camelCase, snake_case, and kebab-case. Format strings for code, documents, and design."
+keywords:
+  - "case converter"
+  - "uppercase"
+  - "lowercase"
+  - "title case"
+  - "camelCase"
+  - "snake_case"
+  - "kebab-case"
+---
+
+{/* repo sync */}
+
+The case converter transforms text between common casing styles. You can convert to uppercase, lowercase, title case, camelCase, snake_case, and kebab-case with a single click. It is useful for formatting variable names, headings, file names, and any text that needs consistent casing.
+
+## Try it
+
+<CaseConverter />
+
+## How to use
+
+<Steps>
+  <Step title="Paste your text">
+    Enter the text you want to convert into the input area.
+  </Step>
+  <Step title="Pick a format">
+    Click the button for the case style you need: uppercase, lowercase, title case, camelCase, snake_case, or kebab-case.
+  </Step>
+  <Step title="Copy the result">
+    The converted text appears instantly. Copy it to your clipboard.
+  </Step>
+  <Step title="Reuse">
+    Edit the original text and convert again without reloading the page.
+  </Step>
+</Steps>
+
+## Features
+
+- Six common case styles in one tool
+- Real-time conversion with a single click
+- Works with any language and special characters
+- No account or upload required
+
+## Tips
+
+<Tip>
+  Use camelCase for JavaScript variables, snake_case for Python, and kebab-case for CSS class names and URLs.
+</Tip>
+
+- Title case capitalizes the first letter of each major word. Articles and short prepositions may remain lowercase depending on the style guide.
+- snake_case and kebab-case replace spaces with underscores or hyphens and convert to lowercase.
+- camelCase removes spaces and capitalizes each word after the first.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does it handle punctuation?">
+    Punctuation is generally preserved. For code-oriented cases like camelCase and snake_case, punctuation may be removed or replaced with separators.
+  </Accordion>
+
+  <Accordion title="Can I convert multiple lines?">
+    Yes. The tool works on any amount of text, including multi-line paragraphs and lists.
+  </Accordion>
+
+  <Accordion title="Is title case always the same?">
+    Different style guides have different rules for title case. This tool uses a common convention that capitalizes most words.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Word Counter" icon="calculator" href="/tools/word-counter">
+    Count words, characters, sentences, and reading time.
+  </Card>
+
+  <Card title="Invisible Character" icon="eye-slash" href="/tools/invisible-character">
+    Copy special blank characters for formatting.
+  </Card>
+
+  <Card title="Lorem Ipsum Generator" icon="align-left" href="/tools/lorem-ipsum-generator">
+    Generate placeholder text to practice conversions.
+  </Card>
+
+  <Card title="Markdown Previewer" icon="markdown" href="/tools/markdown-previewer">
+    Preview how your formatted text looks in Markdown.
+  </Card>
+</CardGroup>
+
+export const CaseConverter = () => {
+  const [text, setText] = useState("hello fastsong world");
+  const [output, setOutput] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const toUpper = (s) => s.toUpperCase();
+  const toLower = (s) => s.toLowerCase();
+  const toTitle = (s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  const toCamel = (s) => s.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (_, c) => c.toUpperCase());
+  const toSnake = (s) => s.trim().replace(/[\s\-]+/g, "_").replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+  const toKebab = (s) => s.trim().replace(/[\s_]+/g, "-").replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+
+  const convert = (fn) => {
+    setOutput(fn(text));
+    setCopied(false);
+  };
+
+  const copy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Type or paste text here..."
+          rows={4}
+          style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", fontSize: 14, background: "rgba(127,127,127,.08)", color: "inherit", resize: "vertical" }}
+        />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {[
+            { label: "UPPER", fn: toUpper },
+            { label: "lower", fn: toLower },
+            { label: "Title Case", fn: toTitle },
+            { label: "camelCase", fn: toCamel },
+            { label: "snake_case", fn: toSnake },
+            { label: "kebab-case", fn: toKebab },
+          ].map((btn) => (
+            <button
+              key={btn.label}
+              type="button"
+              onClick={() => convert(btn.fn)}
+              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", fontSize: 13, cursor: "pointer" }}
+            >
+              {btn.label}
+            </button>
+          ))}
+        </div>
+        {output && (
+          <div style={{ display: "grid", gap: 8 }}>
+            <pre style={{ padding: 10, borderRadius: 8, background: "rgba(127,127,127,.12)", fontFamily: "monospace", fontSize: 14, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{output}</pre>
+            <button type="button" onClick={copy} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", fontSize: 14, cursor: "pointer", width: "fit-content" }}>
+              {copied ? "Copied" : "Copy Result"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

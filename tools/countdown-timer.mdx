@@ -1,0 +1,158 @@
+---
+title: "Countdown timer"
+description: "Use the FASTSONG countdown timer to set minutes and seconds, start or pause a session, and hear a beep when time reaches zero. Great for practice and productivity."
+keywords:
+  - "countdown timer"
+  - "online timer"
+  - "music practice timer"
+  - "session timer"
+  - "pomodoro timer"
+---
+
+{/* repo sync */}
+
+The FASTSONG countdown timer helps you stay focused during practice sessions, recording takes, or any timed activity. Enter minutes and seconds, start the timer, and it will alert you when time is up.
+
+<CountdownTimer />
+
+## How to use
+
+<Steps>
+  <Step title="Set the duration">
+    Enter the number of minutes and seconds you want to count down from. Use zero for either field if you only need one unit.
+  </Step>
+  <Step title="Press Start">
+    Tap the Start button to begin counting down. The display shows the remaining time in mm:ss format.
+  </Step>
+  <Step title="Pause or reset">
+    Use Pause to freeze the timer and Resume to continue. Press Reset to clear the display and enter a new duration.
+  </Step>
+  <Step title="Wait for the alert">
+    When the timer reaches zero, a short beep plays to let you know the session is complete.
+  </Step>
+</Steps>
+
+## Features
+
+- Simple minute and second inputs
+- Start, pause, resume, and reset controls
+- Large mm:ss display that is easy to read
+- Short audio beep at zero using the browser AudioContext
+- No account or data storage required
+
+## Tips
+
+<Tip>
+  Keep the browser tab open and active for the most reliable countdown. Background tabs may throttle timers on some devices.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why did I not hear a sound at zero?">
+    Browsers sometimes block auto-playing audio until you interact with the page. Starting the timer with a click usually allows the beep to play.
+  </Accordion>
+
+  <Accordion title="Can I set hours instead of minutes?">
+    The tool uses minutes and seconds. For durations over 60 minutes, enter the total minutes in the minutes field.
+  </Accordion>
+
+  <Accordion title="Does the timer keep running if I switch tabs?">
+    It tries to keep running, but some browsers slow down inactive tabs. For critical timing needs, keep the tab visible.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Practice timer" icon="clock" href="/tools/practice-timer">
+    A dedicated timer for structured music practice sessions.
+  </Card>
+
+  <Card title="Stopwatch" icon="stopwatch" href="/tools/stopwatch">
+    Count up instead of down for open-ended timing.
+  </Card>
+
+  <Card title="Metronome" icon="music" href="/tools/metronome">
+    Keep a steady tempo while you practice with a beat generator.
+  </Card>
+
+  <Card title="BPM tap tempo" icon="hand-pointer" href="/tools/bpm-tap-tempo">
+    Tap along to a song to find its beats per minute.
+  </Card>
+</CardGroup>
+
+export const CountdownTimer = () => {
+  const [mins, setMins] = React.useState(5);
+  const [secs, setSecs] = React.useState(0);
+  const [left, setLeft] = React.useState(300);
+  const [running, setRunning] = React.useState(false);
+  const intervalRef = React.useRef(null);
+
+  const beep = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      gain.gain.value = 0.1;
+      osc.start();
+      osc.stop(ctx.currentTime + 0.15);
+    } catch {}
+  };
+
+  React.useEffect(() => {
+    if (!running) return;
+    intervalRef.current = setInterval(() => {
+      setLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(intervalRef.current);
+          setRunning(false);
+          beep();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(intervalRef.current);
+  }, [running]);
+
+  const start = () => {
+    if (left === 0) setLeft(mins * 60 + secs);
+    setRunning(true);
+  };
+
+  const reset = () => {
+    setRunning(false);
+    setLeft(mins * 60 + secs);
+  };
+
+  const fmt = (n) => String(n).padStart(2, '0');
+  const displayMins = Math.floor(left / 60);
+  const displaySecs = left % 60;
+
+  return (
+    <div className="not-prose" style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 12, padding: 16, background: 'rgba(127,127,127,.08)', color: 'inherit' }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Minutes
+          <input type="number" min={0} max={999} value={mins} onChange={(e) => { const v = parseInt(e.target.value || 0, 10); setMins(v); if (!running) setLeft(v * 60 + secs); }} style={{ width: 70, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }} />
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Seconds
+          <input type="number" min={0} max={59} value={secs} onChange={(e) => { const v = parseInt(e.target.value || 0, 10); setSecs(v); if (!running) setLeft(mins * 60 + v); }} style={{ width: 70, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }} />
+        </label>
+      </div>
+      <div style={{ fontSize: 48, fontVariantNumeric: 'tabular-nums', fontWeight: 700, margin: '12px 0', color: 'inherit' }}>
+        {fmt(displayMins)}:{fmt(displaySecs)}
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button type="button" onClick={start} disabled={running} style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#0d6efd', color: 'white', cursor: running ? 'not-allowed' : 'pointer', opacity: running ? 0.7 : 1 }}>Start</button>
+        <button type="button" onClick={() => setRunning(false)} disabled={!running} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit', cursor: running ? 'pointer' : 'not-allowed', opacity: running ? 1 : 0.7 }}>Pause</button>
+        <button type="button" onClick={reset} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit', cursor: 'pointer' }}>Reset</button>
+      </div>
+    </div>
+  );
+};

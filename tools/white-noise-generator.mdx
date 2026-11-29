@@ -1,0 +1,239 @@
+---
+title: "White Noise Generator"
+description: "Generate white, pink, and brown noise in your browser. Use the interactive generator for focus, sleep, audio masking, and sound calibration."
+keywords:
+  - "white noise"
+  - "pink noise"
+  - "brown noise"
+  - "noise generator"
+  - "focus sound"
+  - "sleep audio"
+  - "audio masking"
+  - "FASTSONG"
+---
+
+{/* repo sync */}
+
+White noise contains all audible frequencies at equal energy. Pink noise balances energy per octave, and brown noise emphasizes low frequencies. Each type has practical uses in focus, relaxation, audio testing, and acoustic masking.
+
+## Try it
+
+<NoiseGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Pick a noise color">
+    Select white, pink, or brown noise.
+  </Step>
+  <Step title="Set the volume">
+    Adjust to a comfortable level.
+  </Step>
+  <Step title="Press Play">
+    Start the noise. Press Stop when you are done.
+  </Step>
+</Steps>
+
+## Features
+
+- Three noise colors: white, pink, and brown
+- Browser-based generation using AudioBuffer
+- Adjustable volume control
+- No files to download or upload
+
+## Tips
+
+- White noise masks a wide range of sounds and is useful for studying in noisy environments.
+- Pink noise is common in audio calibration because it sounds balanced across the spectrum.
+- Brown noise has a deep, rumbling quality many people prefer for sleep and relaxation.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is it safe to sleep with noise playing?">
+    Keep volume low and use a sleep timer if available. Prolonged loud listening can fatigue hearing over time.
+  </Accordion>
+
+  <Accordion title="What is the difference between white, pink, and brown noise?">
+    White noise has equal energy at every frequency. Pink noise has equal energy per octave, so it sounds softer at high frequencies. Brown noise has more low-frequency energy and sounds deeper.
+  </Accordion>
+
+  <Accordion title="Can I use this for audio equipment testing?">
+    Yes. Pink noise is often used to test speaker frequency response and room acoustics.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Tone Generator" icon="wave-square" href="/tools/tone-generator">
+  </Card>
+
+  <Card title="Audio Normalizer" icon="waveform-lines" href="/tools/audio-normalizer">
+  </Card>
+
+  <Card title="Volume Booster" icon="volume-high" href="/tools/volume-booster">
+  </Card>
+
+  <Card title="Audio Speed Changer" icon="gauge" href="/tools/audio-speed-changer">
+  </Card>
+</CardGroup>
+
+export const NoiseGenerator = () => {
+  const [color, setColor] = React.useState("white");
+  const [volume, setVolume] = React.useState(0.3);
+  const [playing, setPlaying] = React.useState(false);
+  const ctxRef = React.useRef(null);
+  const nodeRef = React.useRef(null);
+  const gainRef = React.useRef(null);
+
+  const makeBuffer = (ctx, type) => {
+    const rate = ctx.sampleRate;
+    const seconds = 5;
+    const frames = rate * seconds;
+    const buffer = ctx.createBuffer(1, frames, rate);
+    const data = buffer.getChannelData(0);
+    if (type === "white") {
+      for (let i = 0; i < frames; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    } else if (type === "pink") {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < frames; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+        data[i] *= 0.11;
+        b6 = white * 0.115926;
+      }
+    } else if (type === "brown") {
+      let lastOut = 0;
+      for (let i = 0; i < frames; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + (0.02 * white)) / 1.02;
+        lastOut *= 3.5;
+        data[i] = lastOut;
+      }
+    }
+    return buffer;
+  };
+
+  const startNoise = () => {
+    if (playing) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const buffer = makeBuffer(ctx, color);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+    ctxRef.current = ctx;
+    nodeRef.current = source;
+    gainRef.current = gain;
+    setPlaying(true);
+  };
+
+  const stopNoise = () => {
+    if (nodeRef.current) {
+      try { nodeRef.current.stop(); } catch (e) {}
+    }
+    if (ctxRef.current) {
+      try { ctxRef.current.close(); } catch (e) {}
+    }
+    nodeRef.current = null;
+    ctxRef.current = null;
+    gainRef.current = null;
+    setPlaying(false);
+  };
+
+  React.useEffect(() => {
+    return () => { stopNoise(); };
+  }, []);
+
+  React.useEffect(() => {
+    if (gainRef.current) {
+      gainRef.current.gain.value = volume;
+    }
+  }, [volume]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, background: "rgba(127,127,127,.08)", color: "inherit" }}>
+      <div style={{ marginBottom: 12, fontWeight: 600 }}>Interactive Noise Generator</div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6 }}>Noise color</label>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {["white","pink","brown"].map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setColor(c)}
+              style={{
+                padding: "6px 10px",
+                borderRadius: 8,
+                border: "1px solid rgba(127,127,127,.35)",
+                background: color === c ? "#0d6efd" : "transparent",
+                color: color === c ? "#fff" : "inherit",
+                cursor: "pointer",
+                textTransform: "capitalize"
+              }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6 }}>Volume</label>
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={volume}
+          onChange={(e) => setVolume(Number(e.target.value))}
+          style={{ width: "100%" }}
+        />
+      </div>
+      <div style={{ display: "flex", gap: 10 }}>
+        <button
+          type="button"
+          onClick={startNoise}
+          disabled={playing}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: playing ? "rgba(127,127,127,.2)" : "#0d6efd",
+            color: playing ? "inherit" : "#fff",
+            cursor: playing ? "not-allowed" : "pointer"
+          }}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          onClick={stopNoise}
+          disabled={!playing}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: !playing ? "rgba(127,127,127,.2)" : "#0d6efd",
+            color: !playing ? "inherit" : "#fff",
+            cursor: !playing ? "not-allowed" : "pointer"
+          }}
+        >
+          Stop
+        </button>
+      </div>
+    </div>
+  );
+};

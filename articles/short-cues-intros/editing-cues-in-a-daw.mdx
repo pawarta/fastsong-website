@@ -1,0 +1,136 @@
+---
+title: "Editing Cues in a DAW"
+description: "Learn how to edit short music cues in your DAW with markers, hit points, tempo grids and export workflows tailored for media and broadcast."
+keywords:
+  - "DAW editing"
+  - "music cue editing"
+  - "hit points"
+  - "tempo track"
+  - "export stems"
+  - "media music"
+  - "spotting cues"
+  - "audio editing"
+---
+
+Editing short music cues in a digital audio workstation requires precision. Unlike full songs, cues must align exactly with visual events, fit strict time limits, and remain flexible for editors who may need shorter or longer versions later. This article covers the practical workflow for editing cues in a DAW, from spotting to final export.
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+<ArticleGallery title="Editing Cues in a DAW" count={4} />
+
+## Setting up your session for cue editing
+
+Before you write a single note, configure your DAW session for the project requirements. For media work, this usually means checking the frame rate, sample rate, and timecode format requested by the client or the video editor.
+
+- Set the project sample rate to 48 kHz if the deliverable is for video.
+- Match the session frame rate to the source video: 24, 25, or 29.97 fps.
+- Enable timecode display so you can spot to exact frames.
+
+Working at the wrong frame rate can cause your music to drift out of sync after several minutes of playback.
+
+## Spotting and placing markers
+
+Spotting is the process of identifying where music starts, stops, and hits key moments. In a DAW, this is done with markers.
+
+<Steps>
+  <Step title="Import the video reference">
+    Load the video into your DAW and lock it to the timeline so it does not shift.
+  </Step>
+  <Step title="Watch and mark hit points">
+    Create markers at every visual event that needs a musical accent: cuts, text reveals, logos, and scene changes.
+  </Step>
+  <Step title="Label each marker clearly">
+    Use short descriptive names such as "Logo Hit" or "Transition Cut" so they remain readable in the marker lane.
+  </Step>
+</Steps>
+
+Some DAWs allow you to export marker lists as text. This helps when sending notes to other team members.
+
+## Working with tempo and meter
+
+Short cues benefit from a stable tempo, especially if the video editor needs to loop or extend the music later. If the cue must stretch across multiple scenes, consider using tempo changes.
+
+| Approach | Best for | Risk |
+| --- | --- | --- |
+| Fixed tempo | Single-scene cues, looping | None |
+| Tempo map | Complex scene shifts | Drift in exports |
+| Time signatures | Syncopated hits, odd bars | Confusion for editors |
+
+If you write a tempo map, make sure to commit a "printed" audio version for the editor. Not all editing systems read DAW tempo data.
+
+## Building alternate versions
+
+Professional cue libraries and custom media jobs often request multiple versions of the same music. Editing these inside the same DAW session keeps everything organized.
+
+<Steps>
+  <Step title="Create a main cue">
+    Produce the full-length version first, using all your markers and hit points.
+  </Step>
+  <Step title="Duplicate the session or track">
+    Build a short sting or ident version by trimming the ending or simplifying the arrangement.
+  </Step>
+  <Step title="Export stems for flexibility">
+    Render separate files for melody, drums, bass, and effects so editors can mix around dialogue.
+  </Step>
+</Steps>
+
+<Tip>
+  Color-code your tracks by version. For example, blue tracks for the full cue and green tracks for the sting. This makes it easier to find what you need during a fast turnaround.
+</Tip>
+
+## Export and delivery settings
+
+Delivering the wrong file format can delay a project. For most media and broadcast work, follow these standards:
+
+- **Format**: WAV or AIFF, uncompressed.
+- **Bit depth**: 24-bit.
+- **Sample rate**: 48 kHz for video; 44.1 kHz for music-only releases.
+- **Loudness**: Match the broadcaster spec if available; otherwise aim for a clean peak around -1 dBTP with comfortable integrated loudness.
+
+Export a "master" stereo mix plus individual stem groups. This gives the editor maximum flexibility while preserving your original balance.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Should I edit cues to sample accuracy or frame accuracy?">
+    Frame accuracy is usually sufficient for video. Sample accuracy matters more when layering many audio files tightly in a dense mix.
+  </Accordion>
+
+  <Accordion title="What is a good DAW for editing short music cues?">
+    Many composers use Logic Pro, Cubase, Reaper, or Pro Tools. Choose the one that fits your scoring and mixing workflow best.
+  </Accordion>
+
+  <Accordion title="How do I deal with video files that change during production?">
+    Always request a "locked picture" before finalizing music. If changes happen, import the new video into a fresh track and use your existing marker list as a guide.
+  </Accordion>
+
+  <Accordion title="Is it better to compose in MIDI or audio?">
+    MIDI provides flexibility for changes, but many composers commit to audio once the cue is approved to reduce session size and avoid plugin errors later.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Editing music cues in a DAW is a balance between creativity and technical precision. Markers, organized sessions, and proper export formats turn a creative idea into a deliverable product that fits perfectly into a media timeline. With these habits in place, you can work faster and give editors exactly what they need.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Timing Cues to Video" icon="clock" href="/articles/short-cues-intros/timing-cues-to-video">
+    Learn how to synchronize every musical hit point with visual action.
+  </Card>
+
+  <Card title="Short Cues for Games" icon="gamepad" href="/articles/short-cues-intros/short-cues-for-games">
+    Discover how interactive media uses short music cues for gameplay and UI.
+  </Card>
+
+  <Card title="Outro Music Ideas" icon="arrow-right" href="/articles/short-cues-intros/outro-music-ideas">
+    Find approaches for writing short cues that end videos cleanly and memorably.
+  </Card>
+
+  <Card title="Transitions and Bumpers" icon="right-left" href="/articles/short-cues-intros/transitions-and-bumpers">
+    Explore the sound design and music behind broadcast transitions and bumpers.
+  </Card>
+</CardGroup>

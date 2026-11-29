@@ -1,0 +1,144 @@
+---
+title: "Mixing Ambience Under Dialogue"
+description: "Balance background sound with speech so your dialogue stays clear while scenes feel alive, using EQ, compression, sidechaining, and level control techniques."
+keywords:
+  - "mixing ambience"
+  - "dialogue mixing"
+  - "audio post-production"
+  - "voiceover mixing"
+  - "ambience balance"
+  - "sidechain compression"
+  - "EQ dialogue"
+  - "film audio"
+  - "podcast mixing"
+  - "speech clarity"
+---
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+One of the most common challenges in audio post-production is placing ambience beneath dialogue without making speech hard to understand. The goal is to create a scene that feels present and alive while ensuring every word remains intelligible. Achieving this balance requires a combination of level control, frequency management, dynamic processing, and careful listening.
+
+Whether you are mixing a film scene, a podcast interview, or a voiceover narration, the principles remain the same. Ambience should support the voice, not compete with it.
+
+<ArticleGallery title="Mixing Ambience Under Dialogue" count={4} />
+
+## Understanding the frequency relationship
+
+Dialogue and ambience occupy overlapping frequency ranges. The human voice is most intelligible between approximately 2 kHz and 5 kHz. Much ambient sound occupies the low and low-mid frequencies, but some ambience, especially room tone and city recordings, contains energy in the same speech-critical range.
+
+### The masking problem
+
+When two sounds occupy similar frequencies at similar levels, the louder or more constant sound tends to mask the quieter one. If your ambience has significant energy between 2 kHz and 5 kHz, it will compete directly with speech intelligibility. Identifying and managing this overlap is the core of good dialogue mixing.
+
+## Setting levels correctly
+
+Before applying any processing, establish proper relative levels.
+
+<Steps>
+  <Step title="Set dialogue level first">
+    Mix your dialogue to a consistent, comfortable level. In broadcast and film, this typically means dialogue peaks around minus 12 to minus 6 dBFS, with average levels around minus 18 to minus 12 dBFS.
+  </Step>
+  <Step title="Add ambience underneath">
+    Bring your ambience up slowly from silence until you can just hear it behind the dialogue. It should provide context without drawing attention to itself.
+  </Step>
+  <Step title="Check in context">
+    Listen to the mix on different systems: headphones, laptop speakers, and a television if possible. Ambience that sounds balanced on studio monitors may disappear on small speakers or overwhelm dialogue on earbuds.
+  </Step>
+  <Step title="Ride the fader">
+    Do not be afraid to automate ambience levels. Lower ambience during dialogue-heavy moments and allow it to breathe in pauses or between sentences.
+  </Step>
+</Steps>
+
+## Using EQ to create space
+
+Equalization is your most powerful tool for separating dialogue from ambience.
+
+### High-pass filtering ambience
+
+Most ambience contains unnecessary low-frequency energy. A gentle high-pass filter around 80 to 120 Hz removes rumble and room boom that competes with the body and warmth of the voice. This simple step often improves clarity dramatically.
+
+### Notching competing frequencies
+
+If your ambience has a specific problem frequency, such as a hum at 200 Hz or hiss above 6 kHz, use a narrow EQ cut to reduce it. Spectrum analyzers can help identify these problem areas visually.
+
+### Enhancing dialogue presence
+
+A gentle boost between 3 kHz and 5 kHz on the dialogue track can improve intelligibility without needing to raise overall volume. Be careful not to overdo this, as excessive presence boosts can sound harsh or sibilant.
+
+## Dynamic processing techniques
+
+Beyond EQ, dynamic tools help manage the relationship between dialogue and ambience in real time.
+
+### Sidechain compression
+
+Sidechain compression is the classic technique for ducking ambience under dialogue. The ambience track is compressed whenever dialogue is present, creating automatic level reduction that follows the speech pattern. Set a moderate ratio, fast attack, and release tuned to feel natural rather than obviously pumping.
+
+### Multiband processing
+
+For more control, multiband compression or dynamic EQ can target only the frequency ranges where ambience and dialogue overlap. This leaves the unaffected frequencies untouched, preserving the natural character of both elements.
+
+### Noise gates for ambience tracks
+
+Gating is less common for ambience because a completely silent background sounds unnatural. However, light downward expansion can reduce ambience during very quiet speech passages without cutting it off entirely.
+
+<Tip>
+  When using sidechain compression on ambience, set the release time carefully. A release that is too fast creates an obvious pumping effect. A release that is too slow misses the breaths and pauses between sentences. Start around 150 to 300 milliseconds and adjust by ear.
+</Tip>
+
+## Dealing with problematic ambience
+
+Some ambient recordings are more difficult to mix under dialogue than others.
+
+| Problem | Cause | Solution |
+| --- | --- | --- |
+| Speech buried in crowd noise | Too much midrange energy in ambience | Use EQ to cut 2 to 5 kHz in ambience, boost same range slightly in dialogue |
+| Room tone that shifts between cuts | Inconsistent recordings | Match room tone levels with clip gain, add a continuous room tone bed underneath |
+| Harsh or sibilant ambience | Excessive high-frequency content | Gentle low-pass filter on ambience around 8 to 10 kHz |
+| Low rumble competing with voice | Traffic, HVAC, or wind rumble | High-pass filter ambience starting at 80 to 100 Hz |
+| Ambience too dominant in headphones | Excessive stereo width or low end | Narrow stereo image slightly, reduce lows, or lower overall ambience level |
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Should I always duck ambience during dialogue?">
+    Not always. In some artistic contexts, such as documentary or experimental film, heavy ambience under dialogue is intentional. For most narrative content, podcasts, and commercial work, some degree of ducking or level control improves intelligibility.
+  </Accordion>
+
+  <Accordion title="How much should I high-pass filter ambience?">
+    Start at 80 Hz and increase gradually. Most ambience loses nothing meaningful below 100 Hz, while the voice benefits from the cleared space. Use your ears rather than relying on preset numbers.
+  </Accordion>
+
+  <Accordion title="Can I mix ambience too low?">
+    Yes. Ambience that is too quiet creates a sense of emptiness or sterility. Scenes feel disconnected from their environment. The goal is subtlety, not absence. Listeners should notice the ambience most when it is removed.
+  </Accordion>
+
+  <Accordion title="Do I need expensive plugins to mix ambience well?">
+    No. The stock EQ and compressor in most digital audio workstations are sufficient. Good mixing decisions come from listening and understanding frequency relationships, not from expensive tools.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Mixing ambience under dialogue is a fundamental skill for anyone working with spoken audio. By understanding how frequencies interact, setting appropriate levels, and using dynamic tools with restraint, you can create mixes where dialogue remains crystal clear while the world around the speaker feels authentic and present.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Room Tone" icon="house" href="/articles/ambience-background/room-tone">
+    Learn why room tone is the foundation of consistent dialogue editing.
+  </Card>
+
+  <Card title="Recording Ambience" icon="microphone" href="/articles/ambience-background/recording-ambience">
+    Capture clean ambient recordings that are easier to mix from the start.
+  </Card>
+
+  <Card title="What Is Ambience?" icon="circle-info" href="/articles/ambience-background/what-is-ambience">
+    Understand the broader role of ambient sound in media production.
+  </Card>
+
+  <Card title="Audio Normalizer" icon="waveform-lines" href="/tools/audio-normalizer">
+    Keep your dialogue and ambience levels consistent across your project.
+  </Card>
+</CardGroup>

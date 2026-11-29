@@ -1,0 +1,90 @@
+---
+title: "CSS Minifier"
+description: "Compress CSS files by removing whitespace, comments, and unnecessary characters. Reduce stylesheet size for faster website loading."
+keywords:
+  - "CSS minifier"
+  - "compress CSS"
+  - "CSS optimizer"
+  - "web performance"
+  - "stylesheet"
+  - "page speed"
+  - "web development"
+---
+
+{/* repo sync */}
+
+The CSS minifier reduces the size of your stylesheets by stripping out whitespace, comments, and optional characters. Smaller CSS files download faster and improve the overall performance of your website. Use this tool before deploying stylesheets to production.
+
+<Card title="Open CSS Minifier" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/css-minifier.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Paste your CSS">
+    Copy your stylesheet and paste it into the input area.
+  </Step>
+  <Step title="Minify">
+    Click the minify button to remove unnecessary characters and compress the code.
+  </Step>
+  <Step title="Compare sizes">
+    Review the original and minified sizes to see your savings.
+  </Step>
+  <Step title="Save the output">
+    Copy the minified CSS to your clipboard or download it for production use.
+  </Step>
+</Steps>
+
+## Features
+
+- Removes whitespace, line breaks, and comments
+- Keeps all selectors, properties, and values intact
+- Reduces file size for faster loading
+- Works entirely in the browser
+
+## Tips
+
+<Tip>
+  Always keep an unminified version of your CSS in source control. You will need it when you make future edits.
+</Tip>
+
+- Minified CSS is not meant to be edited by hand. Use it only for deployment.
+- Consider combining multiple CSS files into one before minifying to reduce HTTP requests.
+- Test your layout after minification to ensure no essential whitespace was removed.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does minification change how my site looks?">
+    No. The minifier only removes characters that browsers ignore. Your styles render exactly the same.
+  </Accordion>
+
+  <Accordion title="Will it remove vendor prefixes?">
+    No. Vendor prefixes like -webkit- and -moz- are preserved because they are part of the CSS syntax.
+  </Accordion>
+
+  <Accordion title="Can I minify SCSS or Less?">
+    This tool is for plain CSS. Compile SCSS or Less to CSS first, then minify the output.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="HTML Minifier" icon="file-code" href="/tools/html-minifier">
+    Compress HTML markup for faster page loads.
+  </Card>
+
+  <Card title="Online Code Editor" icon="code" href="/tools/online-code-editor">
+    Write HTML, CSS, and JavaScript with live preview.
+  </Card>
+
+  <Card title="Color Code Generator" icon="palette" href="/tools/color-code-generator">
+    Pick colors and convert between HEX, RGB, and HSL.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format and validate JSON data.
+  </Card>
+</CardGroup>

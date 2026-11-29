@@ -1,0 +1,116 @@
+---
+title: "Audio File Formats: WAV, MP3, FLAC, AAC & OGG"
+description: "Learn the differences between WAV, MP3, FLAC, AAC, and OGG audio file formats. Choose the right format for recording, editing, streaming, and storage."
+keywords:
+  - "audio file formats"
+  - "WAV"
+  - "MP3"
+  - "FLAC"
+  - "AAC"
+  - "OGG"
+  - "lossless audio"
+  - "lossy audio"
+  - "audio format guide"
+  - "audio export settings"
+---
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+Every audio file you encounter sits somewhere on a spectrum between pristine quality and compact size. Understanding that trade-off helps you choose the right format for recording, editing, distributing, and archiving your work. This guide explains the most common audio formats and where each one fits in a professional or casual workflow.
+
+<ArticleGallery title="Audio File Formats: WAV, MP3, FLAC, AAC & OGG" count={4} />
+
+## Lossless versus lossy
+
+Audio formats fall into two broad categories. Lossless formats preserve the exact audio data that was recorded. Lossy formats discard some information to achieve smaller file sizes. The distinction matters because once data is removed in a lossy encode, it cannot be recovered.
+
+Use lossless formats for archiving, editing, and mastering. Use lossy formats for streaming, web delivery, and any situation where storage space or bandwidth is a priority.
+
+## WAV and AIFF
+
+WAV and AIFF are uncompressed lossless formats. They store audio exactly as it was captured. This makes them ideal for recording sessions, multitrack projects, and any stage of production where quality cannot be compromised.
+
+The downside is file size. A three-minute stereo WAV at CD quality is roughly thirty megabytes. For this reason, WAV is rarely used for consumer streaming, though it remains the default export format in most DAWs.
+
+## MP3
+
+MP3 is the most widely recognized lossy format. It uses perceptual coding to remove frequencies that the human ear is less likely to notice. At high bitrates like 256 or 320 kbps, MP3 sounds very close to the original. At lower bitrates, artifacts such as harshness in cymbals or smearing in reverb tails become audible.
+
+MP3 is compatible with virtually every device and platform. It is the safest choice when you need broad compatibility and smaller files.
+
+## AAC
+
+AAC was designed as a successor to MP3. At the same bitrate, AAC generally delivers better sound quality. It is the default format for Apple Music, iTunes, and many streaming services. Like MP3, it is lossy, so it should not be used for archival or repeated editing.
+
+## FLAC
+
+FLAC offers lossless compression. It reduces file size by roughly half compared to WAV without discarding any audio data. This makes it popular for audiophile libraries and for distributing high-resolution audio over the internet.
+
+Not all devices or software support FLAC playback natively, so check compatibility before choosing it for a specific audience.
+
+## OGG Vorbis
+
+OGG Vorbis is an open-source lossy format that competes with MP3 and AAC. It is commonly used in video games and open-source software because it is free of licensing fees. Quality at comparable bitrates is often excellent, though mainstream device support is weaker than MP3.
+
+## Choosing the right format
+
+The table below summarizes common use cases for each format.
+
+| Format | Type | Best for |
+| --- | --- | --- |
+| WAV | Uncompressed lossless | Recording, editing, mastering |
+| AIFF | Uncompressed lossless | Same as WAV, common on macOS |
+| MP3 | Lossy | Streaming, podcasts, wide compatibility |
+| AAC | Lossy | Apple ecosystem, streaming at lower bitrates |
+| FLAC | Compressed lossless | Archiving, high-res distribution |
+| OGG | Lossy | Games, open-source projects, web |
+
+<Tip>
+  Always keep a lossless master of your final mix. You can create lossy copies from it later, but you cannot restore discarded data from an MP3 or AAC file.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can I convert MP3 to WAV to improve quality?">
+    No. Converting a lossy file to a lossless format does not restore what was removed. The file becomes larger with no quality benefit.
+  </Accordion>
+
+  <Accordion title="What bitrate should I use for podcast delivery?">
+    For spoken word, a mono or joint-stereo MP3 at 128 kbps is usually sufficient. For music podcasts, consider 192 kbps or higher.
+  </Accordion>
+
+  <Accordion title="Is FLAC better than WAV?">
+    FLAC and WAV contain identical audio data. FLAC is smaller because it uses compression. For editing, many DAWs still prefer WAV or AIFF due to faster seeking.
+  </Accordion>
+
+  <Accordion title="Why do streaming services use lossy formats?">
+    Lossy formats reduce bandwidth and storage costs. At high enough bitrates, the quality difference is negligible for casual listening environments.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Choosing the right audio format is about matching your priorities. If quality is paramount, stick with lossless. If convenience and size matter more, a well-encoded lossy file is perfectly acceptable. Keeping a master in lossless format and generating delivery copies from it gives you the best of both worlds.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Audio Converters" icon="rotate" href="/articles/technology-tools/audio-converters">
+    Learn how to convert between formats without sacrificing quality.
+  </Card>
+
+  <Card title={"MP3 Cutting & Trimming"} icon="scissors" href="/articles/technology-tools/mp3-cutting-and-trimming">
+    Practical techniques for editing and exporting MP3 files.
+  </Card>
+
+  <Card title="Audio Tools Overview" icon="toolbox" href="/articles/technology-tools/audio-tools-overview">
+    Explore the broader landscape of tools for recording and production.
+  </Card>
+
+  <Card title="Choosing a DAW" icon="laptop" href="/articles/technology-tools/choosing-a-daw">
+    Find the right software to record, edit, and export your audio projects.
+  </Card>
+</CardGroup>

@@ -1,0 +1,97 @@
+---
+title: "DNS Checker"
+description: "Query DNS records across global resolvers to verify A, AAAA, MX, TXT, CNAME, NS, and SOA entries for any domain."
+keywords:
+  - "DNS checker"
+  - "DNS lookup"
+  - "DNS records"
+  - "A record"
+  - "MX record"
+  - "TXT record"
+  - "CNAME lookup"
+---
+
+{/* repo sync */}
+
+A DNS Checker lets you inspect the Domain Name System records for any domain. DNS translates human-readable domain names into IP addresses. By querying multiple record types, you can diagnose email delivery, verify website routing, and confirm that domain changes have propagated correctly.
+
+<Card title="Open DNS Checker" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/dns-checker.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter the domain">
+    Input the domain you want to inspect, such as `example.com`.
+  </Step>
+  <Step title="Choose record types">
+    Select the DNS records you want to query: A, AAAA, MX, TXT, CNAME, NS, or SOA.
+  </Step>
+  <Step title="Run the query">
+    The tool queries real DNS resolvers and returns the records found.
+  </Step>
+  <Step title="Interpret the results">
+    Compare returned values against your expected configuration. Multiple resolvers may show slightly different propagation states.
+  </Step>
+</Steps>
+
+## Features
+
+- Query A, AAAA, MX, TXT, CNAME, NS, and SOA records
+- Compare results across multiple global resolvers
+- Useful for propagation tracking after DNS changes
+- No registration needed
+
+## Use cases
+
+- Verifying that A/AAAA records point to the correct server IPs
+- Confirming MX records for email routing
+- Checking TXT records for SPF, DKIM, and verification tokens
+- Troubleshooting why a domain resolves differently in different regions
+
+## Tips
+
+<Info>
+  DNS changes can take time to propagate globally, typically from minutes up to 48 hours depending on TTL values. Querying multiple resolvers helps you see partial propagation states.
+</Info>
+
+- Lower TTL values before making planned changes so updates propagate faster.
+- Always verify both IPv4 (A) and IPv6 (AAAA) records if your site supports dual-stack.
+- Misconfigured MX records are a common cause of email delivery failure.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why do different resolvers show different results?">
+    Resolvers cache DNS records based on TTL. During propagation, some resolvers may still hold old cached values.
+  </Accordion>
+
+  <Accordion title="What is an SOA record?">
+    The Start of Authority record contains administrative details about the DNS zone, including the primary name server and zone serial number.
+  </Accordion>
+
+  <Accordion title="Can I check DNS for subdomains?">
+    Yes. Enter a full subdomain like `mail.example.com` to query its records directly.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="WHOIS Lookup" icon="magnifying-glass" href="/tools/whois-lookup">
+    View domain registration and name server assignments.
+  </Card>
+
+  <Card title="Reverse IP Lookup" icon="rotate" href="/tools/reverse-ip-lookup">
+    Find other domains hosted on the same IP address.
+  </Card>
+
+  <Card title="Domain to IP" icon="globe" href="/tools/domain-to-ip">
+    Resolve a domain directly to its IP address.
+  </Card>
+
+  <Card title="HTTP Header Checker" icon="code" href="/tools/http-header-checker">
+    Inspect the headers returned by a web server.
+  </Card>
+</CardGroup>

@@ -1,0 +1,220 @@
+---
+title: "Tone Generator"
+description: "Generate precise audio tones with adjustable frequency, waveform, and volume. Use the interactive oscillator for tuning, testing speakers, and ear training."
+keywords:
+  - "tone generator"
+  - "audio oscillator"
+  - "sine wave"
+  - "speaker test"
+  - "frequency generator"
+  - "sound testing"
+  - "FASTSONG"
+---
+
+{/* repo sync */}
+
+A tone generator produces a continuous sound at a specific frequency and waveform. It is useful for tuning instruments, testing audio equipment, checking speaker response, and ear training exercises.
+
+## Try it
+
+<ToneGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Set the frequency">
+    Drag the slider or type a value between 20 Hz and 20000 Hz.
+  </Step>
+  <Step title="Select a waveform">
+    Choose sine, square, sawtooth, or triangle.
+  </Step>
+  <Step title="Adjust volume">
+    Set a comfortable listening level.
+  </Step>
+  <Step title="Press Play">
+    Click the Play button to start the tone. Press Stop to end it.
+  </Step>
+</Steps>
+
+## Features
+
+- Real-time frequency control from 20 Hz to 20000 Hz
+- Four waveforms: sine, square, sawtooth, triangle
+- Adjustable volume slider
+- Immediate start and stop with no audio file needed
+
+## Tips
+
+- Use a sine wave for the purest tone when tuning instruments or checking speaker clarity.
+- Square and sawtooth waves contain strong harmonics; they are good for testing distortion and frequency response.
+- Start at low volume and increase gradually, especially with high frequencies or sub-bass tones.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is it safe to listen to loud tones?">
+    Prolonged exposure to loud sounds can damage hearing. Keep volume moderate and take breaks.
+  </Accordion>
+
+  <Accordion title="Why does the tone sound different for each waveform?">
+    Sine is a pure single frequency. Square and sawtooth add harmonics, which changes the timbre even at the same pitch.
+  </Accordion>
+
+  <Accordion title="Can I use this for tuning a guitar?">
+    Yes. Set the generator to the string frequency (for example, 440 Hz for A) and match your instrument by ear.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Metronome" icon="clock" href="/tools/metronome">
+  </Card>
+
+  <Card title="Tuner" icon="gauge-high" href="/tools/tuner">
+  </Card>
+
+  <Card title="White Noise Generator" icon="wave-square" href="/tools/white-noise-generator">
+  </Card>
+
+  <Card title="Note Frequency Calculator" icon="calculator" href="/tools/note-frequency-calculator">
+  </Card>
+</CardGroup>
+
+export const ToneGenerator = () => {
+  const [freq, setFreq] = React.useState(440);
+  const [wave, setWave] = React.useState("sine");
+  const [volume, setVolume] = React.useState(0.25);
+  const [playing, setPlaying] = React.useState(false);
+  const ctxRef = React.useRef(null);
+  const oscRef = React.useRef(null);
+  const gainRef = React.useRef(null);
+
+  const startTone = () => {
+    if (playing) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = wave;
+    osc.frequency.value = freq;
+    gain.gain.value = volume;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    ctxRef.current = ctx;
+    oscRef.current = osc;
+    gainRef.current = gain;
+    setPlaying(true);
+  };
+
+  const stopTone = () => {
+    if (oscRef.current) {
+      try { oscRef.current.stop(); } catch (e) {}
+    }
+    if (ctxRef.current) {
+      try { ctxRef.current.close(); } catch (e) {}
+    }
+    oscRef.current = null;
+    ctxRef.current = null;
+    gainRef.current = null;
+    setPlaying(false);
+  };
+
+  React.useEffect(() => {
+    return () => { stopTone(); };
+  }, []);
+
+  React.useEffect(() => {
+    if (oscRef.current) {
+      oscRef.current.type = wave;
+      oscRef.current.frequency.value = freq;
+    }
+    if (gainRef.current) {
+      gainRef.current.gain.value = volume;
+    }
+  }, [wave, freq, volume]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, background: "rgba(127,127,127,.08)", color: "inherit" }}>
+      <div style={{ marginBottom: 12, fontWeight: 600 }}>Interactive Tone Generator</div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6 }}>Frequency: {freq} Hz</label>
+        <input
+          type="range"
+          min={20}
+          max={20000}
+          step={1}
+          value={freq}
+          onChange={(e) => setFreq(Number(e.target.value))}
+          style={{ width: "100%" }}
+        />
+      </div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6 }}>Waveform</label>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {["sine","square","sawtooth","triangle"].map((w) => (
+            <button
+              key={w}
+              type="button"
+              onClick={() => setWave(w)}
+              style={{
+                padding: "6px 10px",
+                borderRadius: 8,
+                border: "1px solid rgba(127,127,127,.35)",
+                background: wave === w ? "#0d6efd" : "transparent",
+                color: wave === w ? "#fff" : "inherit",
+                cursor: "pointer"
+              }}
+            >
+              {w}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6 }}>Volume</label>
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={volume}
+          onChange={(e) => setVolume(Number(e.target.value))}
+          style={{ width: "100%" }}
+        />
+      </div>
+      <div style={{ display: "flex", gap: 10 }}>
+        <button
+          type="button"
+          onClick={startTone}
+          disabled={playing}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: playing ? "rgba(127,127,127,.2)" : "#0d6efd",
+            color: playing ? "inherit" : "#fff",
+            cursor: playing ? "not-allowed" : "pointer"
+          }}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          onClick={stopTone}
+          disabled={!playing}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: !playing ? "rgba(127,127,127,.2)" : "#0d6efd",
+            color: !playing ? "inherit" : "#fff",
+            cursor: !playing ? "not-allowed" : "pointer"
+          }}
+        >
+          Stop
+        </button>
+      </div>
+    </div>
+  );
+};

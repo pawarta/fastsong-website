@@ -1,0 +1,268 @@
+---
+title: "Unit Converter"
+description: "Convert between length, weight, temperature, and other measurement units with this free online unit converter. Get instant results for everyday and scientific conversions."
+keywords:
+  - "unit converter"
+  - "length converter"
+  - "weight converter"
+  - "temperature converter"
+  - "online conversion"
+  - "measurement tool"
+  - "convert units"
+  - "metric converter"
+---
+
+{/* repo sync */}
+
+The unit converter is a versatile tool for converting measurements across length, weight, temperature, and other common categories. Whether you are cooking, traveling, studying science, or working on a DIY project, it gives you accurate conversions instantly without mental math.
+
+## Try it
+
+Select a category, enter a value, and choose the units to convert between.
+
+<UnitConverter />
+
+## How to use
+
+<Steps>
+  <Step title="Pick a category">
+    Choose the type of measurement you want to convert: length, weight, or temperature.
+  </Step>
+  <Step title="Enter a value">
+    Type the number you want to convert into the input field.
+  </Step>
+  <Step title="Select units">
+    Choose the source unit and target unit from the dropdown menus. The result updates automatically.
+  </Step>
+</Steps>
+
+## Features
+
+- Real-time conversion as you type
+- Three main categories: length, weight, and temperature
+- Common metric and imperial units
+- Clean interface that works on any device
+- No download or registration needed
+
+## Use cases
+
+- Converting recipe ingredients between grams and ounces
+- Translating road distances from miles to kilometers
+- Adjusting thermostat settings between Celsius and Fahrenheit
+- Calculating shipping weights in different units
+
+## Tips
+
+<Tip>
+  Temperature conversions use different formulas than linear unit conversions. The tool handles this automatically, so you do not need to remember the formulas.
+</Tip>
+
+- Bookmark the tool for quick access when you are shopping online across different regions.
+- For scientific work, always confirm the exact unit definitions, because some industries use non-standard variants.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does it support all measurement types?">
+    The built-in widget covers length, weight, and temperature. The full tool on FASTSONG may include additional categories such as volume, area, and data size.
+  </Accordion>
+
+  <Accordion title="Are the conversions exact?">
+    Linear conversions between standard units are exact to a high precision. Temperature conversions follow the standard formulas for Celsius, Fahrenheit, and Kelvin.
+  </Accordion>
+
+  <Accordion title="Can I convert between metric and imperial units?">
+    Yes, all supported categories include both metric and imperial options.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Age Calculator" icon="cake-candles" href="/tools/age-calculator">
+    Calculate age in years, months, and days from a birth date.
+  </Card>
+
+  <Card title="Percentage Calculator" icon="percent" href="/tools/percentage-calculator">
+    Compute percentages, ratios, and percentage changes quickly.
+  </Card>
+
+  <Card title="Currency Converter" icon="money-bill" href="/tools/currency-converter">
+    Convert monetary amounts between global currencies.
+  </Card>
+
+  <Card title="Time Zone Converter" icon="clock" href="/tools/time-zone-converter">
+    Convert times between different regions and time zones.
+  </Card>
+</CardGroup>
+
+export const UnitConverter = () => {
+  const [category, setCategory] = useState("length");
+  const [value, setValue] = useState(1);
+  const [fromUnit, setFromUnit] = useState("m");
+  const [toUnit, setToUnit] = useState("ft");
+
+  const categories = {
+    length: {
+      units: {
+        m: { name: "Meters", factor: 1 },
+        km: { name: "Kilometers", factor: 1000 },
+        cm: { name: "Centimeters", factor: 0.01 },
+        mm: { name: "Millimeters", factor: 0.001 },
+        ft: { name: "Feet", factor: 0.3048 },
+        in: { name: "Inches", factor: 0.0254 },
+        yd: { name: "Yards", factor: 0.9144 },
+        mi: { name: "Miles", factor: 1609.344 },
+      },
+    },
+    weight: {
+      units: {
+        kg: { name: "Kilograms", factor: 1 },
+        g: { name: "Grams", factor: 0.001 },
+        mg: { name: "Milligrams", factor: 0.000001 },
+        lb: { name: "Pounds", factor: 0.45359237 },
+        oz: { name: "Ounces", factor: 0.0283495 },
+      },
+    },
+    temperature: {
+      units: {
+        C: { name: "Celsius" },
+        F: { name: "Fahrenheit" },
+        K: { name: "Kelvin" },
+      },
+    },
+  };
+
+  const unitKeys = Object.keys(categories[category].units);
+
+  const convert = () => {
+    if (category === "temperature") {
+      const v = Number(value);
+      if (fromUnit === toUnit) return v;
+      let c;
+      if (fromUnit === "C") c = v;
+      else if (fromUnit === "F") c = (v - 32) * 5 / 9;
+      else if (fromUnit === "K") c = v - 273.15;
+      if (toUnit === "C") return c;
+      if (toUnit === "F") return c * 9 / 5 + 32;
+      if (toUnit === "K") return c + 273.15;
+      return v;
+    } else {
+      const fromFactor = categories[category].units[fromUnit].factor;
+      const toFactor = categories[category].units[toUnit].factor;
+      return (Number(value) * fromFactor) / toFactor;
+    }
+  };
+
+  const result = convert();
+
+  const handleCategoryChange = (cat) => {
+    setCategory(cat);
+    const first = Object.keys(categories[cat].units)[0];
+    const second = Object.keys(categories[cat].units)[1] || first;
+    setFromUnit(first);
+    setToUnit(second);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {Object.keys(categories).map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => handleCategoryChange(cat)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: category === cat ? "rgba(13,110,253,.15)" : "transparent",
+              color: "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {cat.charAt(0).toUpperCase() + cat.slice(1)}
+          </button>
+        ))}
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Value
+        <input
+          type="number"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          style={{
+            padding: "10px 12px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            fontSize: 16,
+            background: "rgba(127,127,127,.08)",
+            color: "inherit",
+          }}
+        />
+      </label>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          From
+          <select
+            value={fromUnit}
+            onChange={(e) => setFromUnit(e.target.value)}
+            style={{
+              padding: "10px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              fontSize: 14,
+              background: "rgba(127,127,127,.08)",
+              color: "inherit",
+            }}
+          >
+            {unitKeys.map((k) => (
+              <option key={k} value={k}>
+                {categories[category].units[k].name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          To
+          <select
+            value={toUnit}
+            onChange={(e) => setToUnit(e.target.value)}
+            style={{
+              padding: "10px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              fontSize: 14,
+              background: "rgba(127,127,127,.08)",
+              color: "inherit",
+            }}
+          >
+            {unitKeys.map((k) => (
+              <option key={k} value={k}>
+                {categories[category].units[k].name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div
+        style={{
+          padding: "12px 14px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.25)",
+          fontSize: 18,
+          background: "rgba(127,127,127,.05)",
+        }}
+      >
+        <span style={{ opacity: 0.7, fontSize: 13 }}>Result</span>
+        <div style={{ fontWeight: 600, marginTop: 4 }}>
+          {typeof result === "number"
+            ? result.toLocaleString(undefined, { maximumFractionDigits: 6 })
+            : result}{" "}
+          {categories[category].units[toUnit].name}
+        </div>
+      </div>
+    </div>
+  );
+};

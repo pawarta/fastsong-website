@@ -1,0 +1,86 @@
+---
+title: "HTTP Header Checker"
+description: "Inspect HTTP response headers for any URL to review caching, security policies, server info, and content settings in one view."
+keywords:
+  - "HTTP headers"
+  - "header checker"
+  - "security headers"
+  - "response headers"
+  - "web diagnostics"
+---
+
+{/* repo sync */}
+
+The HTTP Header Checker lets you inspect the response headers returned by any public URL. Headers control caching, security policies, content types, and server behavior. Reviewing them helps you verify that security headers are present, redirects are configured correctly, and server responses match your expectations.
+
+<Card title="Open HTTP Header Checker" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/http-header-checker.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter a URL">
+    Type or paste the full URL you want to inspect, including the protocol (for example, [https://example.com](https://example.com)).
+  </Step>
+  <Step title="Choose the method">
+    Select GET, POST, HEAD, or another HTTP method if the tool supports it. GET is the default for most checks.
+  </Step>
+  <Step title="Run the check">
+    Click the check button and wait for the server to fetch the response. Results appear as a list of headers with their values.
+  </Step>
+  <Step title="Review the headers">
+    Read through the response headers to identify caching rules, security policies, content types, and server identifiers.
+  </Step>
+</Steps>
+
+## Features
+
+- View complete response header sets for any public URL
+- Support for multiple HTTP methods
+- Quick identification of missing security headers
+- Easy way to verify redirects and status codes
+- No account or installation required
+
+## Tips
+
+- Look for headers like `Strict-Transport-Security`, `Content-Security-Policy`, and `X-Frame-Options` to confirm basic security configuration.
+- Check `Cache-Control` and `Expires` to understand how long responses are cached by browsers and CDNs.
+- If you suspect a redirect chain, note the status code and `Location` header values in the response.
+- Some servers return different headers for different user agents or geographic regions, so test more than once if needed.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What are HTTP headers used for?">
+    HTTP headers carry metadata about requests and responses. They define content types, caching rules, security policies, cookies, and server information. Websites and APIs rely on headers to communicate how content should be handled.
+  </Accordion>
+
+  <Accordion title="Do I need to log in to use this tool?">
+    No. The tool works without an account. You only need to provide a public URL.
+  </Accordion>
+
+  <Accordion title="Why do some headers appear differently across requests?">
+    Servers, CDNs, and load balancers can modify headers based on location, device, or configuration. Cookies, cached responses, and redirects may also change what you see between requests.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="SSL Checker" icon="lock" href="/tools/ssl-checker">
+    Verify HTTPS certificates and TLS configuration.
+  </Card>
+
+  <Card title="Redirect Checker" icon="shuffle" href="/tools/redirect-checker">
+    Trace redirect chains and final destinations.
+  </Card>
+
+  <Card title="Page Speed Checker" icon="gauge-high" href="/tools/page-speed-checker">
+    Measure page load speed and performance metrics.
+  </Card>
+
+  <Card title="Meta Tag Generator" icon="tags" href="/tools/meta-tag-generator">
+    Build SEO and social meta tags for your pages.
+  </Card>
+</CardGroup>

@@ -1,0 +1,142 @@
+---
+title: "Mixing Instrumental Tracks Under Voice"
+description: "Master the techniques for mixing instrumental background music under voice narration. Learn EQ, compression, volume, and sidechain strategies for clean, professional audio."
+keywords:
+  - "mixing music and voice"
+  - "music under narration"
+  - "audio mixing tips"
+  - "sidechain compression"
+  - "EQ for voice over music"
+  - "podcast mixing"
+  - "background music levels"
+---
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+One of the most common challenges in audio production is fitting instrumental music underneath a voice. Whether you are editing a podcast, narrating a documentary, or recording a tutorial, the music must enhance the message without masking a single word. Achieving this balance requires more than simply turning the music down.
+
+This guide covers the essential techniques for mixing instrumental tracks under voice, from EQ carving to dynamic sidechain compression.
+
+<ArticleGallery title="Mixing Instrumental Tracks Under Voice" count={4} />
+
+## Start with the right instrumental choice
+
+The mixing process begins before you ever touch a fader. Not all instrumentals sit well beneath speech.
+
+Tracks that work best under voice typically feature:
+
+- Sparse arrangements with few competing melodic lines
+- Instruments that do not occupy the same frequency range as speech, such as pads, light piano, or ambient textures
+- Minimal percussion, especially in the 200 Hz to 4 kHz range where vocal intelligibility lives
+- Consistent dynamics without sudden peaks or drops
+
+Tracks to avoid include those with busy solos, prominent brass or saxophone, heavy electric guitar, or dense choral arrangements. These textures fight the voice for the listener's attention.
+
+## Volume and the perceived loudness problem
+
+Turning the music track down seems like the obvious solution, but human hearing is not linear. A track that measures quietly on a meter may still sound intrusive if it contains frequencies that clash with speech.
+
+A practical rule is to set the music 15 to 25 dB below the voice track. For narrative podcasts, many engineers aim even lower, around 20 to 30 dB below narration. The music should be felt more than heard.
+
+Use loudness meters to verify your levels. The voice should read around -16 LUFS for stereo podcasts or -19 LUFS for mono. The music should measure significantly lower relative to that target.
+
+## Using EQ to create space
+
+Equalization is the most powerful tool for separating music and voice. Both speech and most instruments occupy the midrange, so you must carve out space deliberately.
+
+**High-pass the music:** Apply a high-pass filter to the instrumental track starting around 80 to 150 Hz. This removes low-end rumble that competes with the body and warmth of the voice.
+
+**Dip the music in the presence range:** Make a gentle cut in the music around 2 to 4 kHz. This is where consonants and vocal clarity live. Reclaiming this space for the voice dramatically improves intelligibility.
+
+**Low-pass if needed:** If the music contains harsh high-frequency content such as cymbal crashes or sharp synth transients, a gentle low-pass filter around 10 to 12 kHz can soften the top end without dulling the overall sound.
+
+| Frequency Range | Content | Action on Music |
+| --- | --- | --- |
+| Below 100 Hz | Rumble, bass energy | High-pass filter |
+| 200-500 Hz | Body and warmth of voice | Gentle cut if muddy |
+| 2-4 kHz | Consonants, speech clarity | Moderate cut |
+| 6-8 kHz | Sibilance, air | Light cut if harsh |
+| Above 10 kHz | High sparkle, cymbals | Optional low-pass |
+
+## Sidechain compression
+
+Sidechain compression automatically lowers the music whenever the voice is present, then allows it to rise during pauses. This creates a breathing mix where both elements coexist dynamically.
+
+To set up sidechain compression:
+
+1. Place a compressor on the music track
+2. Route the voice track to the compressor's sidechain input
+3. Set a moderate ratio, such as 3:1 or 4:1
+4. Use a fast attack so the music dips immediately when speech begins
+5. Use a medium release, around 100 to 300 milliseconds, so the music returns smoothly after words end
+6. Adjust the threshold until you see 3 to 6 dB of gain reduction during speech
+
+The effect should be subtle. Listeners should not notice the music pumping unless they are actively listening for it.
+
+<Steps>
+  <Step title="Import both tracks">
+    Bring your voice narration and instrumental music into your digital audio workstation on separate tracks.
+  </Step>
+  <Step title="Rough balance">
+    Set the voice at a comfortable listening level and bring the music down until it barely registers.
+  </Step>
+  <Step title="Apply EQ to the music">
+    Use high-pass filtering and midrange cuts to clear space for the voice.
+  </Step>
+  <Step title="Add sidechain compression">
+    Route the voice into a compressor on the music track. Adjust threshold and ratio until the music breathes around the narration.
+  </Step>
+  <Step title="Fine-tune with automation">
+    Manually dip the music during dense passages or raise it during emotional moments where the voice pauses.
+  </Step>
+</Steps>
+
+<Tip>
+  If your editing software does not support sidechain compression, you can achieve a similar effect by manually automating the music volume to dip during speech sections and rise during pauses. It takes more time but produces comparable results.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can I mix full orchestral music under voice?">
+    Full orchestral tracks are challenging because they span the entire frequency spectrum and have wide dynamic range. If you must use orchestral music, look for sparse arrangements or use stem files to mute conflicting instruments.
+  </Accordion>
+
+  <Accordion title="Should I use a limiter on the final mix?">
+    A gentle limiter on the master bus prevents clipping and helps maintain consistent loudness. Do not over-limit, as this can squash dynamics and make the mix sound fatiguing.
+  </Accordion>
+
+  <Accordion title="How do I handle music with vocals or humming?">
+    Avoid these tracks entirely for voice-heavy content. Even wordless vocals occupy the same frequency range as speech and create masking problems that EQ cannot fully solve.
+  </Accordion>
+
+  <Accordion title="What if the music has a strong bassline?">
+    High-pass filtering around 120-150 Hz usually removes enough bass energy to prevent conflict. For very bass-heavy tracks, consider choosing a different piece rather than fighting it with extreme EQ.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Mixing instrumental music under voice is a skill that separates amateur productions from professional ones. By choosing appropriate tracks, applying thoughtful EQ, and using dynamic processing like sidechain compression, you create a seamless blend where the music supports the message without ever stealing the spotlight.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Instrumental Music for Podcasts" icon="microphone-lines" href="/articles/instrumental-music/instrumental-music-for-podcasts">
+    Strategic guidance on placing music throughout a podcast episode.
+  </Card>
+
+  <Card title="Audio Normalizer" icon="waveform-lines" href="/tools/audio-normalizer">
+    Balance overall loudness across your project for consistent playback.
+  </Card>
+
+  <Card title="Corporate Background Music" icon="briefcase" href="/articles/instrumental-music/corporate-background-music">
+    Choose instrumentals that naturally sit well under professional narration.
+  </Card>
+
+  <Card title="EQ Basics" icon="sliders" href="/articles/technology-tools/equalizer-basics">
+    Learn the fundamentals of equalization for cleaner mixing.
+  </Card>
+</CardGroup>

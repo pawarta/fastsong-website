@@ -1,0 +1,86 @@
+---
+title: "Open Graph Preview"
+description: "Preview how your web page will look when shared on social platforms by checking Open Graph tags, images, and titles."
+keywords:
+  - "Open Graph"
+  - "social preview"
+  - "OG tags"
+  - "social sharing"
+  - "meta preview"
+---
+
+{/* repo sync */}
+
+The Open Graph Preview tool helps you see how a web page will appear when shared on social platforms. It reads the Open Graph meta tags from the page and shows the title, description, image, and type so you can confirm that your content looks correct before publishing or sharing links.
+
+<Card title="Open Open Graph Preview" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/open-graph-preview.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter a URL">
+    Paste the full URL of the page you want to preview.
+  </Step>
+  <Step title="Fetch the page">
+    Click the preview button to retrieve the page and parse its Open Graph tags.
+  </Step>
+  <Step title="Review the preview">
+    Check the displayed title, description, image, and type against what you expect for social sharing.
+  </Step>
+  <Step title="Adjust if needed">
+    If the preview looks wrong, update the corresponding meta tags on your page and run the tool again.
+  </Step>
+</Steps>
+
+## Features
+
+- Preview social card appearance before sharing
+- Read Open Graph title, description, image, and type
+- Detect missing or malformed tags
+- Quick way to validate link previews for multiple platforms
+- No account required
+
+## Tips
+
+- Ensure your image URL is absolute and publicly accessible; relative paths may not render in previews.
+- Recommended image size for most platforms is around 1200 x 630 pixels for best clarity.
+- If the image does not appear, check that the server allows the image to be fetched without blocking referrers.
+- Some platforms cache Open Graph data; updating tags may not reflect immediately on every network.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Which platforms use Open Graph tags?">
+    Facebook, LinkedIn, Pinterest, and many messaging apps read Open Graph tags to build link previews. Twitter uses its own markup but often falls back to Open Graph when Twitter Card tags are missing.
+  </Accordion>
+
+  <Accordion title="What if no image appears in the preview?">
+    The page may be missing an `og:image` tag, using a relative URL, or blocking access to the image. Check your markup and confirm the image is publicly reachable.
+  </Accordion>
+
+  <Accordion title="Do I need to install anything?">
+    No. This tool runs in your browser without any downloads or accounts.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Meta Tag Generator" icon="tags" href="/tools/meta-tag-generator">
+    Generate SEO and social meta tags for your site.
+  </Card>
+
+  <Card title="HTTP Header Checker" icon="server" href="/tools/http-header-checker">
+    Inspect response headers for any URL.
+  </Card>
+
+  <Card title="Page Speed Checker" icon="gauge-high" href="/tools/page-speed-checker">
+    Measure page performance and load speed.
+  </Card>
+
+  <Card title="SEO Performance Analyzer" icon="magnifying-glass-chart" href="/tools/seo-performance-analyzer">
+    Analyze on-page SEO factors and opportunities.
+  </Card>
+</CardGroup>

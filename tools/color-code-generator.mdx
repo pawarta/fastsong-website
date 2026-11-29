@@ -1,0 +1,174 @@
+---
+title: "Color Code Generator"
+description: "Pick colors visually and convert between HEX, RGB, and HSL formats. Copy values instantly for use in CSS, design tools, and web projects."
+keywords:
+  - "color picker"
+  - "HEX converter"
+  - "RGB to HSL"
+  - "color codes"
+  - "web colors"
+  - "CSS colors"
+  - "design tools"
+---
+
+{/* repo sync */}
+
+The color code generator helps you find the exact color you need and convert it between popular formats. You can pick a color using the built-in browser color input, see its HEX, RGB, and HSL values, copy any format to your clipboard, or generate a random color for inspiration.
+
+## Try it
+
+<ColorGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Pick a color">
+    Click the color input and choose a shade from the browser color picker.
+  </Step>
+  <Step title="View the codes">
+    The HEX, RGB, and HSL values update instantly as you change the color.
+  </Step>
+  <Step title="Copy a value">
+    Click the copy button next to any format to paste it into your CSS or design tool.
+  </Step>
+  <Step title="Try random colors">
+    Click the Random Color button to explore new shades and find unexpected palettes.
+  </Step>
+</Steps>
+
+## Features
+
+- Native browser color picker for fast selection
+- Automatic conversion between HEX, RGB, and HSL
+- Large color swatch for visual reference
+- One-click copy for each format
+- Random color generator for inspiration
+
+## Tips
+
+<Tip>
+  HSL is often easier to adjust than HEX when you want to lighten or darken a color without changing the hue.
+</Tip>
+
+- Use HEX for compact CSS declarations.
+- Use RGB when you need an alpha channel (RGBA) for transparency.
+- Use HSL when you want intuitive control over lightness and saturation.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What formats does the tool support?">
+    It outputs HEX, RGB, and HSL. Each format is useful for different design and development workflows.
+  </Accordion>
+
+  <Accordion title="Can I enter a color code manually?">
+    Yes. Paste a HEX value into the color input to jump to that exact color.
+  </Accordion>
+
+  <Accordion title="Does it support transparency?">
+    The widget shows opaque colors. For transparency, convert the RGB output to RGBA by adding an alpha value in your CSS.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="QR Code Generator" icon="qrcode" href="/tools/qr-code-generator">
+    Create scannable QR codes from any text or URL.
+  </Card>
+
+  <Card title="Online Code Editor" icon="code" href="/tools/online-code-editor">
+    Write HTML, CSS, and JavaScript with live preview.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format and validate JSON data.
+  </Card>
+
+  <Card title="CSS Minifier" icon="css3" href="/tools/css-minifier">
+    Compress CSS files for faster loading.
+  </Card>
+</CardGroup>
+
+export const ColorGenerator = () => {
+  const [color, setColor] = useState("#0d6efd");
+  const [copied, setCopied] = useState(null);
+
+  const hexToRgb = (hex) => {
+    const n = hex.replace("#", "");
+    const bigint = parseInt(n, 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return `rgb(${r}, ${g}, ${b})`;
+  };
+
+  const hexToHsl = (hex) => {
+    const n = hex.replace("#", "");
+    const bigint = parseInt(n, 16);
+    let r = ((bigint >> 16) & 255) / 255;
+    let g = ((bigint >> 8) & 255) / 255;
+    let b = (bigint & 255) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h, s, l = (max + min) / 2;
+    if (max === min) {
+      h = s = 0;
+    } else {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+  };
+
+  const copy = async (text, key) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied(null), 1200);
+    } catch (e) {}
+  };
+
+  const randomColor = () => {
+    const c = "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
+    setColor(c);
+  };
+
+  const rgb = hexToRgb(color);
+  const hsl = hexToHsl(color);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, maxWidth: 480 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ width: 56, height: 40, border: "none", background: "none", cursor: "pointer" }} />
+          <button type="button" onClick={randomColor} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", fontSize: 14, cursor: "pointer" }}>
+            Random Color
+          </button>
+        </div>
+        <div style={{ height: 80, borderRadius: 8, background: color, border: "1px solid rgba(127,127,127,.25)" }} />
+        <div style={{ display: "grid", gap: 8 }}>
+          {[
+            { key: "hex", label: "HEX", value: color.toUpperCase() },
+            { key: "rgb", label: "RGB", value: rgb },
+            { key: "hsl", label: "HSL", value: hsl },
+          ].map((item) => (
+            <div key={item.key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+              <span style={{ width: 40, fontWeight: 600 }}>{item.label}</span>
+              <code style={{ flex: 1, padding: "6px 10px", borderRadius: 6, background: "rgba(127,127,127,.12)", fontSize: 13, fontFamily: "monospace" }}>{item.value}</code>
+              <button type="button" onClick={() => copy(item.value, item.key)} style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", fontSize: 13, cursor: "pointer" }}>
+                {copied === item.key ? "Copied" : "Copy"}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

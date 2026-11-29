@@ -1,0 +1,86 @@
+---
+title: "Redirect Checker"
+description: "Trace redirect chains for any URL to see every hop, status code, and final destination in a single view."
+keywords:
+  - "redirect checker"
+  - "redirect chain"
+  - "URL redirect"
+  - "HTTP status"
+  - "redirect trace"
+---
+
+{/* repo sync */}
+
+The Redirect Checker lets you trace the full path a URL takes from the initial request to the final destination. It shows each hop, the HTTP status code, and where the request lands. This is useful for auditing SEO redirects, debugging broken links, and verifying that traffic reaches the correct endpoint.
+
+<Card title="Open Redirect Checker" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/redirect-checker.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter a URL">
+    Paste the starting URL you want to trace, including the protocol.
+  </Step>
+  <Step title="Start the trace">
+    Click the check button to follow the redirect chain automatically.
+  </Step>
+  <Step title="Review the chain">
+    Read through each hop, noting the status codes and intermediate URLs.
+  </Step>
+  <Step title="Fix issues">
+    If you see unexpected hops, loops, or broken destinations, update your server or application configuration.
+  </Step>
+</Steps>
+
+## Features
+
+- Trace full redirect chains from start to finish
+- View HTTP status codes for each hop
+- Identify redirect loops and broken destinations
+- Useful for SEO audits and link maintenance
+- Free with no account required
+
+## Tips
+
+- Aim for a single redirect hop when possible. Long chains add latency and can dilute SEO value.
+- Use 301 redirects for permanent moves and 302 redirects for temporary changes.
+- Watch for redirect loops, where two URLs keep pointing at each other. They break the experience entirely.
+- If a redirect destination is unexpected, check server rules, CMS settings, and CDN configurations.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is a redirect chain?">
+    A redirect chain is a sequence of HTTP redirects where one URL forwards to another, which may forward again before reaching the final destination.
+  </Accordion>
+
+  <Accordion title="Why are too many redirects a problem?">
+    Each redirect adds a round trip, slowing down the page load. Long chains can also reduce the authority passed through links and confuse search engines.
+  </Accordion>
+
+  <Accordion title="Can I check redirects for any URL?">
+    Yes, as long as the URL is publicly accessible and the tool can reach it over the internet.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="HTTP Header Checker" icon="server" href="/tools/http-header-checker">
+    Inspect response headers for any URL.
+  </Card>
+
+  <Card title="SSL Checker" icon="lock" href="/tools/ssl-checker">
+    Verify HTTPS and certificate setup.
+  </Card>
+
+  <Card title="Page Speed Checker" icon="gauge-high" href="/tools/page-speed-checker">
+    Measure how redirects affect load time.
+  </Card>
+
+  <Card title="SEO Performance Analyzer" icon="magnifying-glass-chart" href="/tools/seo-performance-analyzer">
+    Analyze technical SEO factors including redirects.
+  </Card>
+</CardGroup>

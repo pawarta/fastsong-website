@@ -1,0 +1,141 @@
+---
+title: "Loops for Game Music"
+description: "Discover how adaptive game audio uses loops to create interactive, responsive soundtracks that react to player actions and game states."
+keywords:
+  - "game music loops"
+  - "adaptive audio"
+  - "interactive music"
+  - "game soundtrack"
+  - "loop-based game audio"
+  - "horizontal resequencing"
+  - "vertical layering"
+  - "game audio design"
+  - "music middleware"
+  - "adaptive music"
+---
+
+Video game music operates under unique constraints. A film score plays once from start to finish, but a game score must respond to unpredictable player behavior. The player might spend thirty seconds or thirty minutes in the same level. Loops are the technical solution to this challenge. By designing music as a system of interconnected loops, composers create soundtracks that adapt dynamically while remaining musically coherent.
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+<ArticleGallery title="Loops for Game Music" count={4} />
+
+## Why games rely on loops
+
+Loops solve three core problems in interactive audio.
+
+- **Indeterminate duration:** Players control pacing. A looping track can continue indefinitely without reaching an artificial end point.
+- **Memory efficiency:** Short loops consume less storage and RAM than full linear compositions, which is critical on mobile and older hardware.
+- **Dynamic transitions:** Multiple loops can be crossfaded or layered to reflect changing game states such as combat, exploration, or dialogue.
+
+## Horizontal resequencing vs. vertical layering
+
+Game composers use two primary looping architectures to create adaptive scores.
+
+### Horizontal resequencing
+
+In horizontal resequencing, the game engine arranges pre-composed musical sections in a variable order. Each section is a loop, and transitions are placed at bar lines so the music flows naturally regardless of sequence.
+
+- The composer writes intro, A, B, and outro loops.
+- The game triggers B during combat, then transitions to A when combat ends.
+- Every transition lands on a beat to maintain continuity.
+
+### Vertical layering
+
+In vertical layering, multiple loops of the same length and tempo play simultaneously on separate audio channels. The game mixes these layers up and down to reflect intensity.
+
+- Layer 1: Sparse percussion and ambient pad for stealth.
+- Layer 2: Added strings and bass when the player is detected.
+- Layer 3: Full brass and drums during active combat.
+
+All layers share the same tempo and key. The game engine brings layers in and out in real time, creating a seamless escalation of intensity.
+
+## Designing loops for interactivity
+
+Game music loops require extra planning compared to linear music.
+
+<Steps>
+  <Step title="Choose a shared tempo">
+    All loops in a level or scene must share the same BPM so they can be combined or transitioned without drift.
+  </Step>
+  <Step title="Write in a compatible key">
+    Horizontal sections should be in the same key or closely related keys. Vertical layers must be in exactly the same key.
+  </Step>
+  <Step title="Plan transition points">
+    Mark bar lines, downbeats, and phrase boundaries clearly so the audio engine knows where it is safe to switch loops.
+  </Step>
+  <Step title="Consider stem exports">
+    Export instruments as separate stems when possible. This gives the audio engine maximum flexibility to remix the music dynamically.
+  </Step>
+</Steps>
+
+<Tip>
+  Leave the first and last bar of each loop relatively sparse. This reduces the risk of note collisions when the engine crossfades between two loops.
+</Tip>
+
+## Common game music loop types
+
+Different game moments call for different loop characteristics.
+
+| Loop type | Purpose | Typical instrumentation |
+| --- | --- | --- |
+| Ambient exploration | Background mood during traversal | Pads, gentle arpeggios, sparse percussion |
+| Tension suspense | Warning the player of danger | Dissonant drones, low rumble, irregular rhythms |
+| Combat action | High energy during fights | Fast drums, aggressive bass, brass stabs |
+| Victory stinger | Short celebratory cue | Orchestral fanfare, bright chords, fast decay |
+| Menu music | Pleasant backdrop during UI navigation | Clean, unobtrusive, mid-tempo loops |
+
+## Tools and middleware
+
+Modern game audio rarely relies on simple audio playback. Middleware tools extend what loops can do.
+
+- **Wwise:** Supports intricate branching, vertical mixing, and real-time parameter control.
+- **FMOD Studio:** Provides an intuitive visual editor for looping and layering music systems.
+- **Unity Audio Mixer:** Offers basic layering and ducking for smaller projects.
+- **Unreal Engine MetaSounds:** Enables procedural audio and advanced loop manipulation.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How long should a game music loop be?">
+    Most game loops are 16 to 64 seconds long. Shorter loops save memory but can become repetitive. Longer loops reduce listener fatigue but require more storage and careful crossfade design.
+  </Accordion>
+
+  <Accordion title="Can royalty-free loops be used in commercial games?">
+    Yes, provided the license explicitly covers interactive media and commercial distribution. Always verify that the license permits use in software products, not just video or audio releases.
+  </Accordion>
+
+  <Accordion title="What is the difference between a music loop and a sound effect loop?">
+    Music loops carry harmonic and melodic content. Sound effect loops, such as ambience or machine hums, are textural and atonal. Both serve interactive purposes but require different compositional approaches.
+  </Accordion>
+
+  <Accordion title="How do I prevent loop fatigue in long play sessions?">
+    Use subtle variation within the loop, introduce one-shots randomly, and create multiple versions of the same loop with different instrumentation. Horizontal resequencing also breaks up repetition by varying section order.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Loops are the backbone of interactive game music. By designing loop systems that support horizontal resequencing and vertical layering, composers create scores that respond to gameplay without sacrificing musical quality. Plan carefully, share tempo and key across all loops, and use middleware to unlock the full potential of adaptive audio.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Building a track from loops" icon="layer-group" href="/articles/loops/building-a-track-from-loops">
+    Apply loop arrangement techniques to game score construction.
+  </Card>
+
+  <Card title="Tempo and key matching" icon="gauge-high" href="/articles/loops/tempo-and-key-matching">
+    Ensure all game loops align for smooth transitions and layering.
+  </Card>
+
+  <Card title="Ambience for games" icon="cloud" href="/articles/ambience-background/ambience-for-games">
+    Learn how ambient loops complement musical loops in game audio.
+  </Card>
+
+  <Card title="Audio converter" icon="waveform-lines" href="/tools/audio-converter">
+    Convert game loops to optimized formats for different platforms.
+  </Card>
+</CardGroup>

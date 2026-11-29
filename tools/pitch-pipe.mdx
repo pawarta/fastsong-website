@@ -1,0 +1,160 @@
+---
+title: "Pitch Pipe"
+sidebarTitle: "Pitch Pipe"
+description: "Play chromatic reference pitches from C4 to B4 to tune instruments by ear or match starting notes for vocalists and choirs."
+keywords:
+  - "pitch pipe"
+  - "reference pitch"
+  - "tune by ear"
+  - "chromatic pitches"
+  - "A4 440"
+  - "vocal pitch"
+---
+
+{/* repo sync */}
+
+The FASTSONG Pitch Pipe plays chromatic reference tones from C4 through B4, tuned to A4 = 440 Hz. It is useful for tuning instruments by ear, finding a starting note for a choir, or practicing pitch matching without needing a physical pitch pipe.
+
+## Try it
+
+<PitchPipe />
+
+## How to use
+
+<Steps>
+  <Step title="Click a note button">
+    Press any note button from C4 to B4 to play its pitch.
+  </Step>
+  <Step title="Match your instrument">
+    While the tone plays, adjust your instrument until it matches the reference pitch.
+  </Step>
+  <Step title="Repeat for each string or note">
+    Continue clicking notes until your instrument is fully in tune.
+  </Step>
+</Steps>
+
+## Features
+
+- All 12 chromatic notes from C4 to B4
+- Sine/triangle wave tone for clear pitch reference
+- Tuned to A4 = 440 Hz standard concert pitch
+- Each tone lasts approximately 1.5 seconds
+- No installation needed; runs in the browser
+
+## Tips
+
+<Tip>
+  Use the sustain to tune in a quiet room. Background noise makes it harder to match pitch precisely, especially for lower notes.
+</Tip>
+
+- Start with A4 to tune to concert pitch, then tune relative to that note
+- For string instruments, tune the A string first, then match the others by ear or with harmonics
+- Choirs can use the pitch pipe to agree on a starting pitch before a piece
+- If you need a different octave, transpose the note up or down an octave mentally
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What wave type does the pitch pipe use?">
+    The pitch pipe uses a triangle wave, which produces a clear, focused tone that is easy to match by ear.
+  </Accordion>
+
+  <Accordion title="Can I change the reference pitch from 440 Hz?">
+    The widget uses A4 = 440 Hz as the standard. If your ensemble tunes to a different reference, you would need to adjust accordingly.
+  </Accordion>
+
+  <Accordion title="Why does the note stop after a short time?">
+    Each tone plays for approximately 1.5 seconds with a gentle fade-out. This is enough time to match pitch while avoiding sustained loud tones.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Tuner" icon="waveform-lines" href="/tools/tuner">
+    Tune with a chromatic reference display.
+  </Card>
+
+  <Card title="Note Frequency Calculator" icon="calculator" href="/tools/note-frequency-calculator">
+    Get exact Hz values for any note.
+  </Card>
+
+  <Card title="Metronome" icon="stopwatch" href="/tools/metronome">
+    Practice with a steady beat.
+  </Card>
+
+  <Card title="Ear Training" icon="headphones" href="/tools/ear-training">
+    Develop your relative pitch skills.
+  </Card>
+</CardGroup>
+
+export const PitchPipe = () => {
+  const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const noteToSemitone = { "C": -9, "C#": -8, "D": -7, "D#": -6, "E": -5, "F": -4, "F#": -3, "G": -2, "G#": -1, "A": 0, "A#": 1, "B": 2 };
+  const [active, setActive] = useState(null);
+  const audioCtxRef = useRef(null);
+  const timeoutRef = useRef(null);
+
+  const playNote = (note) => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    const semitone = noteToSemitone[note];
+    const freq = 440 * Math.pow(2, semitone / 12);
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.setValueAtTime(0.4, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
+    osc.stop(ctx.currentTime + 1.5);
+
+    setActive(note);
+    timeoutRef.current = setTimeout(() => setActive(null), 1500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 24, maxWidth: 560 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 10 }}>
+        {notes.map((note) => (
+          <button
+            key={note}
+            type="button"
+            onClick={() => playNote(note)}
+            style={{
+              padding: "14px 8px",
+              borderRadius: 8,
+              border: active === note ? "2px solid #0d6efd" : "1px solid rgba(127,127,127,.35)",
+              background: active === note ? "rgba(13,110,253,.12)" : "rgba(127,127,127,.08)",
+              color: "inherit",
+              font: "inherit",
+              fontWeight: active === note ? 700 : 500,
+              cursor: "pointer",
+              fontSize: 15,
+            }}
+          >
+            {note}4
+          </button>
+        ))}
+      </div>
+      <div style={{ marginTop: 14, fontSize: 13, opacity: 0.7, textAlign: "center" }}>
+        Click a note to hear its pitch. Tuned to A4 = 440 Hz.
+      </div>
+    </div>
+  );
+};

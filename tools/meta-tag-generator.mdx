@@ -1,0 +1,173 @@
+---
+title: "Meta Tag Generator"
+description: "Generate HTML meta tags for title, description, keywords, and Open Graph. Copy the output and paste it into your page head."
+keywords:
+  - "meta tag generator"
+  - "HTML meta tags"
+  - "SEO meta tags"
+  - "Open Graph generator"
+  - "meta description generator"
+---
+
+{/* repo sync */}
+
+Meta tags tell search engines and social platforms what your page is about. A Meta Tag Generator helps you create properly formatted HTML meta tags from simple inputs. The generated code includes standard SEO tags and Open Graph markup so your pages look right in search results and social shares.
+
+## Try it
+
+<MetaTagGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Fill in the fields">
+    Enter your page title, description, keywords, and URL.
+  </Step>
+  <Step title="Review the output">
+    The generated meta tags update live below the form.
+  </Step>
+  <Step title="Copy and paste">
+    Click the copy button and paste the code inside the `head` section of your HTML.
+  </Step>
+</Steps>
+
+## Features
+
+- Generates title, description, and keywords meta tags
+- Includes Open Graph tags for social sharing
+- Copy-to-clipboard button for quick use
+- Works for any page or site
+
+## Tips
+
+<Tip>
+  Keep your title under 60 characters and your description around 150-160 characters so they display fully in Google search results.
+</Tip>
+
+- Use unique titles and descriptions for every page.
+- Keywords can be comma-separated; focus on relevance rather than stuffing.
+- The Open Graph image should be at least 1200 x 630 pixels for best social display.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Where do I paste these tags?">
+    Place the generated code between the `head` tags of your HTML document.
+  </Accordion>
+
+  <Accordion title="Do meta keywords still matter?">
+    Most major search engines do not use the keywords meta tag for ranking, but some internal site search tools still reference it.
+  </Accordion>
+
+  <Accordion title="Can I customize the generated tags further?">
+    Yes. The output is standard HTML. You can edit or extend it after copying.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Open Graph Preview" icon="share-nodes" href="/tools/open-graph-preview">
+    Preview how your meta tags render on social platforms.
+  </Card>
+
+  <Card title="SEO Performance Analyzer" icon="chart-line" href="/tools/seo-performance-analyzer">
+    Audit existing meta tags and on-page SEO.
+  </Card>
+
+  <Card title="Robots.txt Generator" icon="robot" href="/tools/robots-txt-generator">
+    Create directives to guide search engine crawlers.
+  </Card>
+
+  <Card title="Sitemap Generator" icon="sitemap" href="/tools/sitemap-generator">
+    Build an XML sitemap to help search engines index your site.
+  </Card>
+</CardGroup>
+
+export const MetaTagGenerator = () => {
+  const [title, setTitle] = React.useState('');
+  const [description, setDescription] = React.useState('');
+  const [keywords, setKeywords] = React.useState('');
+  const [url, setUrl] = React.useState('');
+  const [copied, setCopied] = React.useState(false);
+
+  const output = [
+    `<title>${title || ''}</title>`,
+    `<meta name="description" content="${description || ''}" />`,
+    keywords ? `<meta name="keywords" content="${keywords}" />` : null,
+    `<meta property="og:title" content="${title || ''}" />`,
+    `<meta property="og:description" content="${description || ''}" />`,
+    url ? `<meta property="og:url" content="${url}" />` : null,
+    `<meta property="og:type" content="website" />`,
+  ].filter(Boolean).join('\n');
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {
+      // noop
+    }
+  };
+
+  return (
+    <div className="not-prose" style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 12, padding: 16, background: 'rgba(127,127,127,.08)', color: 'inherit' }}>
+      <div style={{ display: 'grid', gap: 12 }}>
+        <label>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Page Title</div>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="My Page Title"
+            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit' }}
+          />
+        </label>
+        <label>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Meta Description</div>
+          <input
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="A short description of the page."
+            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit' }}
+          />
+        </label>
+        <label>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Keywords (comma-separated)</div>
+          <input
+            type="text"
+            value={keywords}
+            onChange={(e) => setKeywords(e.target.value)}
+            placeholder="music, audio, tools"
+            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit' }}
+          />
+        </label>
+        <label>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Page URL</div>
+          <input
+            type="text"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://example.com/page"
+            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit' }}
+          />
+        </label>
+      </div>
+      <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ fontWeight: 600 }}>Generated Meta Tags</div>
+        <button
+          type="button"
+          onClick={handleCopy}
+          style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'rgba(127,127,127,.12)', color: 'inherit', cursor: 'pointer' }}
+        >
+          {copied ? 'Copied!' : 'Copy'}
+        </button>
+      </div>
+      <pre style={{ marginTop: 8, padding: 12, borderRadius: 8, background: 'rgba(0,0,0,.06)', overflowX: 'auto', fontSize: 13, lineHeight: 1.5 }}>
+        {output || '{/*  Fill the fields above to generate meta tags  */}'}
+      </pre>
+    </div>
+  );
+};

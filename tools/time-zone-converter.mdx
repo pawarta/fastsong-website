@@ -1,0 +1,128 @@
+---
+title: "Time zone converter"
+description: "Compare times across the world with the FASTSONG time zone converter. Pick a local date and time to see how it translates to major global cities."
+keywords:
+  - "time zone converter"
+  - "world clock"
+  - "international time"
+  - "time difference"
+  - "UTC converter"
+---
+
+{/* repo sync */}
+
+The FASTSONG time zone converter helps you align schedules across countries. Enter a date and time in your local zone, then see how that moment appears in major cities around the world.
+
+<TimeZoneConverter />
+
+## How to use
+
+<Steps>
+  <Step title="Pick a local time">
+    Use the date and time input to set the moment you want to compare. It uses your current local time as the starting reference.
+  </Step>
+  <Step title="Review the comparisons">
+    The tool lists major global time zones with their formatted local time, date, and region name.
+  </Step>
+  <Step title="Adjust as needed">
+    Change the input to plan future meetings or releases, and the list updates instantly.
+  </Step>
+</Steps>
+
+## Features
+
+- Input based on your local date and time
+- Covers major IANA zones across continents
+- Formatted output with date and time
+- Instant updates when you change the input
+- No account required
+
+## Tips
+
+<Tip>
+  Daylight saving time changes can shift results by an hour in some regions. Double-check critical meeting times around transition dates.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does a city time differ from what I expect?">
+    Some regions observe daylight saving time and others do not. The tool follows current IANA rules, but local exceptions can apply.
+  </Accordion>
+
+  <Accordion title="Can I add a custom zone?">
+    This widget shows a curated list of major zones. For other regions, check the full tool on the FASTSONG website.
+  </Accordion>
+
+  <Accordion title="Does this work offline?">
+    The conversion uses the browser's Intl API and time data, so it works offline after the page loads.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Unix timestamp converter" icon="clock" href="/tools/unix-timestamp-converter">
+    Convert between Unix timestamps and human-readable dates.
+  </Card>
+
+  <Card title="Countdown timer" icon="hourglass-half" href="/tools/countdown-timer">
+    Set a timer for practice sessions or deadlines.
+  </Card>
+
+  <Card title="Stopwatch" icon="stopwatch" href="/tools/stopwatch">
+    Measure elapsed time for tasks and sessions.
+  </Card>
+
+  <Card title="World clock" icon="earth-americas" href="/tools/time-zone-converter">
+    Keep comparing global times for events and meetings.
+  </Card>
+</CardGroup>
+
+export const TimeZoneConverter = () => {
+  const zones = [
+    'UTC',
+    'America/New_York',
+    'Europe/London',
+    'Europe/Paris',
+    'Asia/Jakarta',
+    'Asia/Tokyo',
+    'Asia/Dubai',
+    'Europe/Moscow',
+    'Australia/Sydney',
+    'America/Sao_Paulo',
+  ];
+
+  const [dt, setDt] = React.useState(() => {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    return now.toISOString().slice(0, 16);
+  });
+
+  const base = new Date(dt || Date.now());
+
+  return (
+    <div className="not-prose" style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 12, padding: 16, background: 'rgba(127,127,127,.08)', color: 'inherit' }}>
+      <label style={{ display: 'block', marginBottom: 10 }}>
+        Local date and time
+        <input
+          type="datetime-local"
+          value={dt}
+          onChange={(e) => setDt(e.target.value)}
+          style={{ display: 'block', marginTop: 6, padding: '6px 8px', borderRadius: 8, border: '1px solid rgba(127,127,127,.3)', background: 'transparent', color: 'inherit' }}
+        />
+      </label>
+      <div style={{ display: 'grid', gap: 8 }}>
+        {zones.map((z) => {
+          const fmt = new Intl.DateTimeFormat('en-US', { timeZone: z, dateStyle: 'short', timeStyle: 'short' });
+          return (
+            <div key={z} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: 'rgba(127,127,127,.06)' }}>
+              <span style={{ fontWeight: 600 }}>{z}</span>
+              <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmt.format(base)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

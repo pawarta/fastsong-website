@@ -1,0 +1,86 @@
+---
+title: "Page Speed Checker"
+description: "Measure how fast a web page loads by analyzing response times, resource sizes, and key performance metrics in one check."
+keywords:
+  - "page speed"
+  - "performance check"
+  - "load time"
+  - "web performance"
+  - "site speed"
+---
+
+{/* repo sync */}
+
+The Page Speed Checker helps you measure how quickly a web page loads. It analyzes response times, resource sizes, and key performance signals so you can identify bottlenecks and improve the experience for visitors. Faster pages tend to rank better and keep users engaged longer.
+
+<Card title="Open Page Speed Checker" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/page-speed-checker.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter a URL">
+    Paste the full address of the page you want to test.
+  </Step>
+  <Step title="Start the test">
+    Click the check button to begin fetching and analyzing the page.
+  </Step>
+  <Step title="Review the metrics">
+    Look at load time, page size, request count, and any key performance indicators shown in the results.
+  </Step>
+  <Step title="Apply improvements">
+    Use the findings to compress images, reduce scripts, enable caching, or make server changes as needed.
+  </Step>
+</Steps>
+
+## Features
+
+- Measure total page load time
+- View approximate page size and request count
+- Identify performance bottlenecks quickly
+- Compare results across multiple pages
+- No account or setup required
+
+## Tips
+
+- Run the test more than once. Network conditions vary, and cached resources can make subsequent loads look faster.
+- Large images and unoptimized scripts are common causes of slow pages. Consider compressing images and deferring non-critical JavaScript.
+- If your page uses a CDN, test from different locations when possible to see how caching affects delivery speed.
+- For deeper diagnostics, combine this with a dedicated Core Web Vitals tool that measures LCP, FID, and CLS.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does my page speed vary between tests?">
+    Load time depends on network conditions, server load, caching, and whether resources are cached in the browser or CDN. Run multiple tests and look at the average.
+  </Accordion>
+
+  <Accordion title="Does this tool provide a Core Web Vitals score?">
+    The tool provides general load metrics. For detailed Core Web Vitals measurements, use a dedicated testing service or browser developer tools.
+  </Accordion>
+
+  <Accordion title="Is the tested data stored?">
+    Typically no. The tool checks the page and displays results for your review without storing performance data on your behalf.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="SEO Performance Analyzer" icon="magnifying-glass-chart" href="/tools/seo-performance-analyzer">
+    Analyze on-page SEO and technical factors.
+  </Card>
+
+  <Card title="HTTP Header Checker" icon="server" href="/tools/http-header-checker">
+    Inspect response headers including cache settings.
+  </Card>
+
+  <Card title="Image Compressor" icon="image" href="/tools/image-compressor">
+    Reduce image file sizes before uploading.
+  </Card>
+
+  <Card title="Redirect Checker" icon="shuffle" href="/tools/redirect-checker">
+    Trace redirects that may slow down page loads.
+  </Card>
+</CardGroup>

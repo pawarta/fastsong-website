@@ -1,0 +1,679 @@
+{
+  "theme": "mint",
+  "name": "FASTSONG",
+  "description": "Royalty-free music, sound effects, audio tools, and global resources.",
+  "colors": {
+    "primary": "#0d6efd",
+    "light": "#4d94ff",
+    "dark": "#0a58ca"
+  },
+  "logo": {
+    "light": "/images/fastsong-logo-main.jpeg",
+    "dark": "/images/fastsong-logo-main.jpeg"
+  },
+  "favicon": "/images/fastsong-logo-main.jpeg",
+  "appearance": {
+    "default": "system",
+    "strict": false
+  },
+  "navbar": {
+    "links": [
+      {
+        "href": "/company/contact",
+        "label": "Contact"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Visit FASTSONG",
+      "href": "https://fastsong.eu.org"
+    }
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "Articles",
+        "items": [
+          {
+            "label": "Instrumental Music",
+            "href": "/articles/instrumental-music/overview"
+          },
+          {
+            "label": "Sound Effects",
+            "href": "/articles/sound-effects/overview"
+          },
+          {
+            "label": "Loops",
+            "href": "/articles/loops/overview"
+          },
+          {
+            "label": "Ambience & Background",
+            "href": "/articles/ambience-background/overview"
+          }
+        ]
+      },
+      {
+        "header": "Software & Tools",
+        "items": [
+          {
+            "label": "All tools",
+            "href": "/tools/overview"
+          },
+          {
+            "label": "Speech to text",
+            "href": "/tools/speech-to-text"
+          },
+          {
+            "label": "Audio converter",
+            "href": "/tools/audio-converter"
+          },
+          {
+            "label": "MP3 cutter",
+            "href": "/tools/mp3-cutter"
+          },
+          {
+            "label": "Vocal remover",
+            "href": "/tools/vocal-remover"
+          }
+        ]
+      },
+      {
+        "header": "Legal & Sitemap",
+        "items": [
+          {
+            "label": "About Us",
+            "href": "/company/about"
+          },
+          {
+            "label": "Contact Us",
+            "href": "/company/contact"
+          },
+          {
+            "label": "Privacy Policy",
+            "href": "/company/privacy"
+          },
+          {
+            "label": "Terms of Service",
+            "href": "/company/terms"
+          },
+          {
+            "label": "Disclaimer",
+            "href": "/company/disclaimer"
+          },
+          {
+            "label": "Sitemap",
+            "href": "https://fastsong.mintlify.app/sitemap.xml"
+          }
+        ]
+      }
+    ]
+  },
+  "seo": {
+    "metatags": {
+      "google-site-verification": "xMW77g3fbb-5Di9z1eZWT9pdaR91IsnYQBhJqbOpMdk",
+      "google-adsense-account": "ca-pub-9308517202792186",
+      "theme-color": "#0d6efd",
+      "og:site_name": "FASTSONG"
+    },
+    "indexing": "navigable"
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity"
+    ],
+    "display": "header"
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "en",
+        "default": true,
+        "tabs": [
+          {
+            "tab": "Home",
+            "icon": "house",
+            "groups": [
+              {
+                "group": "Getting started",
+                "pages": [
+                  "index",
+                  "categories/overview",
+                  "categories/instruments"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Articles",
+            "icon": "newspaper",
+            "menu": [
+              {
+                "item": "Instrumental Music",
+                "icon": "piano",
+                "description": "Royalty-free instrumentals for video and podcasts",
+                "groups": [
+                  {
+                    "group": "Instrumental Music",
+                    "pages": [
+                      "articles/instrumental-music/overview",
+                      "articles/instrumental-music/what-is-royalty-free-instrumental-music",
+                      "articles/instrumental-music/choosing-instrumental-music-for-youtube",
+                      "articles/instrumental-music/piano-instrumentals-guide",
+                      "articles/instrumental-music/acoustic-guitar-instrumentals",
+                      "articles/instrumental-music/cinematic-orchestral-music",
+                      "articles/instrumental-music/lofi-instrumentals-for-study",
+                      "articles/instrumental-music/instrumental-music-for-podcasts",
+                      "articles/instrumental-music/corporate-background-music",
+                      "articles/instrumental-music/mixing-instrumental-tracks-under-voice",
+                      "articles/instrumental-music/licensing-instrumental-music"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Vocal Songs",
+                "icon": "microphone",
+                "description": "Songs with vocals, choirs, and a cappella",
+                "groups": [
+                  {
+                    "group": "Vocal Songs",
+                    "pages": [
+                      "articles/vocal-songs/overview",
+                      "articles/vocal-songs/royalty-free-vocal-songs-explained",
+                      "articles/vocal-songs/using-vocal-songs-in-videos",
+                      "articles/vocal-songs/choir-and-vocal-textures",
+                      "articles/vocal-songs/vocal-songs-vs-instrumentals",
+                      "articles/vocal-songs/lyrics-and-content-safety",
+                      "articles/vocal-songs/vocal-music-for-ads",
+                      "articles/vocal-songs/female-and-male-vocal-styles",
+                      "articles/vocal-songs/a-cappella-and-vocal-loops",
+                      "articles/vocal-songs/balancing-vocals-with-narration",
+                      "articles/vocal-songs/crediting-vocal-performers"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Short Cues & Intros",
+                "icon": "forward",
+                "description": "Intros, stingers, bumpers, and outros",
+                "groups": [
+                  {
+                    "group": "Short Cues & Intros",
+                    "pages": [
+                      "articles/short-cues-intros/overview",
+                      "articles/short-cues-intros/what-are-music-cues",
+                      "articles/short-cues-intros/creating-youtube-intros",
+                      "articles/short-cues-intros/podcast-intro-music",
+                      "articles/short-cues-intros/logo-stingers",
+                      "articles/short-cues-intros/transitions-and-bumpers",
+                      "articles/short-cues-intros/outro-music-ideas",
+                      "articles/short-cues-intros/timing-cues-to-video",
+                      "articles/short-cues-intros/short-cues-for-games",
+                      "articles/short-cues-intros/broadcast-idents",
+                      "articles/short-cues-intros/editing-cues-in-a-daw"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Loops",
+                "icon": "repeat",
+                "description": "Drum, bass, and melodic loops",
+                "groups": [
+                  {
+                    "group": "Loops",
+                    "pages": [
+                      "articles/loops/overview",
+                      "articles/loops/what-are-audio-loops",
+                      "articles/loops/drum-loops-guide",
+                      "articles/loops/bass-loops",
+                      "articles/loops/melodic-loops",
+                      "articles/loops/tempo-and-key-matching",
+                      "articles/loops/seamless-looping-techniques",
+                      "articles/loops/loops-for-live-performance",
+                      "articles/loops/building-a-track-from-loops",
+                      "articles/loops/loops-for-game-music",
+                      "articles/loops/loop-licensing"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Sound Effects",
+                "icon": "volume-high",
+                "description": "Foley, UI sounds, alerts, and more",
+                "groups": [
+                  {
+                    "group": "Sound Effects",
+                    "pages": [
+                      "articles/sound-effects/overview",
+                      "articles/sound-effects/introduction-to-sound-effects",
+                      "articles/sound-effects/foley-basics",
+                      "articles/sound-effects/organizing-a-sound-library",
+                      "articles/sound-effects/ui-sound-effects",
+                      "articles/sound-effects/sound-effects-for-youtube",
+                      "articles/sound-effects/layering-sound-effects",
+                      "articles/sound-effects/sound-effects-file-formats",
+                      "articles/sound-effects/alert-and-notification-sounds",
+                      "articles/sound-effects/comedy-and-cartoon-sounds",
+                      "articles/sound-effects/sound-effects-licensing"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Ambience & Background",
+                "icon": "cloud",
+                "description": "Room tone, city, cafe, and nature beds",
+                "groups": [
+                  {
+                    "group": "Ambience & Background",
+                    "pages": [
+                      "articles/ambience-background/overview",
+                      "articles/ambience-background/what-is-ambience",
+                      "articles/ambience-background/room-tone",
+                      "articles/ambience-background/city-ambience",
+                      "articles/ambience-background/nature-ambience-for-relaxation",
+                      "articles/ambience-background/cafe-and-crowd-ambience",
+                      "articles/ambience-background/ambience-for-games",
+                      "articles/ambience-background/ambience-for-meditation",
+                      "articles/ambience-background/recording-ambience",
+                      "articles/ambience-background/mixing-ambience-under-dialogue",
+                      "articles/ambience-background/looping-ambience"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Hit, Explosion & Impact",
+                "icon": "bomb",
+                "description": "Cinematic hits, booms, and punches",
+                "groups": [
+                  {
+                    "group": "Hit, Explosion & Impact",
+                    "pages": [
+                      "articles/hit-explosion-impact/overview",
+                      "articles/hit-explosion-impact/impact-sounds-explained",
+                      "articles/hit-explosion-impact/cinematic-hits-for-trailers",
+                      "articles/hit-explosion-impact/explosion-sound-design",
+                      "articles/hit-explosion-impact/punches-and-fight-sounds",
+                      "articles/hit-explosion-impact/layering-impacts",
+                      "articles/hit-explosion-impact/impacts-in-games",
+                      "articles/hit-explosion-impact/whooshes-and-impacts",
+                      "articles/hit-explosion-impact/sub-drops-and-booms",
+                      "articles/hit-explosion-impact/avoiding-clipping-with-impacts",
+                      "articles/hit-explosion-impact/impact-sounds-for-transitions"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Nature & Animal",
+                "icon": "leaf",
+                "description": "Birds, rain, oceans, and wildlife",
+                "groups": [
+                  {
+                    "group": "Nature & Animal",
+                    "pages": [
+                      "articles/nature-animal/overview",
+                      "articles/nature-animal/nature-sounds-overview",
+                      "articles/nature-animal/bird-song-recordings",
+                      "articles/nature-animal/rain-and-thunder",
+                      "articles/nature-animal/ocean-and-water-sounds",
+                      "articles/nature-animal/forest-ambience",
+                      "articles/nature-animal/farm-animal-sounds",
+                      "articles/nature-animal/wild-animal-sounds",
+                      "articles/nature-animal/insect-and-night-sounds",
+                      "articles/nature-animal/field-recording-tips",
+                      "articles/nature-animal/nature-sounds-for-sleep"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Sci-Fi & Artificial",
+                "icon": "robot",
+                "description": "Spaceships, robots, lasers, and glitches",
+                "groups": [
+                  {
+                    "group": "Sci-Fi & Artificial",
+                    "pages": [
+                      "articles/sci-fi-artificial/overview",
+                      "articles/sci-fi-artificial/sci-fi-sound-design-basics",
+                      "articles/sci-fi-artificial/spaceship-sounds",
+                      "articles/sci-fi-artificial/robot-and-ai-voices",
+                      "articles/sci-fi-artificial/laser-and-weapon-sounds",
+                      "articles/sci-fi-artificial/futuristic-ui-sounds",
+                      "articles/sci-fi-artificial/glitch-and-digital-sounds",
+                      "articles/sci-fi-artificial/alien-atmospheres",
+                      "articles/sci-fi-artificial/synth-sound-design-for-sci-fi",
+                      "articles/sci-fi-artificial/sci-fi-trailers",
+                      "articles/sci-fi-artificial/sci-fi-sounds-in-games"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Technology & Tools",
+                "icon": "wrench",
+                "description": "DAWs, converters, and audio utilities",
+                "groups": [
+                  {
+                    "group": "Technology & Tools",
+                    "pages": [
+                      "articles/technology-tools/overview",
+                      "articles/technology-tools/audio-tools-overview",
+                      "articles/technology-tools/choosing-a-daw",
+                      "articles/technology-tools/audio-file-formats",
+                      "articles/technology-tools/audio-converters",
+                      "articles/technology-tools/mp3-cutting-and-trimming",
+                      "articles/technology-tools/vocal-removal",
+                      "articles/technology-tools/speech-to-text",
+                      "articles/technology-tools/equalizer-basics",
+                      "articles/technology-tools/metronome-and-practice-tools",
+                      "articles/technology-tools/online-music-tools-for-creators"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Tools",
+            "icon": "toolbox",
+            "menu": [
+              {
+                "item": "Music tools",
+                "icon": "music",
+                "description": "Practice, theory, and playlist tools",
+                "groups": [
+                  {
+                    "group": "Music tools",
+                    "pages": [
+                      "tools/overview",
+                      "tools/playlist-generator",
+                      "tools/genre-finder",
+                      "tools/playlist-analyzer",
+                      "tools/practice-timer",
+                      "tools/pitch-pipe",
+                      "tools/circle-of-fifths",
+                      "tools/metronome",
+                      "tools/tuner",
+                      "tools/chord-finder",
+                      "tools/scale-finder",
+                      "tools/bpm-tap-tempo",
+                      "tools/key-finder",
+                      "tools/interval-trainer",
+                      "tools/music-instruments",
+                      "tools/note-frequency-calculator",
+                      "tools/tempo-delay-calculator",
+                      "tools/lyrics-syllable-counter",
+                      "tools/setlist-builder",
+                      "tools/ear-training",
+                      "tools/drum-machine"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Audio tools",
+                "icon": "waveform-lines",
+                "description": "Convert, cut, and generate audio",
+                "groups": [
+                  {
+                    "group": "Audio tools",
+                    "pages": [
+                      "tools/equalizer-audio-generator",
+                      "tools/tone-generator",
+                      "tools/white-noise-generator",
+                      "tools/speech-to-text",
+                      "tools/text-to-speech",
+                      "tools/audio-converter",
+                      "tools/mp3-converter",
+                      "tools/mp3-cutter",
+                      "tools/video-converter",
+                      "tools/vocal-remover",
+                      "tools/audio-joiner",
+                      "tools/volume-booster",
+                      "tools/audio-normalizer",
+                      "tools/audio-reverser",
+                      "tools/ringtone-maker",
+                      "tools/voice-recorder",
+                      "tools/audio-speed-changer",
+                      "tools/audio-pitch-shifter",
+                      "tools/audio-metadata-editor",
+                      "tools/sample-rate-converter"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Domain & SEO",
+                "icon": "globe",
+                "description": "Domain lookups and SEO checks",
+                "groups": [
+                  {
+                    "group": "Domain & SEO",
+                    "pages": [
+                      "tools/whois-lookup",
+                      "tools/domain-age-checker",
+                      "tools/domain-expiry-checker",
+                      "tools/dns-checker",
+                      "tools/reverse-ip-lookup",
+                      "tools/domain-to-ip",
+                      "tools/domain-adsense-eligibility",
+                      "tools/domain-price",
+                      "tools/bimi-checker-generator",
+                      "tools/seo-performance-analyzer",
+                      "tools/meta-tag-generator",
+                      "tools/robots-txt-generator",
+                      "tools/sitemap-generator",
+                      "tools/keyword-density-checker",
+                      "tools/http-header-checker",
+                      "tools/ssl-checker",
+                      "tools/redirect-checker",
+                      "tools/page-speed-checker",
+                      "tools/open-graph-preview",
+                      "tools/ads-txt-generator"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Developer & design",
+                "icon": "code",
+                "description": "Code, color, QR, and text utilities",
+                "groups": [
+                  {
+                    "group": "Developer & design",
+                    "pages": [
+                      "tools/online-code-editor",
+                      "tools/qr-code-generator",
+                      "tools/color-code-generator",
+                      "tools/wifi-qr-scanner",
+                      "tools/minecraft-color-codes",
+                      "tools/invisible-character",
+                      "tools/json-formatter",
+                      "tools/base64-encoder",
+                      "tools/url-encoder",
+                      "tools/html-minifier",
+                      "tools/css-minifier",
+                      "tools/hash-generator",
+                      "tools/password-generator",
+                      "tools/uuid-generator",
+                      "tools/lorem-ipsum-generator",
+                      "tools/word-counter",
+                      "tools/case-converter",
+                      "tools/markdown-previewer",
+                      "tools/regex-tester",
+                      "tools/unix-timestamp-converter"
+                    ]
+                  }
+                ]
+              },
+              {
+                "item": "Utilities & language",
+                "icon": "language",
+                "description": "Converters, calculators, and language tools",
+                "groups": [
+                  {
+                    "group": "Utilities & language",
+                    "pages": [
+                      "tools/image-to-text-converter",
+                      "tools/runic-translator",
+                      "tools/keyboard-multi-bahasa",
+                      "tools/arabic-calligraphy-tool",
+                      "tools/quranclip-studio-live",
+                      "tools/quran-play",
+                      "tools/postal-code-finder",
+                      "tools/interactive-maps-search",
+                      "tools/internet-speed-test",
+                      "tools/unit-converter",
+                      "tools/age-calculator",
+                      "tools/percentage-calculator",
+                      "tools/stopwatch",
+                      "tools/countdown-timer",
+                      "tools/random-number-generator",
+                      "tools/image-compressor",
+                      "tools/image-resizer",
+                      "tools/pdf-to-text",
+                      "tools/currency-converter",
+                      "tools/time-zone-converter"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Company",
+            "icon": "building",
+            "groups": [
+              {
+                "group": "Company",
+                "pages": [
+                  "company/about",
+                  "company/contact"
+                ]
+              },
+              {
+                "group": "Legal",
+                "pages": [
+                  "company/terms",
+                  "company/privacy",
+                  "company/disclaimer",
+                  "company/cookie-policy",
+                  "company/dmca"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "language": "id",
+        "groups": [
+          {
+            "group": "Beranda",
+            "pages": [
+              "id/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "ar",
+        "groups": [
+          {
+            "group": "الرئيسية",
+            "pages": [
+              "ar/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "ru",
+        "groups": [
+          {
+            "group": "Главная",
+            "pages": [
+              "ru/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "jp",
+        "groups": [
+          {
+            "group": "ホーム",
+            "pages": [
+              "jp/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "es",
+        "groups": [
+          {
+            "group": "Inicio",
+            "pages": [
+              "es/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "fr",
+        "groups": [
+          {
+            "group": "Accueil",
+            "pages": [
+              "fr/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "de",
+        "groups": [
+          {
+            "group": "Startseite",
+            "pages": [
+              "de/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "pt-BR",
+        "groups": [
+          {
+            "group": "Início",
+            "pages": [
+              "pt-BR/index"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "cn",
+        "groups": [
+          {
+            "group": "首页",
+            "pages": [
+              "cn/index"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+---
+title: "Sitemap Generator"
+description: "Build a basic XML sitemap by listing your URLs. Copy the output and submit it to search engines to help them crawl your site."
+keywords:
+  - "sitemap generator"
+  - "XML sitemap"
+  - "SEO sitemap"
+  - "create sitemap"
+  - "search engine sitemap"
+---
+
+{/* repo sync */}
+
+An XML sitemap helps search engines discover and crawl the important pages on your website. A Sitemap Generator lets you quickly create a basic sitemap by entering your page URLs. You can then copy the generated XML and upload it to your site or submit it directly to search engine tools.
+
+<Card title="Open Sitemap Generator" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/sitemap-generator.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="List your URLs">
+    Enter the URLs you want included, one per line.
+  </Step>
+  <Step title="Generate XML">
+    Run the generator to produce a valid XML sitemap.
+  </Step>
+  <Step title="Save and submit">
+    Save the output as `sitemap.xml` on your server, or submit it via search console tools.
+  </Step>
+</Steps>
+
+## Features
+
+- Create standard XML sitemap format
+- Accepts multiple URLs at once
+- Generates clean, copyable XML markup
+- No account required
+
+## Use cases
+
+- Launching a new site and submitting initial pages
+- Updating a sitemap after adding new sections
+- Helping search engines find pages with few internal links
+- Auditing existing sitemap completeness
+
+## Tips
+
+<Tip>
+  Include only canonical, indexable pages in your sitemap. Avoid adding pages that have `noindex` directives or return error status codes.
+</Tip>
+
+- Keep your sitemap under 50,000 URLs and 50MB uncompressed, as recommended by search engines.
+- Update your sitemap regularly and reference it in robots.txt.
+- Submit updated sitemaps through search engine webmaster tools after major site changes.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Do I need a sitemap?">
+    It is highly recommended. While search engines can crawl without one, a sitemap improves discovery efficiency.
+  </Accordion>
+
+  <Accordion title="Can I include images or videos?">
+    Standard XML sitemaps can be extended with image and video entries. This generator focuses on page URLs.
+  </Accordion>
+
+  <Accordion title="Where should I place the sitemap?">
+    Typically at the root of your domain, for example `https://example.com/sitemap.xml`.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Robots.txt Generator" icon="robot" href="/tools/robots-txt-generator">
+    Create a robots.txt file and reference your sitemap there.
+  </Card>
+
+  <Card title="SEO Performance Analyzer" icon="chart-line" href="/tools/seo-performance-analyzer">
+    Audit pages before adding them to your sitemap.
+  </Card>
+
+  <Card title="Meta Tag Generator" icon="tags" href="/tools/meta-tag-generator">
+    Ensure each listed page has proper meta tags.
+  </Card>
+
+  <Card title="Page Speed Checker" icon="gauge-high" href="/tools/page-speed-checker">
+    Measure the performance of the pages in your sitemap.
+  </Card>
+</CardGroup>

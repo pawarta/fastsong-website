@@ -1,0 +1,90 @@
+---
+title: "Hash Generator"
+description: "Generate MD5, SHA-1, and SHA-256 hashes from any text. Verify file integrity and create checksums for data validation."
+keywords:
+  - "hash generator"
+  - "MD5"
+  - "SHA-1"
+  - "SHA-256"
+  - "checksum"
+  - "data integrity"
+  - "security"
+---
+
+{/* repo sync */}
+
+The hash generator creates cryptographic hashes from any text input. You can generate MD5, SHA-1, and SHA-256 hashes to verify data integrity, compare file contents, or create unique fingerprints for strings. Hashing is a one-way process, so the original text cannot be recovered from the hash.
+
+<Card title="Open Hash Generator" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/hash-generator.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter your text">
+    Type or paste the text you want to hash into the input field.
+  </Step>
+  <Step title="Select a hash algorithm">
+    Choose MD5, SHA-1, or SHA-256 depending on your needs.
+  </Step>
+  <Step title="Generate the hash">
+    Click the generate button to produce the hash instantly.
+  </Step>
+  <Step title="Copy the result">
+    Copy the hash value and save it for comparison or verification purposes.
+  </Step>
+</Steps>
+
+## Features
+
+- Supports MD5, SHA-1, and SHA-256 algorithms
+- Instant generation with no server upload
+- Copy-to-clipboard for easy use
+- Useful for checksums and data verification
+
+## Tips
+
+<Tip>
+  SHA-256 is recommended for most modern applications because it offers stronger collision resistance than MD5 or SHA-1.
+</Tip>
+
+- MD5 is fast but considered insecure for passwords or digital signatures. Use it only for non-critical checksums.
+- Changing even one character in the input produces a completely different hash. This makes hashes excellent for detecting changes.
+- Store hashes alongside important files so you can verify their integrity later.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can I reverse a hash back to text?">
+    No. Hashing is a one-way function. You cannot recover the original text from a hash value.
+  </Accordion>
+
+  <Accordion title="Is MD5 still safe to use?">
+    MD5 is broken for security purposes but is still useful for file integrity checks where collision attacks are not a concern.
+  </Accordion>
+
+  <Accordion title="Does the tool support file hashing?">
+    The tool hashes text input. For file hashing, read the file contents and paste them into the input field.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Password Generator" icon="key" href="/tools/password-generator">
+    Generate strong, random passwords securely.
+  </Card>
+
+  <Card title="Base64 Encoder" icon="code" href="/tools/base64-encoder">
+    Encode and decode Base64 strings.
+  </Card>
+
+  <Card title="UUID Generator" icon="fingerprint" href="/tools/uuid-generator">
+    Create random UUIDs for unique identifiers.
+  </Card>
+
+  <Card title="URL Encoder" icon="link" href="/tools/url-encoder">
+    Encode and decode special characters in URLs.
+  </Card>
+</CardGroup>

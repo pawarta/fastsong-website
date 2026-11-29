@@ -1,0 +1,114 @@
+---
+title: "What Are Audio Loops?"
+description: "Learn what audio loops are, how they work, common file formats, BPM, and why loops are essential building blocks in modern music production."
+keywords:
+  - "audio loops"
+  - "what are loops"
+  - "music loops"
+  - "loop formats"
+  - "BPM loops"
+  - "WAV loops"
+  - "loop-based production"
+  - "digital audio loops"
+  - "sampling"
+  - "music production basics"
+---
+
+An audio loop is a short segment of recorded sound designed to repeat continuously without audible interruptions. Think of it as a musical building block: a drum beat, a bassline, a chord progression, or even a vocal phrase that you can play over and over to create the foundation of a song. Loops have become one of the most important tools in modern music production because they let creators assemble professional-sounding tracks quickly without recording every instrument from scratch.
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+<ArticleGallery title="What Are Audio Loops?" count={4} />
+
+## How loops work
+
+A loop is created by recording or editing audio so that its end point connects perfectly with its start point. When playback reaches the final sample, it jumps back to sample one, and the listener hears an unbroken cycle. To achieve this, producers align the loop length precisely to a musical bar or phrase boundary and match the waveform at the splice point so there are no pops, clicks, or volume jumps.
+
+Most loops are labeled with metadata that makes them easy to organize. The most critical piece of information is tempo, measured in beats per minute (BPM). A loop recorded at 120 BPM will fit naturally into a project running at 120 BPM. When the project tempo differs, your digital audio workstation (DAW) can stretch or compress the loop using time-stretching algorithms. Another key attribute is musical key, written as a note and scale type such as C minor or F major. Key information helps you combine loops harmonically so they sound pleasant together.
+
+## Common loop file formats
+
+Loops come in several formats, each with strengths and trade-offs.
+
+| Format | Characteristics | Best used for |
+| --- | --- | --- |
+| WAV | Uncompressed, high fidelity, large file size | Studio production, professional mixing |
+| AIFF | Similar quality to WAV, Apple-native format | Logic Pro and Mac workflows |
+| MP3 | Compressed, smaller size, some quality loss | Rough drafts, space-constrained projects |
+| REX | Slice-based, allows tempo changes without pitch shift | Reason, ReCycle, flexible chopping |
+| Apple Loops | Contains tempo, key, and genre tags | GarageBand, Logic Pro libraries |
+| ACIDized WAV | Includes tempo and root note metadata | Sony ACID, many DAWs read these tags |
+
+<Note>
+  WAV and AIFF files provide the highest quality because they store audio without lossy compression. If you plan to release a commercial track, start with uncompressed loops and only compress the final master.
+</Note>
+
+## Why producers use loops
+
+Loops shorten the distance between idea and finished track. A producer can audition dozens of drum grooves in minutes, swap basslines instantly, and layer melodic phrases to test harmonic ideas. This rapid iteration helps you discover combinations you might never have composed from scratch.
+
+Loops also democratize music creation. Not everyone has access to a live drummer, a grand piano, or a recording studio. High-quality loops let bedroom producers include realistic acoustic instruments in their productions. Additionally, loops serve as educational references: studying a well-programmed drum loop teaches you about groove, ghost notes, and dynamics.
+
+## Types of loops you will encounter
+
+Loops are usually categorized by their role in a mix.
+
+- **Drum loops:** Complete drum patterns including kick, snare, hi-hats, and percussion.
+- **Bass loops:** Low-frequency melodic lines that support harmony and drive the groove.
+- **Melodic loops:** Chords, arpeggios, lead lines, and synth passages.
+- **Vocal loops:** Chopped phrases, harmonies, or ad-libs.
+- **FX and texture loops:** Atmospheric risers, impacts, and ambient beds.
+
+## Working with loops in your DAW
+
+All major DAWs support drag-and-drop loop import. Most modern software also offers proprietary loop formats with extra features. Ableton Live warps audio automatically so loops stay in time with the project tempo. FL Studio includes a step sequencer and slicer that turns loops into editable patterns. GarageBand and Logic Pro integrate Apple Loops, which show up in a searchable browser filtered by genre, mood, and instrument.
+
+<Tip>
+  When you import a loop, create a new track for each element. Keeping drums, bass, and melodies on separate tracks makes mixing easier and prevents unwanted phase cancellation.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can I use loops in commercial releases?">
+    Yes, if the loop license allows commercial use. Royalty-free loops from FASTSONG can typically be used in commercial projects, but always read the specific license terms to confirm attribution requirements and usage limits.
+  </Accordion>
+
+  <Accordion title="Do loops make my music unoriginal?">
+    Not necessarily. Loops are raw material. The originality comes from how you select, layer, process, and arrange them. Professional producers use loops as starting points and transform them with effects, chopping, and additional instrumentation.
+  </Accordion>
+
+  <Accordion title="What is the difference between a loop and a one-shot?">
+    A loop is designed to repeat continuously. A one-shot is a single instance of a sound, like a kick drum hit or a vocal stab, meant to be triggered manually rather than looped.
+  </Accordion>
+
+  <Accordion title="Why does my loop sound choppy when it repeats?">
+    The splice point is probably not aligned with a zero-crossing or the loop length does not match the bar length. Trim the audio precisely at a zero-crossing and ensure the duration equals an exact number of beats.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Audio loops are one of the most versatile resources available to modern creators. Understanding how they are structured, what metadata they carry, and how to import them into your DAW will help you build tracks faster and with greater confidence. Treat loops as flexible ingredients rather than finished dishes, and you will unlock their full creative potential.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Drum loops guide" icon="drum" href="/articles/loops/drum-loops-guide">
+    Learn how drum loops create the rhythmic foundation of your tracks.
+  </Card>
+
+  <Card title="Bass loops" icon="guitar" href="/articles/loops/bass-loops">
+    Add depth and groove with low-end loops that support your harmony.
+  </Card>
+
+  <Card title="Tempo and key matching" icon="gauge-high" href="/articles/loops/tempo-and-key-matching">
+    Match BPM and key for seamless loop combinations.
+  </Card>
+
+  <Card title="Seamless looping techniques" icon="repeat" href="/articles/loops/seamless-looping-techniques">
+    Fix clicks and gaps with proper editing techniques.
+  </Card>
+</CardGroup>

@@ -1,0 +1,158 @@
+---
+title: "UUID Generator"
+description: "Generate random UUIDs and version 4 identifiers instantly. Create multiple UUIDs at once for databases, APIs, and unique keys."
+keywords:
+  - "UUID generator"
+  - "GUID"
+  - "UUID v4"
+  - "random identifier"
+  - "unique key"
+  - "database ID"
+  - "API key"
+---
+
+{/* repo sync */}
+
+The UUID generator creates random version 4 UUIDs for use as unique identifiers in databases, APIs, and distributed systems. UUIDs are 128-bit values formatted as 36-character strings that are virtually guaranteed to be unique across all systems. You can generate one UUID or produce multiple at a time.
+
+## Try it
+
+<UUIDGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Choose how many">
+    Select the number of UUIDs you want to generate, from one to twenty.
+  </Step>
+  <Step title="Generate">
+    Click the Generate button to create random UUIDs instantly.
+  </Step>
+  <Step title="Copy individual or all">
+    Click the copy button next to a single UUID, or copy the entire list at once.
+  </Step>
+  <Step title="Use in your project">
+    Paste the UUIDs into your database, API request, configuration file, or code.
+  </Step>
+</Steps>
+
+## Features
+
+- Generate one or multiple UUIDs at a time
+- Uses crypto.randomUUID with a secure fallback
+- One-click copy for individual or all results
+- No server interaction required
+
+## Tips
+
+<Tip>
+  UUIDs are not sortable by creation time. If you need ordered identifiers, consider ULIDs or sequential IDs instead.
+</Tip>
+
+- Use UUIDs when you need decentralized ID generation without a central database.
+- UUID v4 is random. If you need time-based or name-based UUIDs, you may need a different tool or library.
+- Some databases index UUIDs more slowly than integers. Consider this when designing high-throughput systems.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is a UUID?">
+    A UUID is a 128-bit Universally Unique Identifier, typically written as 32 hexadecimal digits grouped with hyphens into a 36-character string.
+  </Accordion>
+
+  <Accordion title="Will my UUID collide with another?">
+    The chance of a collision with version 4 UUIDs is astronomically small. For practical purposes, you can treat them as unique.
+  </Accordion>
+
+  <Accordion title="Does the tool use a server?">
+    No. UUIDs are generated locally in your browser using cryptographic randomness.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Password Generator" icon="key" href="/tools/password-generator">
+    Generate strong, random passwords securely.
+  </Card>
+
+  <Card title="Hash Generator" icon="hashtag" href="/tools/hash-generator">
+    Generate MD5, SHA-1, and SHA-256 hashes.
+  </Card>
+
+  <Card title="Base64 Encoder" icon="code" href="/tools/base64-encoder">
+    Encode and decode Base64 strings.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format and validate JSON data.
+  </Card>
+</CardGroup>
+
+export const UUIDGenerator = () => {
+  const [count, setCount] = useState(5);
+  const [uuids, setUuids] = useState([]);
+  const [copied, setCopied] = useState(null);
+
+  const randomUUID = () => {
+    if (typeof crypto !== "undefined" && crypto.randomUUID) {
+      return crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = (crypto.getRandomValues(new Uint8Array(1))[0] & 0x0f) >> 0;
+      const v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  };
+
+  const generate = () => {
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      list.push(randomUUID());
+    }
+    setUuids(list);
+    setCopied(null);
+  };
+
+  const copyOne = async (uuid) => {
+    try {
+      await navigator.clipboard.writeText(uuid);
+      setCopied(uuid);
+      setTimeout(() => setCopied(null), 1200);
+    } catch (e) {}
+  };
+
+  const copyAll = async () => {
+    if (!uuids.length) return;
+    try {
+      await navigator.clipboard.writeText(uuids.join("\n"));
+      setCopied("all");
+      setTimeout(() => setCopied(null), 1200);
+    } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, maxWidth: 520 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Number of UUIDs: {count}
+          <input type="range" min={1} max={20} value={count} onChange={(e) => setCount(Number(e.target.value))} style={{ width: "100%" }} />
+        </label>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" onClick={generate} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", fontSize: 14, cursor: "pointer" }}>Generate</button>
+          <button type="button" onClick={copyAll} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>{copied === "all" ? "Copied All" : "Copy All"}</button>
+        </div>
+        <div style={{ display: "grid", gap: 8 }}>
+          {uuids.map((uuid) => (
+            <div key={uuid} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+              <code style={{ flex: 1, padding: "6px 10px", borderRadius: 6, background: "rgba(127,127,127,.12)", fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis" }}>{uuid}</code>
+              <button type="button" onClick={() => copyOne(uuid)} style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}>
+                {copied === uuid ? "Copied" : "Copy"}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

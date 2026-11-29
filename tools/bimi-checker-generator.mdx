@@ -1,0 +1,97 @@
+---
+title: "BIMI Checker & Generator"
+description: "Verify BIMI DNS records and generate the TXT record syntax needed to display your brand logo in supported email clients."
+keywords:
+  - "BIMI checker"
+  - "BIMI generator"
+  - "brand logo email"
+  - "BIMI record"
+  - "email branding"
+---
+
+{/* repo sync */}
+
+{/* repo sync */}
+
+BIMI (Brand Indicators for Message Identification) allows your brand logo to appear next to authenticated emails in supporting email clients. A BIMI Checker verifies whether a domain already has a BIMI DNS record, while a BIMI Generator helps create the correct TXT record syntax you need to publish.
+
+<Card title={"Open BIMI Checker & Generator"} icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/bimi-checker-generator.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter your domain">
+    Type the domain you want to check or configure, such as `example.com`.
+  </Step>
+  <Step title="Check existing records">
+    Run the checker to see if a BIMI TXT record already exists in DNS.
+  </Step>
+  <Step title="Generate the record">
+    If needed, enter your logo URL and optional evidence file to produce the BIMI TXT record.
+  </Step>
+  <Step title="Publish in DNS">
+    Add the generated TXT record to your DNS configuration at the default BIMI selector.
+  </Step>
+</Steps>
+
+## Features
+
+- Check for existing BIMI TXT records
+- Generate standard BIMI record syntax
+- Validate logo URL format compliance
+- Supports optional VMC evidence placeholders
+
+## Use cases
+
+- Building brand trust through email client logo display
+- Verifying that an existing BIMI setup is correctly published
+- Preparing DNS records before deploying email authentication
+- Auditing email branding configurations
+
+## Tips
+
+<Info>
+  BIMI requires underlying DMARC authentication with a policy of quarantine or reject. Make sure DMARC is properly configured before BIMI will function in most email clients.
+</Info>
+
+- Host your SVG logo at a stable HTTPS URL accessible without authentication.
+- Some clients require a Verified Mark Certificate (VMC) evidence file for logo display.
+- BIMI is supported by a growing but not universal set of email providers.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is BIMI?">
+    BIMI is a standard that lets brands publish a logo via DNS so email clients can display it next to authenticated messages.
+  </Accordion>
+
+  <Accordion title="Do I need DMARC for BIMI?">
+    Yes. Effective BIMI deployment requires DMARC with a policy of at least quarantine.
+  </Accordion>
+
+  <Accordion title="Is BIMI supported everywhere?">
+    No. Major providers are adopting it, but coverage varies. Check your target email client support before prioritizing BIMI.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="DNS Checker" icon="network-wired" href="/tools/dns-checker">
+    Query TXT and other DNS records across resolvers.
+  </Card>
+
+  <Card title="Meta Tag Generator" icon="tags" href="/tools/meta-tag-generator">
+    Create on-page metadata for your site.
+  </Card>
+
+  <Card title="Open Graph Preview" icon="share-nodes" href="/tools/open-graph-preview">
+    Preview how links to your site appear on social platforms.
+  </Card>
+
+  <Card title="SEO Performance Analyzer" icon="chart-line" href="/tools/seo-performance-analyzer">
+    Audit overall site SEO and structure.
+  </Card>
+</CardGroup>

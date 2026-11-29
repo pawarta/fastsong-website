@@ -1,0 +1,117 @@
+---
+title: "Impacts in Games"
+description: "Discover how game developers use impact sounds for weapons, combat, UI feedback, and environmental destruction to create immersive interactive audio."
+keywords:
+  - "game impact sounds"
+  - "game audio design"
+  - "combat sounds"
+  - "weapon impacts"
+  - "UI sounds"
+  - "interactive audio"
+  - "game sound effects"
+  - "royalty free game sounds"
+  - "FASTSONG"
+  - "game audio systems"
+---
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+<ArticleGallery title="Impacts in Games" count={4} />
+
+Interactive media demands more from sound than linear formats. In games, impacts do not just punctuate moments. They respond to player input, confirm success or failure, and communicate the physical properties of a virtual world. A sword clashing against metal should sound different from a fist hitting flesh, and both should feel immediate and satisfying every time.
+
+## Types of game impacts
+
+Game audio uses impacts in many contexts beyond combat. Understanding each type helps designers build systems that feel cohesive and polished.
+
+### Combat impacts
+
+Melee strikes, ranged hits, and projectile collisions are the most common game impacts. These require variation systems so players do not hear the same punch or gunshot repeated identically hundreds of times.
+
+### Weapon sounds
+
+Firearms, lasers, and magical attacks use impact sounds at the point of contact. The same weapon might hit wood, stone, water, or shield, each requiring a distinct sample or blend.
+
+### Footstep impacts
+
+Every surface generates a different footfall sound. Designers often use material-based impact systems that switch samples dynamically based on the ground texture.
+
+### UI and feedback impacts
+
+Menu selections, error buzzes, and confirmation chimes are small impacts that guide the player. Though subtle, they contribute heavily to the perceived quality of a game.
+
+### Environmental destruction
+
+Breaking crates, collapsing walls, and exploding barrels all rely on impact audio. These are often one-shot events, so they can be louder and more detailed than looping elements.
+
+## Variation and randomization
+
+Repetition is the enemy of game audio. To keep impacts fresh, audio middleware and game engines offer tools for randomization.
+
+<Steps>
+  <Step title="Record multiple takes">
+    Capture five to ten versions of the same impact so the engine can alternate.
+  </Step>
+  <Step title="Vary pitch and volume">
+    Apply slight random pitch shifts and volume changes within a narrow range.
+  </Step>
+  <Step title="Blend multiple samples">
+    Set the engine to choose randomly from a pool of similar sounds per trigger.
+  </Step>
+  <Step title="Use surface-specific mappings">
+    Tag game objects with material types so the correct impact plays on contact.
+  </Step>
+  <Step title="Add subtle reverb send">
+    Route impacts through environment-based reverbs so a cave sounds different from a field.
+  </Step>
+</Steps>
+
+## Mixing considerations for interactive audio
+
+Game mixes are dynamic. The relative loudness of impacts must adapt to gameplay state. Combat impacts should duck background music slightly so they remain prominent. Footsteps should fade when the player is idle. Audio middleware like Wwise or FMOD makes this possible through real-time mixing states and sidechain routing.
+
+<Tip>
+  Test game impacts at low volume. If the transient still reads clearly, the sound will work on mobile speakers and headphones alike.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How many impact variations does a game need?">
+    For frequently heard sounds like footsteps or punches, five to ten variations help avoid fatigue. Rare events like boss death impacts can use fewer.
+  </Accordion>
+
+  <Accordion title="What is audio middleware?">
+    Audio middleware such as FMOD or Wwise sits between the game engine and the sound files, providing tools for randomization, mixing, and interactive music.
+  </Accordion>
+
+  <Accordion title="Can I use royalty-free impacts for commercial games?">
+    Yes. Royalty-free sounds from FASTSONG can be used in commercial game releases without ongoing fees, as long as you follow the license terms.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Impact sounds are central to the feeling of interactivity in games. By designing variation, respecting material differences, and mixing dynamically, developers create audio worlds that respond convincingly to every player action. Find royalty-free impact and weapon sounds for your game project in the FASTSONG library.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Punches and Fight Sounds" icon="hand-fist" href="/articles/hit-explosion-impact/punches-and-fight-sounds">
+    Design convincing melee combat audio for action games.
+  </Card>
+
+  <Card title="Layering Impacts" icon="layer-group" href="/articles/hit-explosion-impact/layering-impacts">
+    Build complex impact stacks that keep game audio rich and varied.
+  </Card>
+
+  <Card title="Explosion Sound Design" icon="bomb" href="/articles/hit-explosion-impact/explosion-sound-design">
+    Create explosive destruction audio for dynamic game environments.
+  </Card>
+
+  <Card title="Impact Sounds Explained" icon="waveform-lines" href="/articles/hit-explosion-impact/impact-sounds-explained">
+    Review the fundamentals of impact design for any medium.
+  </Card>
+</CardGroup>

@@ -1,0 +1,163 @@
+---
+title: "Robots.txt Generator"
+description: "Generate a robots.txt file with user-agent rules, disallow paths, and sitemap references. Copy and upload to your site root."
+keywords:
+  - "robots.txt generator"
+  - "robots.txt"
+  - "crawler directives"
+  - "SEO robots"
+  - "disallow generator"
+---
+
+{/* repo sync */}
+
+A robots.txt file tells web crawlers which parts of your site they may or may not access. The Robots.txt Generator makes it easy to create this file by selecting a user agent, listing paths to disallow, and adding your sitemap URL. Once generated, you simply copy the output and upload it to your domain root.
+
+## Try it
+
+<RobotsTxtGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Set the user agent">
+    Choose a specific crawler or use `*` to target all bots.
+  </Step>
+  <Step title="Add disallow paths">
+    List directories or pages you want crawlers to avoid, one per line.
+  </Step>
+  <Step title="Include your sitemap">
+    Optionally add the full URL to your XML sitemap.
+  </Step>
+  <Step title="Copy and deploy">
+    Click copy, then save the content as `robots.txt` in your site root.
+  </Step>
+</Steps>
+
+## Features
+
+- Target all or specific user agents
+- Add multiple disallow rules
+- Include a sitemap reference
+- Copy-to-clipboard output
+
+## Tips
+
+<Info>
+  Robots.txt is a suggestion, not a security mechanism. Malicious bots may ignore it. For sensitive content, use proper authentication and noindex meta tags.
+</Info>
+
+- Keep your rules simple to avoid accidental blocking of important pages.
+- Always test your robots.txt after deployment using a search engine testing tool.
+- Include your sitemap URL to help crawlers discover your content faster.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does robots.txt prevent indexing?">
+    It prevents crawling, but URLs may still appear in search results if other sites link to them. Use `noindex` meta tags to prevent indexing.
+  </Accordion>
+
+  <Accordion title="Where do I place robots.txt?">
+    At the root of your domain: `https://example.com/robots.txt`.
+  </Accordion>
+
+  <Accordion title="Can I allow some pages and disallow others?">
+    Yes. Use multiple disallow entries and separate user-agent blocks as needed.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Sitemap Generator" icon="sitemap" href="/tools/sitemap-generator">
+    Create an XML sitemap to reference in your robots.txt.
+  </Card>
+
+  <Card title="Meta Tag Generator" icon="tags" href="/tools/meta-tag-generator">
+    Generate meta tags including robots directives.
+  </Card>
+
+  <Card title="SEO Performance Analyzer" icon="chart-line" href="/tools/seo-performance-analyzer">
+    Audit your site for crawlability and SEO issues.
+  </Card>
+
+  <Card title="Page Speed Checker" icon="gauge-high" href="/tools/page-speed-checker">
+    Measure performance for pages you allow in robots.txt.
+  </Card>
+</CardGroup>
+
+export const RobotsTxtGenerator = () => {
+  const [userAgent, setUserAgent] = React.useState('*');
+  const [disallow, setDisallow] = React.useState('/admin\n/private');
+  const [sitemap, setSitemap] = React.useState('');
+  const [copied, setCopied] = React.useState(false);
+
+  const lines = [`User-agent: ${userAgent || '*'}`];
+  const paths = disallow.split('\n').map((p) => p.trim()).filter(Boolean);
+  paths.forEach((p) => lines.push(`Disallow: ${p}`));
+  if (sitemap.trim()) {
+    lines.push(`Sitemap: ${sitemap.trim()}`);
+  }
+  const output = lines.join('\n');
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {
+      // noop
+    }
+  };
+
+  return (
+    <div className="not-prose" style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 12, padding: 16, background: 'rgba(127,127,127,.08)', color: 'inherit' }}>
+      <div style={{ display: 'grid', gap: 12 }}>
+        <label>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>User-agent</div>
+          <input
+            type="text"
+            value={userAgent}
+            onChange={(e) => setUserAgent(e.target.value)}
+            placeholder="*"
+            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit' }}
+          />
+        </label>
+        <label>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Disallow paths (one per line)</div>
+          <textarea
+            value={disallow}
+            onChange={(e) => setDisallow(e.target.value)}
+            placeholder="/admin\n/private"
+            rows={5}
+            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit', resize: 'vertical' }}
+          />
+        </label>
+        <label>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Sitemap URL (optional)</div>
+          <input
+            type="text"
+            value={sitemap}
+            onChange={(e) => setSitemap(e.target.value)}
+            placeholder="https://example.com/sitemap.xml"
+            style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit' }}
+          />
+        </label>
+      </div>
+      <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ fontWeight: 600 }}>Generated robots.txt</div>
+        <button
+          type="button"
+          onClick={handleCopy}
+          style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'rgba(127,127,127,.12)', color: 'inherit', cursor: 'pointer' }}
+        >
+          {copied ? 'Copied!' : 'Copy'}
+        </button>
+      </div>
+      <pre style={{ marginTop: 8, padding: 12, borderRadius: 8, background: 'rgba(0,0,0,.06)', overflowX: 'auto', fontSize: 13, lineHeight: 1.5 }}>
+        {output}
+      </pre>
+    </div>
+  );
+};

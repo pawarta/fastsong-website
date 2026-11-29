@@ -1,0 +1,172 @@
+---
+title: "Runic Translator"
+description: "Translate Latin letters into Elder Futhark runes with this free online runic translator. Explore Norse runic alphabets and copy rune text for creative projects."
+keywords:
+  - "runic translator"
+  - "Elder Futhark"
+  - "runes converter"
+  - "Norse runes"
+  - "rune alphabet"
+  - "translate to runes"
+  - "runic text"
+  - "viking runes"
+---
+
+{/* repo sync */}
+
+The runic translator converts modern Latin letters into Elder Futhark runes, the ancient alphabet used by Germanic peoples before the adoption of the Latin script. It is a fun and educational tool for creating themed text, learning about historical writing systems, and exploring Norse culture.
+
+## Try it
+
+Type any text below and see it translated into Elder Futhark runes instantly.
+
+<RunicTranslator />
+
+## How to use
+
+<Steps>
+  <Step title="Enter your text">
+    Type or paste the words you want to translate in the input field. The tool accepts letters A-Z and spaces.
+  </Step>
+  <Step title="View the runes">
+    The Elder Futhark equivalent appears below the input as you type. Each Latin letter maps to one rune character.
+  </Step>
+  <Step title="Copy the result">
+    Select and copy the rune output to use in messages, social posts, art, or creative writing.
+  </Step>
+</Steps>
+
+## Features
+
+- Real-time Latin-to-runes translation
+- Elder Futhark alphabet mapping
+- Simple, clean interface with instant feedback
+- Works on any device with a browser
+- No registration or download required
+
+## Use cases
+
+- Creating themed text for games, stories, or art
+- Learning the Elder Futhark alphabet
+- Generating unique usernames or signatures
+- Exploring historical writing systems for education
+
+## Tips
+
+<Tip>
+  Elder Futhark has 24 runes and does not include all modern letters like Q, X, or Z in its original form. The translator maps these to the closest sound equivalents.
+</Tip>
+
+- Runes were historically written without spaces or punctuation. Feel free to experiment with formatting.
+- The translator is for entertainment and education. For scholarly runology, consult academic resources.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What alphabet does this use?">
+    It uses the Elder Futhark, the earliest runic alphabet with 24 characters, used roughly from the 2nd to the 8th centuries.
+  </Accordion>
+
+  <Accordion title="Can I translate runes back to English?">
+    This tool is one-way (Latin to runes). Reverse translation requires manually matching each rune back to its Latin equivalent.
+  </Accordion>
+
+  <Accordion title="Are runes the same as the Viking alphabet?">
+    The Younger Futhark was used later during the Viking Age and has fewer characters. Elder Futhark is older and more complete.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Keyboard Multi Bahasa" icon="keyboard" href="/tools/keyboard-multi-bahasa">
+    Type in multiple languages and scripts with an online multilingual keyboard.
+  </Card>
+
+  <Card title="Arabic Calligraphy Tool" icon="pen-nib" href="/tools/arabic-calligraphy-tool">
+    Convert Arabic text into beautiful calligraphy styles.
+  </Card>
+
+  <Card title="Text to Speech" icon="volume-high" href="/tools/text-to-speech">
+    Hear your translated text spoken aloud in various voices.
+  </Card>
+
+  <Card title="Case Converter" icon="font" href="/tools/case-converter">
+    Transform text case to uppercase, lowercase, title case, and more.
+  </Card>
+</CardGroup>
+
+export const RunicTranslator = () => {
+  const [text, setText] = useState("HELLO WORLD");
+
+  const runeMap = {
+    a: "ᚨ", b: "ᛒ", c: "ᚲ", d: "ᛞ", e: "ᛖ",
+    f: "ᚠ", g: "ᚷ", h: "ᚺ", i: "ᛁ", j: "ᛃ",
+    k: "ᚲ", l: "ᛚ", m: "ᛗ", n: "ᚾ", o: "ᛟ",
+    p: "ᛈ", q: "ᚲ", r: "ᚱ", s: "ᛋ", t: "ᛏ",
+    u: "ᚢ", v: "ᚹ", w: "ᚹ", x: "ᚲᛋ", y: "ᛁ",
+    z: "ᛉ", " ": " ",
+  };
+
+  const toRunes = (input) => {
+    return input
+      .toLowerCase()
+      .split("")
+      .map((ch) => runeMap[ch] || ch)
+      .join("");
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Latin text
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          style={{
+            padding: "10px 12px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            fontSize: 16,
+            background: "rgba(127,127,127,.08)",
+            color: "inherit",
+          }}
+        />
+      </label>
+      <div>
+        <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>Elder Futhark</div>
+        <div
+          style={{
+            padding: "12px 14px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.25)",
+            fontSize: 22,
+            fontFamily: "serif",
+            minHeight: 48,
+            wordBreak: "break-word",
+            background: "rgba(127,127,127,.05)",
+          }}
+        >
+          {toRunes(text)}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setText("HELLO WORLD")}
+        style={{
+          justifySelf: "start",
+          padding: "8px 14px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.35)",
+          background: "transparent",
+          color: "inherit",
+          font: "inherit",
+          cursor: "pointer",
+        }}
+      >
+        Reset example
+      </button>
+    </div>
+  );
+};

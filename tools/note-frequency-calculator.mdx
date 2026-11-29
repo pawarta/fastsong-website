@@ -1,0 +1,138 @@
+---
+title: "Note Frequency Calculator"
+sidebarTitle: "Note Frequency"
+description: "Convert any musical note and octave to its frequency in hertz using the A4 = 440 Hz standard. Useful for synthesis, tuning, and audio engineering."
+keywords:
+  - "note frequency"
+  - "Hz calculator"
+  - "A4 440"
+  - "pitch frequency"
+  - "music math"
+  - "audio engineering"
+---
+
+{/* repo sync */}
+
+The FASTSONG Note Frequency Calculator converts musical notes into their frequencies in hertz. Based on the standard A4 = 440 Hz tuning, it helps you find exact frequencies for any note in any octave. This is useful for subtractive synthesis, tuning synthesizer oscillators, setting EQ notch frequencies, and understanding the physics of music.
+
+## Try it
+
+<NoteFreqCalculator />
+
+## How to use
+
+<Steps>
+  <Step title="Select a note">
+    Choose the musical note from the dropdown (C through B, including sharps).
+  </Step>
+  <Step title="Select an octave">
+    Pick the octave number from the available range.
+  </Step>
+  <Step title="Read the frequency">
+    The calculated frequency displays instantly in hertz.
+  </Step>
+</Steps>
+
+## Features
+
+- All chromatic notes across multiple octaves
+- Frequencies calculated using A4 = 440 Hz standard
+- Instant results with no page reload
+- Useful for synthesis, tuning, and audio calibration
+- Browser-based with no installation
+
+## Tips
+
+<Tip>
+  The formula used is f = 440 \* 2^((n) / 12), where n is the number of semitones from A4. Each octave doubles the frequency.
+</Tip>
+
+- Use A3 (220 Hz) and A5 (880 Hz) as quick reference points for tuning
+- Synthesizer patches often start with C4 (261.63 Hz) as a default oscillator pitch
+- Subtractive synthesis relies on knowing exact frequencies for filter cutoff settings
+- To detune slightly from concert pitch, adjust by a few cents around the calculated Hz value
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What tuning standard does this use?">
+    The calculator uses equal temperament with A4 = 440 Hz, the most common concert pitch standard.
+  </Accordion>
+
+  <Accordion title="Can I calculate frequencies for notes outside common octaves?">
+    The widget covers a practical range of octaves. For notes outside this range, multiply or divide by 2 for each octave up or down.
+  </Accordion>
+
+  <Accordion title="Why are some frequencies not whole numbers?">
+    Equal temperament divides the octave into 12 equal logarithmic steps, so most note frequencies are irrational numbers, not simple integers.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Pitch Pipe" icon="circle-dot" href="/tools/pitch-pipe">
+    Play reference pitches to match by ear.
+  </Card>
+
+  <Card title="Tuner" icon="waveform-lines" href="/tools/tuner">
+    Visual tuning reference for instruments.
+  </Card>
+
+  <Card title="Tempo Delay Calculator" icon="gauge-high" href="/tools/tempo-delay-calculator">
+    Convert BPM to millisecond delay values.
+  </Card>
+
+  <Card title="Tone Generator" icon="wave-square" href="/tools/tone-generator">
+    Generate exact frequency test tones.
+  </Card>
+</CardGroup>
+
+export const NoteFreqCalculator = () => {
+  const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const [note, setNote] = useState("A");
+  const [octave, setOctave] = useState(4);
+
+  const noteToOffset = { "C": -9, "C#": -8, "D": -7, "D#": -6, "E": -5, "F": -4, "F#": -3, "G": -2, "G#": -1, "A": 0, "A#": 1, "B": 2 };
+
+  const freq = useMemo(() => {
+    const semitones = noteToOffset[note] + (octave - 4) * 12;
+    const f = 440 * Math.pow(2, semitones / 12);
+    return f.toFixed(2);
+  }, [note, octave]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 24, maxWidth: 480 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
+        <label style={{ fontSize: 14, display: "grid", gap: 4 }}>
+          Note
+          <select
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit" }}
+          >
+            {notes.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+        <label style={{ fontSize: 14, display: "grid", gap: 4 }}>
+          Octave
+          <select
+            value={octave}
+            onChange={(e) => setOctave(Number(e.target.value))}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit" }}
+          >
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((o) => (
+              <option key={o} value={o}>{o}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div style={{ textAlign: "center", padding: 20, borderRadius: 8, background: "rgba(127,127,127,.06)" }}>
+        <div style={{ fontSize: 36, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{freq} Hz</div>
+        <div style={{ fontSize: 13, opacity: 0.7, marginTop: 6 }}>{note}{octave} at A4 = 440 Hz</div>
+      </div>
+    </div>
+  );
+};

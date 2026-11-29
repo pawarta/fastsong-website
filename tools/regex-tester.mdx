@@ -1,0 +1,90 @@
+---
+title: "Regex Tester"
+description: "Test regular expressions against sample text in real time. Debug patterns, check matches, and refine your regex before using it in code."
+keywords:
+  - "regex tester"
+  - "regular expression"
+  - "pattern matching"
+  - "regex debugger"
+  - "text matching"
+  - "coding tool"
+  - "web development"
+---
+
+{/* repo sync */}
+
+The regex tester lets you write regular expressions and test them against sample text instantly. You can see which parts of your text match, whether the pattern returns groups, and if the regex behaves as expected. It is useful for debugging patterns before adding them to applications, scripts, or validation logic.
+
+<Card title="Open Regex Tester" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/regex-tester.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter your pattern">
+    Type the regular expression you want to test into the pattern field.
+  </Step>
+  <Step title="Add sample text">
+    Paste or type the text you want to match against in the sample text area.
+  </Step>
+  <Step title="Review matches">
+    The tool highlights matching portions and displays match details.
+  </Step>
+  <Step title="Refine">
+    Adjust your pattern and retest until it matches exactly what you need.
+  </Step>
+</Steps>
+
+## Features
+
+- Real-time pattern matching against sample text
+- Highlighted matches for visual feedback
+- Support for common regex flags
+- No server upload required
+
+## Tips
+
+<Tip>
+  Start with a broad pattern and narrow it down step by step. Testing incrementally helps you identify which part of a complex regex is not working.
+</Tip>
+
+- Escape special characters like dots, brackets, and backslashes with a backslash when you want literal matches.
+- Use capturing groups to extract specific parts of a match for use in replacement strings.
+- Test your regex against edge cases, including empty strings and unexpected characters.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What regex flavor is supported?">
+    The tester uses JavaScript regular expression syntax, which is similar to PCRE and compatible with most modern languages.
+  </Accordion>
+
+  <Accordion title="Can I test replace operations?">
+    Some regex testers include a replace mode. Check the tool interface to see if replacement testing is available.
+  </Accordion>
+
+  <Accordion title="Why does my pattern not match?">
+    Make sure you are not missing anchors (^ or \$) if you need full-string matching. Also verify that special characters are properly escaped.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Online Code Editor" icon="code" href="/tools/online-code-editor">
+    Write and test code snippets with live preview.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format and validate JSON data.
+  </Card>
+
+  <Card title="URL Encoder" icon="link" href="/tools/url-encoder">
+    Encode and decode special characters in URLs.
+  </Card>
+
+  <Card title="Base64 Encoder" icon="code" href="/tools/base64-encoder">
+    Encode and decode Base64 strings.
+  </Card>
+</CardGroup>

@@ -1,0 +1,168 @@
+---
+title: "Age Calculator"
+description: "Calculate your exact age in years, months, and days from your birth date using this free online age calculator. Track milestones and upcoming birthdays easily."
+keywords:
+  - "age calculator"
+  - "how old am I"
+  - "birth date calculator"
+  - "years months days"
+  - "calculate age"
+  - "age in days"
+  - "birthday calculator"
+  - "online age tool"
+---
+
+{/* repo sync */}
+
+The age calculator computes your exact age in years, months, and days from your date of birth. It is useful for filling out forms, planning birthday events, tracking milestones, or simply satisfying curiosity about how much time has passed since a specific date.
+
+## Try it
+
+Enter your birth date below to see your age calculated in real time.
+
+<AgeCalculator />
+
+## How to use
+
+<Steps>
+  <Step title="Enter your birth date">
+    Select or type your date of birth using the date input field.
+  </Step>
+  <Step title="View the breakdown">
+    The calculator shows your age in years, months, and days instantly.
+  </Step>
+  <Step title="Use the result">
+    Copy the values for forms, invitations, or personal records.
+  </Step>
+</Steps>
+
+## Features
+
+- Precise age in years, months, and days
+- Automatic calculation from a single date input
+- Clean, simple interface
+- Works on desktop and mobile
+- No registration required
+
+## Use cases
+
+- Filling out official forms and applications
+- Planning milestone birthday celebrations
+- Calculating the age of children, pets, or historical events
+- Tracking elapsed time for anniversaries
+
+## Tips
+
+<Tip>
+  The calculator uses today's date automatically. If you need an age as of a specific past or future date, use the full tool on the FASTSONG website if it supports a custom reference date.
+</Tip>
+
+- Double-check that you enter the correct year, because a small typo can produce a very different result.
+- The months value represents complete months, not calendar months since birth.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is the result accurate for leap years?">
+    Yes, the calculation accounts for leap years and varying month lengths automatically.
+  </Accordion>
+
+  <Accordion title="Can I calculate someone else's age?">
+    Yes, just enter their birth date instead of your own.
+  </Accordion>
+
+  <Accordion title="Does it work for future dates?">
+    Entering a future birth date will produce a negative or zero age, which may not be meaningful. Use it for past dates only.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Unit Converter" icon="ruler" href="/tools/unit-converter">
+    Convert measurements across length, weight, and temperature.
+  </Card>
+
+  <Card title="Percentage Calculator" icon="percent" href="/tools/percentage-calculator">
+    Solve percentage problems quickly with a simple calculator.
+  </Card>
+
+  <Card title="Countdown Timer" icon="hourglass-half" href="/tools/countdown-timer">
+    Count down to an upcoming birthday or special event.
+  </Card>
+
+  <Card title="Stopwatch" icon="stopwatch" href="/tools/stopwatch">
+    Measure elapsed time with start, stop, and lap controls.
+  </Card>
+</CardGroup>
+
+export const AgeCalculator = () => {
+  const [birthDate, setBirthDate] = useState("1990-01-01");
+
+  const calculateAge = (dob) => {
+    const birth = new Date(dob);
+    const now = new Date();
+    if (isNaN(birth.getTime())) return { years: 0, months: 0, days: 0 };
+    if (birth > now) return { years: 0, months: 0, days: 0 };
+
+    let years = now.getFullYear() - birth.getFullYear();
+    let months = now.getMonth() - birth.getMonth();
+    let days = now.getDate() - birth.getDate();
+
+    if (days < 0) {
+      months -= 1;
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    return { years, months, days };
+  };
+
+  const age = calculateAge(birthDate);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Birth date
+        <input
+          type="date"
+          value={birthDate}
+          onChange={(e) => setBirthDate(e.target.value)}
+          style={{
+            padding: "10px 12px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            fontSize: 16,
+            background: "rgba(127,127,127,.08)",
+            color: "inherit",
+          }}
+        />
+      </label>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+        {[
+          { label: "Years", value: age.years },
+          { label: "Months", value: age.months },
+          { label: "Days", value: age.days },
+        ].map((item) => (
+          <div
+            key={item.label}
+            style={{
+              padding: "14px 10px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.25)",
+              textAlign: "center",
+              background: "rgba(127,127,127,.05)",
+            }}
+          >
+            <div style={{ fontSize: 24, fontWeight: 700 }}>{item.value}</div>
+            <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>{item.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

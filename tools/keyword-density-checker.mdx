@@ -1,0 +1,158 @@
+---
+title: "Keyword Density Checker"
+description: "Paste text to analyze word frequency and keyword density. Get a clear table of the top terms with counts and percentages."
+keywords:
+  - "keyword density checker"
+  - "word frequency"
+  - "keyword analysis"
+  - "SEO keywords"
+  - "content analysis"
+---
+
+{/* repo sync */}
+
+Keyword density is the percentage of times a word or phrase appears relative to the total word count. A Keyword Density Checker helps content creators and SEO practitioners understand which terms dominate a piece of text. Use it to fine-tune keyword usage, avoid over-optimization, and ensure topical balance.
+
+## Try it
+
+<KeywordDensityChecker />
+
+## How to use
+
+<Steps>
+  <Step title="Paste your content">
+    Copy and paste the article, page, or transcript you want to analyze.
+  </Step>
+  <Step title="Review the table">
+    The top 15 words appear with counts and density percentages.
+  </Step>
+  <Step title="Adjust your content">
+    Use the data to balance keyword usage and improve readability.
+  </Step>
+</Steps>
+
+## Features
+
+- Real-time word frequency table
+- Ignores common stopwords
+- Shows count and percentage for each term
+- No upload or account needed
+
+## Tips
+
+<Tip>
+  There is no perfect keyword density. Focus on natural language and comprehensive coverage of a topic rather than hitting a specific percentage.
+</Tip>
+
+- Remove boilerplate navigation and footer text if you want to analyze only the main content.
+- Watch for unintentional repetition that hurts readability.
+- Use synonyms and related terms for broader topical relevance.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is keyword density?">
+    It is the ratio of a specific word count to the total word count, usually expressed as a percentage.
+  </Accordion>
+
+  <Accordion title="Does this tool count phrases?">
+    This version analyzes single-word frequencies. Multi-phrase analysis can be done by manually reviewing adjacent high-frequency words.
+  </Accordion>
+
+  <Accordion title="Are stopwords removed?">
+    Yes. Common short words like "the", "and", and "is" are excluded so the results focus on meaningful terms.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="SEO Performance Analyzer" icon="chart-line" href="/tools/seo-performance-analyzer">
+    Audit on-page SEO signals for any URL.
+  </Card>
+
+  <Card title="Meta Tag Generator" icon="tags" href="/tools/meta-tag-generator">
+    Generate title and description meta tags.
+  </Card>
+
+  <Card title="Page Speed Checker" icon="gauge-high" href="/tools/page-speed-checker">
+    Measure how fast your content pages load.
+  </Card>
+
+  <Card title="Word Counter" icon="calculator" href="/tools/word-counter">
+    Count total words and characters in your text.
+  </Card>
+</CardGroup>
+
+export const KeywordDensityChecker = () => {
+  const [text, setText] = React.useState('');
+
+  const STOPWORDS = new Set([
+    'a','an','the','and','or','but','if','then','else','when','at','from','by','for','with','about','into','through','during','before','after','above','below','between','to','of','in','on','off','over','under','again','further','then','once','here','there','why','how','all','any','both','each','few','more','most','other','some','such','no','nor','not','only','own','same','so','than','too','very','just','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','must','shall','can','this','that','these','those','i','me','my','myself','we','our','ours','ourselves','you','your','yours','yourself','yourselves','he','him','his','himself','she','her','hers','herself','it','its','itself','they','them','their','theirs','themselves','what','which','who','whom','whose','where','up','down','out',
+  ]);
+
+  const stats = React.useMemo(() => {
+    const words = text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+    const total = words.length || 1;
+    const freq = {};
+    words.forEach((w) => {
+      freq[w] = (freq[w] || 0) + 1;
+    });
+    const sorted = Object.entries(freq)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 15)
+      .map(([word, count]) => ({
+        word,
+        count,
+        percent: ((count / total) * 100).toFixed(2),
+      }));
+    return { total, sorted };
+  }, [text]);
+
+  return (
+    <div className="not-prose" style={{ border: '1px solid rgba(127,127,127,.25)', borderRadius: 12, padding: 16, background: 'rgba(127,127,127,.08)', color: 'inherit' }}>
+      <label>
+        <div style={{ fontWeight: 600, marginBottom: 4 }}>Paste your text</div>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Paste article or page content here..."
+          rows={8}
+          style={{ width: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(127,127,127,.25)', background: 'transparent', color: 'inherit', resize: 'vertical' }}
+        />
+      </label>
+      <div style={{ marginTop: 12, fontWeight: 600 }}>
+        Top words (excluding stopwords) — Total analyzed: {stats.total}
+      </div>
+      <div style={{ marginTop: 8, overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid rgba(127,127,127,.25)' }}>Word</th>
+              <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid rgba(127,127,127,.25)' }}>Count</th>
+              <th style={{ textAlign: 'right', padding: '8px', borderBottom: '1px solid rgba(127,127,127,.25)' }}>Density</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stats.sorted.length === 0 && (
+              <tr>
+                <td colSpan={3} style={{ padding: '8px', opacity: 0.7 }}>Type or paste text above to see results.</td>
+              </tr>
+            )}
+            {stats.sorted.map((row) => (
+              <tr key={row.word}>
+                <td style={{ padding: '8px', borderBottom: '1px solid rgba(127,127,127,.15)' }}>{row.word}</td>
+                <td style={{ padding: '8px', borderBottom: '1px solid rgba(127,127,127,.15)', textAlign: 'right' }}>{row.count}</td>
+                <td style={{ padding: '8px', borderBottom: '1px solid rgba(127,127,127,.15)', textAlign: 'right' }}>{row.percent}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};

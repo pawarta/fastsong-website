@@ -1,0 +1,132 @@
+---
+title: "Timing Cues to Video"
+description: "Learn professional techniques for spotting, syncing, and adjusting short music cues so every hit lands exactly on the visual beat."
+keywords:
+  - "music timing"
+  - "sync music to video"
+  - "hit points"
+  - "spotting session"
+  - "music editing"
+  - "visual sync"
+  - "tempo matching"
+  - "audio post"
+---
+
+Timing music to video is one of the most important skills in media composition. When a cue aligns with the picture, it feels inevitable. When it drifts, the audience notices immediately. This article covers the core techniques for spotting, syncing, and adjusting short music cues so that every musical event reinforces the visual story.
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+<ArticleGallery title="Timing Cues to Video" count={4} />
+
+## Spotting your cue
+
+Spotting is the process of deciding where music should start, stop, and accent. It traditionally happens in a session with the director or editor, but composers often spot alone when working to a locked cut.
+
+Start by watching the video several times without writing any music. Mark the moments that feel incomplete without sound. These are your candidates for musical hit points.
+
+Common hit points include:
+
+- Scene changes and hard cuts
+- Logo or title reveals
+- Character entrances or exits
+- Emotional turning points
+- Action peaks and climaxes
+
+Write the timecode for each hit point in a spotting notes document. This becomes your musical roadmap.
+
+## Syncing with tempo and meter
+
+Once you know where the hits must land, you can build your music around them. The most reliable method is to calculate a tempo that places musical beats directly on the hit frames.
+
+<Steps>
+  <Step title="Measure the interval between hit points">
+    Use your DAW or a calculator to find the duration in seconds or frames between two consecutive visual events.
+  </Step>
+  <Step title="Convert duration to tempo">
+    Divide 60 by the duration in seconds to find the beats per minute that match the interval. Adjust if you want multiple beats between hits.
+  </Step>
+  <Step title="Set your DAW tempo accordingly">
+    Lock the project tempo and write your cue at that speed. Your downbeats will naturally land on the picture cuts.
+  </Step>
+  <Step title="Add or remove beats if needed">
+    If the math gives an awkward tempo, insert a single extra beat or a short ritardando to make the music feel natural.
+  </Step>
+</Steps>
+
+Some composers prefer to write freely and then warp the audio to fit. This works, but it can introduce artifacts if overused.
+
+## Adjusting for sync drift
+
+Videos and audio can drift apart over long durations, especially when working with different frame rates or variable playback devices.
+
+To prevent drift:
+
+- Lock your DAW timecode to the video frame rate before composing.
+- Export a reference video with burned-in timecode so you can check sync outside the DAW.
+- Test your final cue against the latest video edit in a video player, not just in your DAW.
+
+If you are delivering to a post-production house, ask them for their preferred sync reference format. Some teams use AAF or OM exports; others use simple timecode notes.
+
+## Tools for timing cues
+
+Most DAWs offer features that help with timing music to picture:
+
+| Feature | Purpose |
+| --- | --- |
+| Marker track | Places visual hit points on the timeline |
+| Tempo track | Allows tempo changes synced to specific frames |
+| Warp / Flex | Adjusts audio timing without changing pitch |
+| Video offset | Shifts the video relative to audio for fine tuning |
+|  |
+
+Spend time learning the video features in your DAW. Even basic commands like nudging audio by frames can save hours of manual editing.
+
+<Tip>
+  When in doubt, favor a slightly early musical hit over a late one. The human ear is more forgiving of music arriving before the picture than after it.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What if the video has no obvious hit points?">
+    In slower scenes, use the emotional arc as your guide rather than visual cuts. Place musical swells and peaks at narrative turning points even if the picture is static.
+  </Accordion>
+
+  <Accordion title="Should I change tempo for every scene change?">
+    Not necessarily. Frequent tempo changes can make a project hard to edit later. Try to stay within a stable tempo range and adjust phrase lengths instead.
+  </Accordion>
+
+  <Accordion title="How do I handle off-frame-rate video?">
+    Ask for a correctly formatted reference file. If that is not possible, use a frame rate converter or work in a DAW that supports variable frame rate playback.
+  </Accordion>
+
+  <Accordion title="Can automated sync tools replace manual spotting?">
+    Tools that analyze video for motion and faces can suggest hit points, but they cannot replace human judgment. Use them as a starting point, then refine by ear.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Timing music to video is a mix of math, listening, and storytelling. By spotting your cue carefully, setting a tempo that matches the picture, and checking your work outside the DAW, you can create music that feels inseparable from the image. Good timing does not just support the video; it makes the whole production feel more polished and professional.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Editing Cues in a DAW" icon="sliders" href="/articles/short-cues-intros/editing-cues-in-a-daw">
+    Learn how to organize your session and export cues that editors can use easily.
+  </Card>
+
+  <Card title="Broadcast Idents" icon="tv" href="/articles/short-cues-intros/broadcast-idents">
+    Explore how broadcast idents use precise timing to build instant brand recognition.
+  </Card>
+
+  <Card title="Short Cues for Games" icon="gamepad" href="/articles/short-cues-intros/short-cues-for-games">
+    Discover how interactive media handles music timing driven by player input.
+  </Card>
+
+  <Card title="Transitions and Bumpers" icon="right-left" href="/articles/short-cues-intros/transitions-and-bumpers">
+    See how short musical bridges cover visual transitions between scenes and segments.
+  </Card>
+</CardGroup>

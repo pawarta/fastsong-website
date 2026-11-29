@@ -1,0 +1,201 @@
+---
+title: "Practice Timer"
+sidebarTitle: "Practice Timer"
+description: "Use a Pomodoro-style practice timer with work and break intervals to stay focused during music sessions and avoid burnout."
+keywords:
+  - "practice timer"
+  - "Pomodoro timer"
+  - "music practice"
+  - "focus timer"
+  - "session timer"
+  - "break timer"
+---
+
+{/* repo sync */}
+
+The FASTSONG Practice Timer helps you structure music practice into focused work intervals and short breaks. This Pomodoro-style approach prevents fatigue and keeps your sessions productive. You can set custom work and break durations, start the countdown, and hear an audible beep when each phase ends.
+
+## Try it
+
+<PracticeTimer />
+
+## How to use
+
+<Steps>
+  <Step title="Set work duration">
+    Enter how many minutes you want to practice before taking a break (default is 25).
+  </Step>
+  <Step title="Set break duration">
+    Enter how many minutes your break should last (default is 5).
+  </Step>
+  <Step title="Start the timer">
+    Click **Start** to begin the countdown. The timer shows remaining minutes and seconds.
+  </Step>
+  <Step title="Pause or reset">
+    Click **Pause** to stop temporarily, or **Reset** to return to the original durations.
+  </Step>
+</Steps>
+
+## Features
+
+- Adjustable work and break intervals
+- Real-time countdown with minutes and seconds
+- Audio beep notification when each phase completes
+- Pause and reset controls
+- No installation required; works entirely in your browser
+
+## Tips
+
+<Tip>
+  Start with 25-minute practice blocks and 5-minute breaks. If you find yourself losing focus before the timer ends, try shorter 15-minute sessions instead.
+</Tip>
+
+- Use the timer to commit to one technique or piece per work block
+- Keep your instrument ready before starting so the full interval is spent playing
+- Stand up and stretch during breaks to reduce physical strain
+- Track how many completed sessions you finish in a day to measure consistency
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does the timer require an internet connection?">
+    The timer runs entirely in your browser. Once the page is loaded, it will continue counting even if you disconnect from the internet.
+  </Accordion>
+
+  <Accordion title="Why did I not hear a sound when the timer finished?">
+    Make sure your device volume is up and the browser tab is not muted. The beep uses the Web Audio API, which requires the page to have focus or at least not be completely silenced by your system.
+  </Accordion>
+
+  <Accordion title="Can I use this for non-music tasks?">
+    Yes. The timer works well for any focused work, including studying, writing, or other creative tasks.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Metronome" icon="stopwatch" href="/tools/metronome">
+    Keep steady time while you practice.
+  </Card>
+
+  <Card title="BPM Tap Tempo" icon="hand-pointer" href="/tools/bpm-tap-tempo">
+    Find the tempo of any song before practicing it.
+  </Card>
+
+  <Card title="Stopwatch" icon="stopwatch" href="/tools/stopwatch">
+    Time open-ended events without intervals.
+  </Card>
+
+  <Card title="Countdown Timer" icon="hourglass-start" href="/tools/countdown-timer">
+    Set a single countdown to any target time.
+  </Card>
+</CardGroup>
+
+export const PracticeTimer = () => {
+  const [workMin, setWorkMin] = useState(25);
+  const [breakMin, setBreakMin] = useState(5);
+  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  const [phase, setPhase] = useState("idle");
+  const [mode, setMode] = useState("work");
+  const intervalRef = useRef(null);
+  const audioCtxRef = useRef(null);
+
+  const beep = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = audioCtxRef.current;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    osc.stop(ctx.currentTime + 0.5);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (phase === "running" && secondsLeft <= 0) {
+      beep();
+      if (mode === "work") {
+        setMode("break");
+        setSecondsLeft(breakMin * 60);
+      } else {
+        setMode("work");
+        setSecondsLeft(workMin * 60);
+      }
+    }
+  }, [secondsLeft, phase, mode, workMin, breakMin]);
+
+  const start = () => {
+    if (phase === "running") return;
+    setPhase("running");
+    intervalRef.current = setInterval(() => {
+      setSecondsLeft((s) => Math.max(0, s - 1));
+    }, 1000);
+  };
+
+  const pause = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = null;
+    setPhase("paused");
+  };
+
+  const reset = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = null;
+    setPhase("idle");
+    setMode("work");
+    setSecondsLeft(workMin * 60);
+  };
+
+  const setWork = (v) => {
+    const n = Math.max(1, Math.min(120, Number(v)));
+    setWorkMin(n);
+    if (phase === "idle" && mode === "work") setSecondsLeft(n * 60);
+  };
+
+  const setBreak = (v) => {
+    const n = Math.max(1, Math.min(60, Number(v)));
+    setBreakMin(n);
+    if (phase === "idle" && mode === "break") setSecondsLeft(n * 60);
+  };
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const ss = String(secondsLeft % 60).padStart(2, "0");
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 24, maxWidth: 480 }}>
+      <div style={{ textAlign: "center", fontSize: 48, fontWeight: 700, fontVariantNumeric: "tabular-nums", marginBottom: 16, color: "inherit" }}>
+        {mm}:{ss}
+      </div>
+      <div style={{ textAlign: "center", fontSize: 14, opacity: 0.7, marginBottom: 20 }}>
+        {mode === "work" ? "Work Session" : "Break Time"} {phase !== "idle" && phase !== "running" ? "(Paused)" : ""}
+      </div>
+      <div style={{ display: "flex", gap: 12, marginBottom: 20, justifyContent: "center" }}>
+        <button type="button" onClick={start} style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>Start</button>
+        <button type="button" onClick={pause} style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>Pause</button>
+        <button type="button" onClick={reset} style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>Reset</button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <label style={{ fontSize: 14, display: "grid", gap: 4 }}>
+          Work (min)
+          <input type="number" min={1} max={120} value={workMin} onChange={(e) => setWork(e.target.value)} style={{ padding: 8, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit" }} />
+        </label>
+        <label style={{ fontSize: 14, display: "grid", gap: 4 }}>
+          Break (min)
+          <input type="number" min={1} max={60} value={breakMin} onChange={(e) => setBreak(e.target.value)} style={{ padding: 8, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit" }} />
+        </label>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,92 @@
+---
+title: "WHOIS Lookup"
+description: "Lookup public WHOIS records for any domain to find registrar, creation date, expiry, name servers, and registrant contacts."
+keywords:
+  - "WHOIS lookup"
+  - "domain info"
+  - "registrar lookup"
+  - "domain registration"
+  - "WHOIS search tool"
+---
+
+{/* repo sync */}
+
+A WHOIS Lookup lets you query public registration records for any domain name. These records reveal who registered the domain, when it was created, when it expires, which name servers are assigned, and which registrar manages it. This is useful for domain research, troubleshooting DNS issues, and verifying ownership details.
+
+<Card title="Open WHOIS Lookup" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/whois-lookup.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## How to use
+
+<Steps>
+  <Step title="Enter a domain">
+    Type the domain you want to look up, for example `example.com`.
+  </Step>
+  <Step title="Run the lookup">
+    Press the lookup button to query the public WHOIS database.
+  </Step>
+  <Step title="Review the results">
+    Inspect registrar name, creation date, expiry date, name servers, and contact details.
+  </Step>
+</Steps>
+
+## Features
+
+- Query any public domain across hundreds of TLDs
+- Shows registrar, registration dates, and name servers
+- Displays administrative and technical contact information where available
+- No account required
+
+## Use cases
+
+- Researching domain ownership before making an offer
+- Checking expiry dates for domains you manage
+- Troubleshooting DNS by verifying name server assignments
+- Verifying a domain is legitimately registered
+
+## Tips
+
+<Info>
+  Some registrars offer privacy protection services that redact personal contact details from public WHOIS results. In these cases, you will see privacy-redacted information rather than direct contact data.
+</Info>
+
+- Always use WHOIS data as one part of your research. Combine it with DNS lookups and site analysis for a fuller picture.
+- Expiry dates are approximate because registrars may include grace periods.
+- If a result is cached, run a fresh query for the latest updates.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does WHOIS show the real owner of a domain?">
+    It shows the registrant contact on record. Many owners use privacy protection, so you may see a proxy service instead of personal details.
+  </Accordion>
+
+  <Accordion title="Why do some TLDs show less information?">
+    Different registries set different data disclosure policies. Some country-code TLDs return very limited public data by default.
+  </Accordion>
+
+  <Accordion title="Can I look up IP addresses with WHOIS?">
+    IP WHOIS is a related but separate lookup. Most domain WHOIS tools focus on domain registration records rather than IP ownership.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Domain Age Checker" icon="calendar-days" href="/tools/domain-age-checker">
+    Find out how old a domain is by checking its registration date.
+  </Card>
+
+  <Card title="Domain Expiry Checker" icon="clock" href="/tools/domain-expiry-checker">
+    See when a domain registration is scheduled to expire.
+  </Card>
+
+  <Card title="DNS Checker" icon="network-wired" href="/tools/dns-checker">
+    Query DNS records for any domain across multiple resolvers.
+  </Card>
+
+  <Card title="Reverse IP Lookup" icon="rotate" href="/tools/reverse-ip-lookup">
+    Find other domains hosted on the same IP address.
+  </Card>
+</CardGroup>

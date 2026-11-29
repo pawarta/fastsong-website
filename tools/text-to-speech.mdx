@@ -1,0 +1,170 @@
+---
+title: "Text to Speech"
+description: "Convert written text into spoken audio using your browser. Use the interactive tool to adjust voice, rate, and listen instantly."
+keywords:
+  - "text to speech"
+  - "TTS"
+  - "read aloud"
+  - "voice synthesis"
+  - "screen reader"
+  - "audio narration"
+  - "FASTSONG"
+---
+
+{/* repo sync */}
+
+Text-to-speech reads written text aloud using synthesized voices. It helps with proofreading, accessibility, language learning, and creating audio narrations without recording a human voice.
+
+## Try it
+
+<TTSWidget />
+
+## How to use
+
+<Steps>
+  <Step title="Enter your text">
+    Type or paste the text you want to hear.
+  </Step>
+  <Step title="Adjust voice rate">
+    Use the slider to speed up or slow down speech.
+  </Step>
+  <Step title="Click Speak">
+    Press Speak to start. Press Stop to end playback.
+  </Step>
+</Steps>
+
+## Features
+
+- Browser-based synthesis with no upload needed
+- Adjustable speaking rate
+- Supports the default system voices available on your device
+
+## Tips
+
+- Shorter sentences usually sound more natural than long paragraphs.
+- Review numbers and abbreviations; some voices read them differently than expected.
+- If a voice sounds robotic, try adjusting the rate slightly slower for smoother results.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why is the voice option limited?">
+    This tool uses your browser's built-in speech synthesis. The available voices depend on your operating system and browser.
+  </Accordion>
+
+  <Accordion title="Can I save the audio as a file?">
+    Browser-based synthesis does not always support direct download. For file export, use a dedicated server-side TTS service.
+  </Accordion>
+
+  <Accordion title="Does it work offline?">
+    Some voices may work offline if they are installed locally on your device. Others require a network connection.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Speech to Text" icon="microphone" href="/tools/speech-to-text">
+  </Card>
+
+  <Card title="Voice Recorder" icon="circle-dot" href="/tools/voice-recorder">
+  </Card>
+
+  <Card title="Audio Converter" icon="file-audio" href="/tools/audio-converter">
+  </Card>
+
+  <Card title="Audio Metadata Editor" icon="tags" href="/tools/audio-metadata-editor">
+  </Card>
+</CardGroup>
+
+export const TTSWidget = () => {
+  const [text, setText] = React.useState("Hello from FASTSONG. This is a text-to-speech demo.");
+  const [rate, setRate] = React.useState(1);
+  const [speaking, setSpeaking] = React.useState(false);
+  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+
+  const speak = () => {
+    if (!supported) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = rate;
+    utter.onend = () => setSpeaking(false);
+    utter.onerror = () => setSpeaking(false);
+    window.speechSynthesis.speak(utter);
+    setSpeaking(true);
+  };
+
+  const stop = () => {
+    if (!supported) return;
+    window.speechSynthesis.cancel();
+    setSpeaking(false);
+  };
+
+  React.useEffect(() => {
+    return () => {
+      if (supported) window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, background: "rgba(127,127,127,.08)", color: "inherit" }}>
+      <div style={{ marginBottom: 12, fontWeight: 600 }}>Interactive Text to Speech</div>
+      {!supported && (
+        <div style={{ marginBottom: 12, color: "#c0392b" }}>Text-to-speech is not supported in this browser.</div>
+      )}
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6 }}>Text</label>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={4}
+          style={{ width: "100%", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", padding: 10, background: "transparent", color: "inherit" }}
+        />
+      </div>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6 }}>Rate: {rate.toFixed(2)}x</label>
+        <input
+          type="range"
+          min={0.5}
+          max={2}
+          step={0.1}
+          value={rate}
+          onChange={(e) => setRate(Number(e.target.value))}
+          style={{ width: "100%" }}
+        />
+      </div>
+      <div style={{ display: "flex", gap: 10 }}>
+        <button
+          type="button"
+          onClick={speak}
+          disabled={!supported || speaking}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: !supported || speaking ? "rgba(127,127,127,.2)" : "#0d6efd",
+            color: !supported || speaking ? "inherit" : "#fff",
+            cursor: !supported || speaking ? "not-allowed" : "pointer"
+          }}
+        >
+          Speak
+        </button>
+        <button
+          type="button"
+          onClick={stop}
+          disabled={!supported || !speaking}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: !supported || !speaking ? "rgba(127,127,127,.2)" : "#0d6efd",
+            color: !supported || !speaking ? "inherit" : "#fff",
+            cursor: !supported || !speaking ? "not-allowed" : "pointer"
+          }}
+        >
+          Stop
+        </button>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,164 @@
+---
+title: "BPM Tap Tempo"
+sidebarTitle: "Tap Tempo"
+description: "Tap along to any song to calculate its average beats per minute. A simple and accurate way to find the tempo of a track by ear."
+keywords:
+  - "tap tempo"
+  - "BPM finder"
+  - "beats per minute"
+  - "tempo calculator"
+  - "song tempo"
+  - "music timing"
+---
+
+{/* repo sync */}
+
+The FASTSONG BPM Tap Tempo tool lets you find the tempo of any song by tapping a button on each beat. It calculates the average BPM from your last several taps, giving you a reliable estimate of the track's speed without needing specialized software.
+
+## Try it
+
+<BpmTapTempo />
+
+## How to use
+
+<Steps>
+  <Step title="Play the song">
+    Start playback of the track whose tempo you want to measure.
+  </Step>
+  <Step title="Tap on the beat">
+    Click the tap button in time with the music. Tap at least 4 times for accuracy.
+  </Step>
+  <Step title="Read the BPM">
+    The displayed BPM updates to reflect the average of your last taps.
+  </Step>
+  <Step title="Reset if needed">
+    Click **Reset** to clear the tap history and start over.
+  </Step>
+</Steps>
+
+## Features
+
+- Real-time BPM calculation from tap intervals
+- Averages the last several taps for stable readings
+- One-click reset to restart measurement
+- No audio upload required; works by ear
+- Runs entirely in the browser
+
+## Tips
+
+<Tip>
+  Tap consistently on the same subdivision of the beat, such as the backbeat (snare hits), to get the most accurate reading.
+</Tip>
+
+- If the tempo drifts, keep tapping; the average smooths out small timing variations
+- For complex rhythms with changing tempos, focus on the most stable section
+- You can also tap a steady beat on a surface while keeping one finger on the button
+- Use the result to set your metronome or DAW tempo to match the song
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How accurate is the tap tempo tool?">
+    The tool averages your last taps, so it becomes more accurate the longer you tap steadily. Human tapping has some error, but the average usually comes within 1 to 2 BPM of the true tempo.
+  </Accordion>
+
+  <Accordion title="Can I tap with my keyboard instead of the mouse?">
+    The widget uses a click button. If you prefer keyboard tapping, you can tab to focus the button and press Space or Enter.
+  </Accordion>
+
+  <Accordion title="What if the song changes tempo?">
+    Tap through the section you want to measure. The displayed BPM reflects the most recent taps, so the result adapts to tempo changes.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Metronome" icon="stopwatch" href="/tools/metronome">
+    Practice with a steady click at any BPM.
+  </Card>
+
+  <Card title="Tempo Delay Calculator" icon="gauge-high" href="/tools/tempo-delay-calculator">
+    Convert BPM to delay times in milliseconds.
+  </Card>
+
+  <Card title="Note Frequency Calculator" icon="calculator" href="/tools/note-frequency-calculator">
+    Get Hz values for any note.
+  </Card>
+
+  <Card title="Practice Timer" icon="clock" href="/tools/practice-timer">
+    Time your music practice sessions.
+  </Card>
+</CardGroup>
+
+export const BpmTapTempo = () => {
+  const [bpm, setBpm] = useState(0);
+  const [taps, setTaps] = useState([]);
+  const lastTapRef = useRef(0);
+
+  const handleTap = () => {
+    const now = performance.now();
+    setTaps((prev) => {
+      const next = [...prev, now];
+      if (next.length > 8) next.shift();
+      return next;
+    });
+    lastTapRef.current = now;
+  };
+
+  useEffect(() => {
+    if (taps.length < 2) {
+      setBpm(0);
+      return;
+    }
+    const intervals = [];
+    for (let i = 1; i < taps.length; i++) {
+      intervals.push(taps[i] - taps[i - 1]);
+    }
+    const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+    if (avg > 0) {
+      setBpm(Math.round(60000 / avg));
+    }
+  }, [taps]);
+
+  const reset = () => {
+    setTaps([]);
+    setBpm(0);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 24, maxWidth: 420, textAlign: "center" }}>
+      <div style={{ fontSize: 52, fontWeight: 700, fontVariantNumeric: "tabular-nums", marginBottom: 8 }}>
+        {bpm > 0 ? bpm : "--"}
+      </div>
+      <div style={{ fontSize: 14, opacity: 0.7, marginBottom: 20 }}>BPM</div>
+      <button
+        type="button"
+        onClick={handleTap}
+        style={{
+          width: 140,
+          height: 140,
+          borderRadius: "50%",
+          border: "2px solid #0d6efd",
+          background: "rgba(13,110,253,.08)",
+          color: "inherit",
+          font: "inherit",
+          fontSize: 18,
+          fontWeight: 600,
+          cursor: "pointer",
+          marginBottom: 16,
+        }}
+      >
+        TAP
+      </button>
+      <div style={{ display: "flex", justifyContent: "center", gap: 12 }}>
+        <button type="button" onClick={reset} style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>
+          Reset
+        </button>
+      </div>
+      <div style={{ marginTop: 12, fontSize: 12, opacity: 0.6 }}>
+        Taps counted: {taps.length}
+      </div>
+    </div>
+  );
+};

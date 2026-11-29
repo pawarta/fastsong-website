@@ -1,0 +1,131 @@
+---
+title: "Word Counter"
+description: "Count words, characters, sentences, and estimated reading time. Analyze any text instantly for writing, editing, and SEO optimization."
+keywords:
+  - "word counter"
+  - "character count"
+  - "sentence count"
+  - "reading time"
+  - "text analysis"
+  - "writing tool"
+  - "SEO"
+---
+
+{/* repo sync */}
+
+The word counter analyzes any text you paste and reports the number of words, characters, sentences, and an estimated reading time. It is useful for writers, editors, students, and anyone who needs to meet length requirements or optimize content for readers and search engines.
+
+## Try it
+
+<WordCounter />
+
+## How to use
+
+<Steps>
+  <Step title="Paste your text">
+    Copy your text and paste it into the input area.
+  </Step>
+  <Step title="View the stats">
+    The word count, character count, sentence count, and estimated reading time update automatically.
+  </Step>
+  <Step title="Edit as needed">
+    Make changes to your text and watch the statistics update in real time.
+  </Step>
+  <Step title="Copy the result">
+    Use your revised text in your document, blog post, or assignment.
+  </Step>
+</Steps>
+
+## Features
+
+- Real-time word, character, and sentence counts
+- Estimated reading time based on average adult reading speed
+- Works with any language and text format
+- No account or upload required
+
+## Tips
+
+<Tip>
+  The average adult reads about 200 to 250 words per minute. Use the reading time estimate to keep blog posts and articles within your target duration.
+</Tip>
+
+- Character counts include spaces by default. If you need a count without spaces, subtract the space count manually or use a dedicated tool.
+- Sentence detection is based on punctuation marks. Abbreviations and decimals may occasionally be counted as sentence boundaries.
+- Use the word counter alongside the case converter to polish your text before publishing.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does it count emojis and symbols?">
+    Emojis and special symbols are counted as characters. Some may be represented by multiple Unicode code points.
+  </Accordion>
+
+  <Accordion title="Is the reading time accurate?">
+    Reading time is an estimate based on average reading speed. Dense technical content may take longer to read.
+  </Accordion>
+
+  <Accordion title="Can I count words in multiple languages?">
+    Yes. The tool splits words based on whitespace and punctuation, so it works with most languages.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Case Converter" icon="text-height" href="/tools/case-converter">
+    Convert text between uppercase, lowercase, title case, and more.
+  </Card>
+
+  <Card title="Lorem Ipsum Generator" icon="align-left" href="/tools/lorem-ipsum-generator">
+    Generate placeholder text for design and writing.
+  </Card>
+
+  <Card title="Markdown Previewer" icon="markdown" href="/tools/markdown-previewer">
+    Preview Markdown documents as you type.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format and validate JSON data.
+  </Card>
+</CardGroup>
+
+export const WordCounter = () => {
+  const [text, setText] = useState("");
+
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  const sentences = text.trim() ? text.split(/[.!?]+/).filter((s) => s.trim()).length : 0;
+  const readingTime = Math.ceil(words / 200);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Paste or type your text here..."
+          rows={6}
+          style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", fontSize: 14, background: "rgba(127,127,127,.08)", color: "inherit", resize: "vertical" }}
+        />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
+          <div style={{ padding: 12, borderRadius: 8, background: "rgba(127,127,127,.08)", textAlign: "center" }}>
+            <div style={{ fontSize: 22, fontWeight: 700 }}>{words}</div>
+            <div style={{ fontSize: 13, opacity: 0.7 }}>Words</div>
+          </div>
+          <div style={{ padding: 12, borderRadius: 8, background: "rgba(127,127,127,.08)", textAlign: "center" }}>
+            <div style={{ fontSize: 22, fontWeight: 700 }}>{chars}</div>
+            <div style={{ fontSize: 13, opacity: 0.7 }}>Characters</div>
+          </div>
+          <div style={{ padding: 12, borderRadius: 8, background: "rgba(127,127,127,.08)", textAlign: "center" }}>
+            <div style={{ fontSize: 22, fontWeight: 700 }}>{sentences}</div>
+            <div style={{ fontSize: 13, opacity: 0.7 }}>Sentences</div>
+          </div>
+          <div style={{ padding: 12, borderRadius: 8, background: "rgba(127,127,127,.08)", textAlign: "center" }}>
+            <div style={{ fontSize: 22, fontWeight: 700 }}>{readingTime} min</div>
+            <div style={{ fontSize: 13, opacity: 0.7 }}>Reading time</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,151 @@
+---
+title: "Base64 Encoder"
+description: "Encode text to Base64 and decode Base64 back to readable text. Supports UTF-8 characters for international languages and symbols."
+keywords:
+  - "Base64"
+  - "Base64 encoder"
+  - "Base64 decoder"
+  - "text encoding"
+  - "UTF-8"
+  - "data encoding"
+  - "web development"
+---
+
+{/* repo sync */}
+
+The Base64 encoder converts plain text into Base64 strings and back again. Base64 is a common encoding used in emails, URLs, data URIs, and APIs when binary or special characters need to be transferred as text. This tool handles UTF-8 text correctly, so accented characters, emoji, and non-Latin scripts are preserved.
+
+## Try it
+
+<Base64Tool />
+
+## How to use
+
+<Steps>
+  <Step title="Enter your text">
+    Type or paste the text you want to encode into the input field.
+  </Step>
+  <Step title="Choose encode or decode">
+    Click Encode to turn your text into Base64, or Decode to convert Base64 back to plain text.
+  </Step>
+  <Step title="Copy the result">
+    Use the copy button to grab the output for use in your code, email, or API request.
+  </Step>
+  <Step title="Handle errors">
+    If decoding fails, check that the input is valid Base64 with no extra spaces or line breaks.
+  </Step>
+</Steps>
+
+## Features
+
+- Encode any UTF-8 text to Base64
+- Decode Base64 back to readable text
+- Full support for international characters and symbols
+- Instant results with no server upload
+
+## Tips
+
+<Tip>
+  Base64 encoding increases the size of data by roughly 33 percent. Only use it when ASCII-safe transmission is required.
+</Tip>
+
+- Always encode data before embedding images or files in CSS or HTML as data URIs.
+- If decoding produces garbled text, the input may have been encoded with a different character set. This tool uses UTF-8.
+- Some APIs return Base64 with line breaks. Remove those before decoding if the tool reports an error.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is Base64 used for?">
+    Base64 encodes binary data as ASCII text so it can be sent through text-only channels like JSON, XML, email headers, and URLs.
+  </Accordion>
+
+  <Accordion title="Is Base64 encryption?">
+    No. Base64 is encoding, not encryption. Anyone can decode it. Do not use it to protect sensitive data.
+  </Accordion>
+
+  <Accordion title="Does it support emoji and special characters?">
+    Yes. The tool uses UTF-8 encoding, so emoji, accents, and non-Latin scripts are handled correctly.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="URL Encoder" icon="link" href="/tools/url-encoder">
+    Encode and decode special characters in URLs.
+  </Card>
+
+  <Card title="JSON Formatter" icon="brackets-curly" href="/tools/json-formatter">
+    Format and validate JSON data.
+  </Card>
+
+  <Card title="Hash Generator" icon="hashtag" href="/tools/hash-generator">
+    Generate MD5, SHA-1, and SHA-256 hashes.
+  </Card>
+
+  <Card title="UUID Generator" icon="fingerprint" href="/tools/uuid-generator">
+    Create random UUIDs for identifiers and keys.
+  </Card>
+</CardGroup>
+
+export const Base64Tool = () => {
+  const [mode, setMode] = useState("encode");
+  const [input, setInput] = useState("Hello, FASTSONG!");
+  const [output, setOutput] = useState("");
+  const [error, setError] = useState("");
+
+  const run = () => {
+    setError("");
+    try {
+      if (mode === "encode") {
+        const bytes = new TextEncoder().encode(input);
+        const bin = String.fromCharCode(...bytes);
+        setOutput(btoa(bin));
+      } else {
+        const bin = atob(input);
+        const bytes = Uint8Array.from(bin.split("").map((c) => c.charCodeAt(0)));
+        const text = new TextDecoder().decode(bytes);
+        setOutput(text);
+      }
+    } catch (e) {
+      setError(e.message);
+      setOutput("");
+    }
+  };
+
+  const copy = async () => {
+    if (!output) return;
+    try { await navigator.clipboard.writeText(output); } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button type="button" onClick={() => setMode("encode")} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: mode === "encode" ? "rgba(13,110,253,.12)" : "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>Encode</button>
+          <button type="button" onClick={() => setMode("decode")} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: mode === "decode" ? "rgba(13,110,253,.12)" : "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>Decode</button>
+        </div>
+        <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={mode === "encode" ? "Enter text to encode" : "Enter Base64 to decode"}
+          rows={4}
+          style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", fontFamily: "monospace", fontSize: 13, background: "rgba(127,127,127,.08)", color: "inherit", resize: "vertical" }}
+        />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" onClick={run} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", fontSize: 14, cursor: "pointer" }}>Run</button>
+          <button type="button" onClick={copy} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>Copy Output</button>
+        </div>
+        {error && (
+          <div style={{ padding: 10, borderRadius: 8, background: "rgba(220,53,69,.12)", color: "inherit", fontSize: 13 }}>
+            <strong>Error:</strong> {error}
+          </div>
+        )}
+        {output && (
+          <pre style={{ padding: 10, borderRadius: 8, background: "rgba(127,127,127,.12)", fontFamily: "monospace", fontSize: 13, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{output}</pre>
+        )}
+      </div>
+    </div>
+  );
+};

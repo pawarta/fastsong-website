@@ -1,0 +1,127 @@
+---
+title: "Short Cues for Games"
+description: "Learn how short music cues power game menus, level transitions, win states, and UI feedback in interactive media projects."
+keywords:
+  - "game music cues"
+  - "video game audio"
+  - "UI music"
+  - "level transition music"
+  - "game stingers"
+  - "interactive music"
+  - "win music"
+  - "menu music"
+---
+
+Games demand music that responds instantly to player actions. Unlike linear film or video, games use short music cues to confirm choices, mark progress, and guide emotion across rapidly changing states. This article looks at how short cues function inside game audio systems and what composers need to consider when writing for interactive experiences.
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+<ArticleGallery title="Short Cues for Games" count={4} />
+
+## Why games need short cues
+
+Interactive media cannot always rely on long musical narratives. A player might open a menu, collect an item, or finish a level in a matter of seconds. Each of these actions benefits from a brief musical reaction that tells the player what just happened.
+
+Short cues in games serve several clear roles:
+
+- **Feedback**: A bright chime confirms a successful action.
+- **Transition**: A short musical bridge covers loading screens or scene fades.
+- **State change**: Winning or failing a level is clearer with a tailored musical response.
+- **Identity**: Menu themes and logo stingers brand the game before gameplay begins.
+
+Because games run on game engines, audio must usually be prepared in a format the engine can trigger on command.
+
+## Common cue types in game audio
+
+Different moments in a game call for different musical approaches:
+
+| Cue type | Typical length | Purpose |
+| --- | --- | --- |
+| Menu theme | 30-60s | Establishes mood while player navigates |
+| UI stinger | 1-3s | Confirms button presses, rewards, or alerts |
+| Win / lose fanfare | 5-10s | Marks the end of a challenge or level |
+| Transition cue | 3-8s | Covers loading or scene fades |
+| Ambient layer | Looping | Sits under gameplay without pulling focus |
+
+Not every project needs all of these. A mobile puzzle game may rely mostly on UI stingers and win music, while a narrative adventure may need longer transition cues.
+
+## Writing for game engines
+
+Game audio works differently than a DAW timeline. Composers usually deliver files that are triggered by code rather than played on a fixed timeline.
+
+<Steps>
+  <Step title="Keep files short and clean">
+    Export cues with a short, natural tail or a clean cut depending on how the engine will use them.
+  </Step>
+  <Step title="Write in seamless loops when needed">
+    For menu music and ambient beds, make sure the start and end of the loop align musically.
+  </Step>
+  <Step title="Use readable file names">
+    Name files clearly so audio programmers can map them easily to game events.
+  </Step>
+  <Step title="Provide metadata">
+    Include tempo, key, intended loudness, and any loop points in a reference document.
+  </Step>
+</Steps>
+
+If your music will duck under dialogue or sound effects, consider delivering stems so the audio engineer can rebalance in real time.
+
+## Tailoring cues to game platforms
+
+The target platform affects how music should be written and delivered:
+
+- **Mobile games**: Keep files small. Short, bright stingers with minimal low-end translate better on phone speakers.
+- **Console and PC**: Higher fidelity is expected. You can use richer arrangements and longer musical ideas.
+- **Web games**: Prefer compressed formats like OGG or low-bitrate MP3 to reduce load times.
+
+Testing your cues on the target hardware helps avoid surprises. A cue that sounds great in headphones may be muddy on a phone speaker.
+
+<Tip>
+  Design your win and lose cues to contrast strongly. If a win cue is in a major key with bright instrumentation, make the lose cue darker and lower in pitch. Clear contrast helps players interpret game state at a glance.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Do game music cues need to loop perfectly?">
+    Only if they are intended to loop, such as menu or ambient music. One-shot stingers should not loop; they should play once and stop.
+  </Accordion>
+
+  <Accordion title="What audio format should I deliver?">
+    WAV is standard for source files. The developer usually compresses to OGG, MP3, or a platform-specific format during the build process.
+  </Accordion>
+
+  <Accordion title="How do I make a perfect loop?">
+    Ensure the audio at the end of the file continues seamlessly into the beginning. Remove reverb tails if they break the continuity, or bake them into the start of the file if the engine supports advanced looping.
+  </Accordion>
+
+  <Accordion title="Can I use the same cue across multiple games?">
+    If you own the rights, yes. However, unique cues help each game build its own identity. Reused cues may feel generic.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Short music cues are the backbone of interactive audio. In a medium where timing is driven by player input, every cue must communicate its purpose immediately. By understanding how games trigger audio, preparing clean files, and writing for the target platform, composers can deliver music that feels responsive, rewarding, and professionally integrated.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="What Are Music Cues" icon="music" href="/articles/short-cues-intros/what-are-music-cues">
+    Get a solid grounding in how music cues work across all media types.
+  </Card>
+
+  <Card title="Editing Cues in a DAW" icon="sliders" href="/articles/short-cues-intros/editing-cues-in-a-daw">
+    Learn practical DAW techniques for producing clean, deliverable cue files.
+  </Card>
+
+  <Card title="Transitions and Bumpers" icon="right-left" href="/articles/short-cues-intros/transitions-and-bumpers">
+    See how short musical bridges keep audiences engaged between scenes.
+  </Card>
+
+  <Card title="Logo Stingers" icon="bolt" href="/articles/short-cues-intros/logo-stingers">
+    Explore how short sonic logos create instant brand recognition in games and media.
+  </Card>
+</CardGroup>

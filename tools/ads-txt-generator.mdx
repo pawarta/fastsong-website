@@ -1,0 +1,137 @@
+---
+title: "Ads.txt Generator"
+description: "Generate an ads.txt entry for Google AdSense by entering your publisher ID, then copy the formatted line to your domain root."
+keywords:
+  - "ads.txt"
+  - "AdSense"
+  - "publisher ID"
+  - "ads.txt generator"
+  - "ad authorization"
+---
+
+{/* repo sync */}
+
+The Ads.txt Generator creates the standard `ads.txt` entry used to authorize Google AdSense inventory sales on your domain. Publishers place this file at the root of their domain so advertisers can verify that the inventory is legitimate and the seller is authorized.
+
+<AdsTxtGenerator />
+
+## How to use
+
+<Steps>
+  <Step title="Enter your publisher ID">
+    Type your Google AdSense publisher ID into the input field. It usually looks like `pub-1234567890123456`.
+  </Step>
+  <Step title="Generate the entry">
+    Click the Generate button to produce the formatted `ads.txt` line.
+  </Step>
+  <Step title="Copy the result">
+    Use the copy button to copy the line to your clipboard.
+  </Step>
+  <Step title="Upload to your domain root">
+    Create a file named `ads.txt` in the root directory of your domain and paste the line into it.
+  </Step>
+</Steps>
+
+## Features
+
+- Generate a correctly formatted Google AdSense `ads.txt` line
+- Copy the result instantly to your clipboard
+- No account or server access needed to generate the entry
+- Works for any valid AdSense publisher ID
+
+## Tips
+
+- The `ads.txt` file must be located at `https://yourdomain.com/ads.txt` with no subdirectories.
+- Only one entry is needed per AdSense account per domain. Do not duplicate lines unless you have multiple authorized sellers.
+- If you use other ad networks, add their entries on separate lines in the same file.
+- Some platforms require a few days to detect the file after upload, so plan ahead of any monetization reviews.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is ads.txt?">
+    The Authorized Digital Sellers specification (ads.txt) is a simple text file publishers host on their domain to declare which companies are authorized to sell their ad inventory.
+  </Accordion>
+
+  <Accordion title="Where does the ads.txt file go?">
+    It must be placed at the root of your domain, accessible at `https://yourdomain.com/ads.txt`.
+  </Accordion>
+
+  <Accordion title="Can I add multiple ad networks to the same file?">
+    Yes. Each authorized seller gets its own line in the same `ads.txt` file. Keep one entry per line.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Meta Tag Generator" icon="tags" href="/tools/meta-tag-generator">
+    Generate SEO and social meta tags for your site.
+  </Card>
+
+  <Card title="Robots.txt Generator" icon="robot" href="/tools/robots-txt-generator">
+    Create robots.txt rules for search engine crawlers.
+  </Card>
+
+  <Card title="Sitemap Generator" icon="sitemap" href="/tools/sitemap-generator">
+    Build XML sitemaps to help search engines index your pages.
+  </Card>
+
+  <Card title="Domain Adsense Eligibility" icon="circle-check" href="/tools/domain-adsense-eligibility">
+    Check general domain readiness for ad programs.
+  </Card>
+</CardGroup>
+
+export const AdsTxtGenerator = () => {
+  const [pubId, setPubId] = React.useState("");
+  const [output, setOutput] = React.useState("");
+  const [copied, setCopied] = React.useState(false);
+
+  const generate = () => {
+    const id = pubId.trim();
+    if (!id) {
+      setOutput("");
+      return;
+    }
+    setOutput(`google.com, ${id}, DIRECT, f08c47fec0942fa0`);
+    setCopied(false);
+  };
+
+  const copy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, background: "rgba(127,127,127,.08)", color: "inherit" }}>
+      <div style={{ marginBottom: 12 }}>
+        <label style={{ display: "block", marginBottom: 6, fontWeight: 600 }}>Publisher ID</label>
+        <input
+          type="text"
+          value={pubId}
+          onChange={(e) => setPubId(e.target.value)}
+          placeholder="pub-1234567890123456"
+          style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", color: "inherit", background: "transparent", fontSize: 14 }}
+        />
+      </div>
+      <button type="button" onClick={generate} style={{ padding: "10px 16px", borderRadius: 8, border: "none", background: "#0d6efd", color: "#fff", fontWeight: 600, cursor: "pointer" }}>
+        Generate
+      </button>
+      {output && (
+        <div style={{ marginTop: 16 }}>
+          <label style={{ display: "block", marginBottom: 6, fontWeight: 600 }}>ads.txt line</label>
+          <pre style={{ padding: 12, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", background: "rgba(127,127,127,.08)", overflowX: "auto" }}>{output}</pre>
+          <button type="button" onClick={copy} style={{ marginTop: 8, padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", background: "transparent", color: "inherit", cursor: "pointer" }}>
+            {copied ? "Copied!" : "Copy to clipboard"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

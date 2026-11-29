@@ -1,0 +1,152 @@
+---
+title: "JSON Formatter"
+description: "Format, validate, and minify JSON data in your browser. Instantly catch syntax errors and convert between readable and compact JSON."
+keywords:
+  - "JSON formatter"
+  - "JSON validator"
+  - "JSON minifier"
+  - "JSON beautifier"
+  - "JSON parser"
+  - "data formatting"
+  - "web development"
+---
+
+{/* repo sync */}
+
+The JSON formatter lets you paste raw JSON data and instantly see it in a readable, indented format. You can also minify JSON to remove whitespace for smaller file sizes, or validate your data to catch missing commas, quotes, and brackets before using it in an application.
+
+## Try it
+
+<JSONFormatter />
+
+## How to use
+
+<Steps>
+  <Step title="Paste your JSON">
+    Copy your JSON data and paste it into the text area.
+  </Step>
+  <Step title="Format or minify">
+    Click Format to add indentation and line breaks, or Minify to remove all unnecessary whitespace.
+  </Step>
+  <Step title="Check for errors">
+    If your JSON is invalid, an error message appears with a hint about what is wrong.
+  </Step>
+  <Step title="Copy the result">
+    Use the copy button to grab the formatted or minified JSON for use in your project.
+  </Step>
+</Steps>
+
+## Features
+
+- Pretty-print JSON with proper indentation
+- Minify JSON for production use
+- Real-time validation with error messages
+- Works entirely in the browser with no server upload
+
+## Tips
+
+<Tip>
+  Use the minify option before deploying JSON to production. Smaller payloads load faster and reduce bandwidth usage.
+</Tip>
+
+- Formatting helps when reading API responses or configuration files.
+- If validation fails, check for trailing commas, unmatched brackets, or missing quotes around keys.
+- Large JSON files may take a moment to process. Be patient with datasets over a few megabytes.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is my data sent to a server?">
+    No. All processing happens in your browser. Your JSON is not uploaded or stored anywhere.
+  </Accordion>
+
+  <Accordion title="What JSON versions are supported?">
+    The tool supports standard JSON as defined by RFC 8259. It does not support JSON5, comments, or trailing commas.
+  </Accordion>
+
+  <Accordion title="Can I format nested objects?">
+    Yes. The formatter handles deeply nested objects and arrays with proper indentation at every level.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Base64 Encoder" icon="code" href="/tools/base64-encoder">
+    Encode and decode Base64 strings.
+  </Card>
+
+  <Card title="URL Encoder" icon="link" href="/tools/url-encoder">
+    Encode and decode URLs safely.
+  </Card>
+
+  <Card title="Online Code Editor" icon="code" href="/tools/online-code-editor">
+    Write HTML, CSS, and JavaScript with live preview.
+  </Card>
+
+  <Card title="Markdown Previewer" icon="markdown" href="/tools/markdown-previewer">
+    Preview Markdown documents as you type.
+  </Card>
+</CardGroup>
+
+export const JSONFormatter = () => {
+  const [input, setInput] = useState('{\n  "name": "FASTSONG",\n  "type": "music",\n  "active": true\n}');
+  const [output, setOutput] = useState("");
+  const [error, setError] = useState("");
+
+  const doFormat = () => {
+    try {
+      const obj = JSON.parse(input);
+      setOutput(JSON.stringify(obj, null, 2));
+      setError("");
+    } catch (e) {
+      setError(e.message);
+      setOutput("");
+    }
+  };
+
+  const doMinify = () => {
+    try {
+      const obj = JSON.parse(input);
+      setOutput(JSON.stringify(obj));
+      setError("");
+    } catch (e) {
+      setError(e.message);
+      setOutput("");
+    }
+  };
+
+  const copyOutput = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+    } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16 }}>
+      <div style={{ display: "grid", gap: 12 }}>
+        <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Paste JSON here"
+          rows={6}
+          style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", fontFamily: "monospace", fontSize: 13, background: "rgba(127,127,127,.08)", color: "inherit", resize: "vertical" }}
+        />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" onClick={doFormat} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", fontSize: 14, cursor: "pointer" }}>Format</button>
+          <button type="button" onClick={doMinify} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", fontSize: 14, cursor: "pointer" }}>Minify</button>
+          <button type="button" onClick={copyOutput} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", fontSize: 14, cursor: "pointer" }}>Copy Output</button>
+        </div>
+        {error && (
+          <div style={{ padding: 10, borderRadius: 8, background: "rgba(220,53,69,.12)", color: "inherit", fontSize: 13 }}>
+            <strong>Error:</strong> {error}
+          </div>
+        )}
+        {output && (
+          <pre style={{ padding: 10, borderRadius: 8, background: "rgba(127,127,127,.12)", fontFamily: "monospace", fontSize: 13, overflow: "auto" }}>{output}</pre>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,108 @@
+---
+title: "Equalizer Basics: Shape Your Mix with Confidence"
+description: "Learn the fundamentals of equalization. Discover how each EQ band affects your sound and how to use EQ to clean up mixes, reduce muddiness, and add clarity."
+keywords:
+  - "equalizer"
+  - "EQ basics"
+  - "audio EQ"
+  - "mixing EQ"
+  - "frequency bands"
+  - "cut and boost"
+  - "parametric EQ"
+  - "graphic EQ"
+  - "audio mixing"
+  - "sound shaping"
+---
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+Equalization, or EQ, is one of the most powerful tools in audio production. It allows you to boost or cut specific frequency ranges, shaping the tonal balance of individual tracks and entire mixes. Learning to use an equalizer well is a defining skill for anyone who records, mixes, or masters audio.
+
+This guide covers the basics of how EQ works, what each frequency range contributes to a sound, and practical strategies for common mixing scenarios.
+
+<ArticleGallery title="Equalizer Basics: Shape Your Mix with Confidence" count={4} />
+
+## What an equalizer does
+
+An equalizer is a set of adjustable filters that increase or decrease the energy of selected frequencies. It does not change the volume of the entire signal. Instead, it reshapes the spectrum so that certain elements become more or less prominent.
+
+There are several types of equalizers. Graphic EQs offer fixed frequency bands with simple fader controls. Parametric EQs let you choose the frequency, gain amount, and bandwidth, giving much more precise control. Shelving EQs raise or lower everything above or below a chosen frequency. High-pass and low-pass filters remove frequencies beyond a cutoff point.
+
+## Understanding the frequency spectrum
+
+The audible frequency range spans roughly twenty hertz to twenty kilohertz. Within that range, different zones carry different tonal information:
+
+- **Sub-bass (20-60 Hz):** Deep rumble, felt more than heard. Too much creates muddiness.
+- **Bass (60-250 Hz):** Weight and punch. Bass guitars, kick drums, and low synths live here.
+- **Low-mids (250-500 Hz):** Body and warmth. Vocals and many instruments have fundamental energy in this range.
+- **Mids (500 Hz-2 kHz):** Presence and intelligibility. This is where most human hearing is most sensitive.
+- **Upper mids (2-6 kHz):** Attack and bite. Snare crack, vocal clarity, and string detail sit here.
+- **Highs (6-20 kHz):** Air, shimmer, and sparkle. Cymbals, sibilance, and room tone extend into this region.
+
+## Common EQ strategies
+
+### Cleaning up muddy mixes
+
+Muddiness usually comes from excessive low-mid energy stacking across multiple tracks. Use high-pass filters to remove unnecessary low frequencies from instruments that do not need them, such as vocals, acoustic guitars, and synth pads. This creates space for the bass and kick drum to breathe.
+
+### Adding clarity to vocals
+
+Vocals often benefit from a gentle boost in the upper-mid range, around three to five kilohertz, to improve intelligibility. If a vocal sounds harsh, a subtle cut in the same region can tame the edge without losing presence.
+
+### Controlling sibilance
+
+Excessive sibilance, the harsh hissing on letters like S and T, can be addressed with a narrow cut around six to eight kilohertz. For more precise control, a dedicated de-esser is often more effective than a static EQ cut.
+
+### Shaping the low end
+
+Bass instruments and kick drums compete for the same frequency real estate. To separate them, try cutting one instrument slightly where the other is strongest. For example, if the kick drum peaks at eighty hertz, make a small cut at eighty hertz on the bass guitar.
+
+## The boost versus cut debate
+
+Some engineers prefer cutting rather than boosting. The reasoning is that boosting raises the noise floor and can add distortion if the EQ is not clean. Cutting leaves headroom and creates space naturally. In practice, both approaches are valid. Start with cuts to solve problems, then add subtle boosts for character.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Should I EQ before or after compression?">
+    There is no strict rule. EQ before compression shapes what the compressor reacts to. EQ after compression lets you fix issues created by the compression itself. Many engineers use both.
+  </Accordion>
+
+  <Accordion title="How do I know which frequency to cut or boost?">
+    Sweep a narrow boost across the spectrum while listening. When the problematic area becomes exaggerated, you have found the target frequency. Then decide whether to cut or boost depending on your goal.
+  </Accordion>
+
+  <Accordion title="Can EQ fix a bad recording?">
+    EQ can improve a recording, but it cannot replace good microphone choice, placement, and room acoustics. Fix the source first whenever possible.
+  </Accordion>
+
+  <Accordion title="What is Q or bandwidth in a parametric EQ?">
+    Q describes how wide or narrow the EQ curve is. A high Q value affects a very narrow range. A low Q value affects a broad swath of frequencies.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Equalization is both a technical tool and a creative one. Learning to hear frequencies, identify problems, and apply precise adjustments takes time, but the payoff is mixes that sound clear, balanced, and professional. Start by cleaning up the low end, then work your way up the spectrum until every element has its own space.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Audio Tools Overview" icon="toolbox" href="/articles/technology-tools/audio-tools-overview">
+    Explore the full toolkit for recording, editing, and mixing audio.
+  </Card>
+
+  <Card title="Choosing a DAW" icon="laptop" href="/articles/technology-tools/choosing-a-daw">
+    Find software with powerful built-in equalizers and mixing tools.
+  </Card>
+
+  <Card title="Vocal Removal" icon="microphone-slash" href="/articles/technology-tools/vocal-removal">
+    Use EQ in combination with stem separation for cleaner results.
+  </Card>
+
+  <Card title="Metronome and Practice Tools" icon="stopwatch" href="/articles/technology-tools/metronome-and-practice-tools">
+    Combine timing drills with critical listening to train your ear for EQ.
+  </Card>
+</CardGroup>

@@ -1,0 +1,119 @@
+---
+title: "Balancing Vocals with Narration"
+description: "Learn practical techniques to mix background vocals with spoken narration so both remain clear, engaging, and professional in your content."
+keywords:
+  - "vocal mixing"
+  - "narration balance"
+  - "voiceover tips"
+  - "audio mixing"
+  - "background vocals"
+  - "podcast production"
+  - "video audio"
+  - "royalty-free vocals"
+---
+
+import { ArticleGallery } from "/snippets/article-gallery.jsx";
+
+{/* repo sync */}
+
+When background vocals and spoken narration share the same audio space, one often overwhelms the other. Achieving a clean, professional balance is essential for documentaries, explainer videos, podcasts, and any content where the message matters as much as the mood. With the right techniques, vocals and narration can coexist without fighting for the listener's attention.
+
+<ArticleGallery title="Balancing Vocals with Narration" count={4} />
+
+## The core challenge: overlapping frequencies
+
+Both the human singing voice and the spoken voice occupy much of the same frequency spectrum, roughly 200 Hz to 8 kHz. When they overlap, the result is masking: one voice hides the other, and neither is fully intelligible. Singing also tends to have greater dynamic range and sustain, which can cause it to drift over narration even when the overall level seems low.
+
+<Note>
+  The solution is not simply to turn the music down. Extreme volume reduction can make background vocals feel disconnected or irrelevant. Instead, shape the frequencies and dynamics so each voice has its own space.
+</Note>
+
+## Frequency carving with EQ
+
+Equalization is your most powerful tool for separating vocals and narration. Rather than applying broad boosts or cuts, target specific frequency ranges where one source dominates and the other can afford to retreat.
+
+| Element | Focus frequency | Action |
+| --- | --- | --- |
+| Narration | 2 kHz to 5 kHz | Slight boost for clarity and presence |
+| Background vocals | 2 kHz to 5 kHz | Gentle cut to make room for speech |
+| Background vocals | 100 Hz to 250 Hz | Roll off to reduce muddiness |
+| Narration | 80 Hz to 120 Hz | High-pass filter to remove rumble |
+
+Apply these adjustments gently. A cut of 2 dB to 4 dB is usually enough. Over-EQing will make the vocals sound thin or unnatural.
+
+## Ducking and sidechain compression
+
+Ducking automatically lowers the volume of background vocals whenever narration is present, then restores it during pauses. This technique is standard in radio, television, and professional podcast production.
+
+<Steps>
+  <Step title="Set up a compressor on the vocal track">
+    Insert a compressor on your background vocal or music bus that supports sidechain input.
+  </Step>
+  <Step title="Route narration as the sidechain source">
+    Send your narration track to the compressor's sidechain input. The compressor listens to narration but acts on the vocals.
+  </Step>
+  <Step title="Adjust threshold and ratio">
+    Set a moderate ratio, around 2:1 to 4:1. Lower the threshold until the vocals dip by 3 dB to 6 dB when narration plays.
+  </Step>
+  <Step title="Fine-tune attack and release">
+    Use a fast attack so the dip begins immediately, and a medium release so vocals recover naturally after words end.
+  </Step>
+</Steps>
+
+## Stereo placement and spatial separation
+
+Panning can help separate voices without altering their volumes or frequencies. If your background vocals are a stereo recording, keep them spread wide. Place narration dead center. The listener's ear will naturally focus on the center phantom image for speech while perceiving the wider vocals as environmental atmosphere.
+
+For mono vocal tracks, you can add a subtle stereo widener or a short reverb with stereo spread. Do not overdo it. Excessive width can make the mix sound unfocused or cause phase issues on mono playback devices.
+
+## Reverb and depth perception
+
+Background vocals with a sense of distance feel less intrusive than dry, close-up singing. Apply a longer reverb tail or use a pre-delay setting that pushes the vocals slightly behind the narration in perceived depth.
+
+<Tip>
+  Use a shorter reverb on narration to keep it upfront and intimate. Contrast this with a longer, more diffuse reverb on background vocals to push them into the background naturally.
+</Tip>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Should I always duck vocals under narration?">
+    Ducking is highly recommended for informational content where clarity is critical. For cinematic or artistic projects, subtle manual volume rides may feel more natural than automatic compression.
+  </Accordion>
+
+  <Accordion title="Can I balance vocals and narration without expensive software?">
+    Yes. Free DAWs and audio editors include basic EQ and compression. Even simple volume automation, lowering vocal levels during speech and raising them in pauses, can produce solid results.
+  </Accordion>
+
+  <Accordion title="What if my background vocals have lyrics that compete with narration?">
+    Avoid lyrical vocals under narration whenever possible. Choose wordless textures, hums, or sustained vowels. If lyrics are unavoidable, lower their volume and frequency presence significantly.
+  </Accordion>
+
+  <Accordion title="How loud should background vocals be relative to narration?">
+    A common target is 12 dB to 18 dB below the narration. Ducking can push this gap even wider during speech, then allow vocals to rise 6 dB to 10 dB below narration during pauses.
+  </Accordion>
+</AccordionGroup>
+
+## Conclusion
+
+Balancing vocals with narration requires a combination of EQ carving, dynamic control, and spatial placement. The goal is not to eliminate the music but to create a clear hierarchy where narration leads and vocals enhance. With sidechain compression, thoughtful frequency management, and a touch of reverb depth, you can achieve a polished, broadcast-ready sound that serves both your message and your mood.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Crediting Vocal Performers" icon="pen-nib" href="/articles/vocal-songs/crediting-vocal-performers">
+    Understand when and how to credit vocal artists in your project.
+  </Card>
+
+  <Card title="Female and Male Vocal Styles" icon="user-group" href="/articles/vocal-songs/female-and-male-vocal-styles">
+    Explore how different vocal timbres affect the mood and energy of your content.
+  </Card>
+
+  <Card title="Lyrics and Content Safety" icon="shield-halved" href="/articles/vocal-songs/lyrics-and-content-safety">
+    Ensure your vocal choices are appropriate for your audience and brand.
+  </Card>
+
+  <Card title="Vocal Music for Ads" icon="bullhorn" href="/articles/vocal-songs/vocal-music-for-ads">
+    Best practices for selecting and mixing vocals in advertising content.
+  </Card>
+</CardGroup>
