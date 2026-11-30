@@ -1,8 +1,9 @@
 {
-  "name": "FASTSONG Music Platform",
+  "name": "FASTSONG",
   "short_name": "FASTSONG",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
-  "theme_color": "#0d6efd"
+  "theme_color": "#0f172a",
+  "description": "Musik bebas royalti, efek suara, artikel panduan audio, dan tools kreatif."
 }
