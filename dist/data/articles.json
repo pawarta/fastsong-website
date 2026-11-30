@@ -1,0 +1,36 @@
+{
+  "site_name": "FASTSONG",
+  "site_url": "https://fastsong.eu.org",
+  "updated_at": "2026-11-30",
+  "total": 51,
+  "articles": [
+    {
+      "id": "instrumental-music-1",
+      "title": "Menyusun Latar Musik Instrumental Tanpa Vokal untuk Narasi Video",
+      "slug": "menyusun-latar-musik-instrumental-tanpa-vokal-untuk-narasi-video",
+      "category_slug": "instrumental-music",
+      "category_title": "Instrumental Music",
+      "index": 1,
+      "target_count": 710,
+      "rel_path": "article/instrumental-music/menyusun-latar-musik-instrumental-tanpa-vokal-untuk-narasi-video.html",
+      "url": "https://fastsong.eu.org/article/instrumental-music/menyusun-latar-musik-instrumental-tanpa-vokal-untuk-narasi-video.html",
+      "updated_at": "2026-11-30",
+      "word_count": 3005,
+      "toc": [
+        {
+          "id": "bab-1-fokus-utama-menyusun-latar-musik-instrumental-tanpa-vokal-untuk-narasi-video",
+          "title": "Fokus Utama: Menyusun Latar Musik Instrumental Tanpa Vokal untuk Narasi Video"
+        }
+      ],
+      "faq": [
+        {
+          "question": "...",
+          "answer": "..."
+        }
+      ],
+      "related": [],
+      "content_html": "<section class=\"article-chapter\">...</section>",
+      "content_text": "..."
+    }
+  ]
+}
