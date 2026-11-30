@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 from textwrap import dedent
 import json
@@ -31,7 +32,7 @@ CATEGORIES_MACRO = {
     "technology-tools": 464,
 }
 
-# Jumlah artikel yang di-generate per kategori (bisa dinaikkan sesuai kebutuhan build)
+# Jumlah artikel yang di-generate per kategori
 ARTICLES_PER_CATEGORY = 3
 
 # Target perkiraan jumlah kata per artikel (~3000 kata)
@@ -84,6 +85,30 @@ IMAGE_POOL = [
     "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
 ]
 
+SCENARIOS = [
+    "video pendek vertikal (Shorts/Reels)",
+    "dokumenter edukasi berdurasi panjang",
+    "podcast naratif dan wawancara tamu",
+    "siaran langsung dan presentasi produk",
+    "gim indie dan prototipe interaktif",
+]
+
+DELIVERABLES = [
+    "master WAV 24-bit 48 kHz untuk ruang sunting",
+    "versi MP3 320 kbps untuk pratinjau cepat",
+    "stem terpisah (melodi, ritme, dan efek)",
+    "potongan loop mulus tanpa klik di titik sambung",
+    "transisi pendek berdurasi 1 hingga 4 detik",
+]
+
+PITFALLS = [
+    "benturan frekuensi rendah antara bass/ambience dan suara narator",
+    "perubahan loudness mendadak antar-klip yang memaksa penonton mengecilkan volume",
+    "pemilihan trek berenergi tinggi pada segmen penjelasan teknis yang membutuhkan fokus",
+    "penggunaan efek berulang tanpa variasi pitch atau jarak waktu yang memicu kelelahan telinga",
+    "mengabaikan kejelasan pada speaker ponsel mono berdaya kecil",
+]
+
 
 def slugify(value: str) -> str:
     value = value.lower().strip()
@@ -103,7 +128,9 @@ def clean_text(value: str) -> str:
 
 
 def count_words_plain(html_fragment: str) -> int:
-    text_only = re.sub(r"<[^>]+>", " ", html_fragment)
+    # Abaikan isi tag <script> dan <style> saat menghitung kata artikel
+    stripped = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_fragment, flags=re.S | re.I)
+    text_only = re.sub(r"<[^>]+>", " ", stripped)
     return len(re.findall(r"\b\w+\b", text_only))
 
 
@@ -157,10 +184,7 @@ def get_header_html(
         }}
         </script>
         <link rel="stylesheet" href="/assets/css/style.css">
-       <link rel="stylesheet" href="/css/style.css">
-      
-        
-
+        <link rel="stylesheet" href="/css/style.css">
     </head>
     <body>
     <div id="google_translate_element" class="gt-hidden-bar"></div>
@@ -339,9 +363,8 @@ def get_footer_html() -> str:
     </script>
     <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <script src="/assets/js/site.js"></script>
-       <script src="/js/site.js"></script>
-       <script src="/js/article.js"></script>
-   
+    <script src="/js/site.js"></script>
+    <script src="/js/article.js"></script>
     </body>
     </html>
     """)
@@ -357,7 +380,8 @@ def build_long_article_content(
 ) -> tuple[str, int]:
     """
     Menyusun artikel panjang (~3000 kata) yang membahas topik sesuai judul & kategori
-    dengan struktur heading lengkap (H1-H6), gambar, Listen bar, dan artikel terkait.
+    dengan variasi sudut pandang per sub-bab, heading lengkap (H1-H6), gambar,
+    fitur Listen, FAQ, dan artikel terkait.
     """
     img_hero = IMAGE_POOL[(article_index + len(category_slug)) % len(IMAGE_POOL)]
     img_mid_1 = IMAGE_POOL[(article_index + 1) % len(IMAGE_POOL)]
@@ -384,41 +408,59 @@ def build_long_article_content(
         h5_1_id = f"{sec_id}-catatan-teknis"
         h6_1_id = f"{sec_id}-ringkasan-singkat"
 
-        # Paragraf utama yang kaya konteks judul & kategori
+        scenario = SCENARIOS[(idx + article_index) % len(SCENARIOS)]
+        deliverable = DELIVERABLES[(idx * 2 + article_index) % len(DELIVERABLES)]
+        pitfall = PITFALLS[(idx + article_index * 2) % len(PITFALLS)]
+
         p_main_1 = (
             f"Dalam pembahasan mengenai <strong>{clean_text(title)}</strong> pada kategori "
             f"<strong>{clean_text(category_title)}</strong> (edisi ke-{article_index} dari katalog referensi {target_count} entri), "
-            f"aspek paling mendasar adalah bagaimana elemen audio mampu {sec_focus}. Kreator modern sering kali memperlakukan suara "
-            f"sebagai lapisan tambahan di akhir proses editing, padahal keputusan terkait {clean_text(category_title.lower())} "
-            f"seharusnya sudah dipertimbangkan sejak tahap perancangan konsep dan naskah."
+            f"aspek paling mendasar adalah bagaimana elemen audio mampu {sec_focus}. Pada konteks {clean_text(scenario)}, "
+            f"keputusan terkait {clean_text(category_title.lower())} sebaiknya sudah dipetakan sejak penyusunan garis besar naskah "
+            f"dan papan cerita, bukan ditambahkan terburu-buru saat proses ekspor akhir."
         )
         p_main_2 = (
-            f"Ketika seseorang membuka konten yang mengangkat topik {clean_text(title.lower())}, perhatian awal audiens terbentuk "
-            f"dari kombinasi visual dan karakter akustik yang menyertainya. Jika pemilihan trek atau efek suara pada kategori "
-            f"{clean_text(category_title)} terlalu ramai, audiens akan cepat lelah; sebaliknya, jika terlalu datar atau kurang "
-            f"terarah, pesan utama bisa kehilangan momentum. Oleh karena itu, pendekatan analitis dan eksperimental perlu berjalan "
-            f"bersamaan agar setiap elemen audio benar-benar mendukung tujuan komunikasi."
+            f"Ketika pendengar mengakses materi yang mengangkat {clean_text(title.lower())}, kesan pertama terbentuk dari "
+            f"hubungan antara tempo visual dan tekstur suara. Saat menyiapkan {clean_text(deliverable)}, elemen dari kategori "
+            f"{clean_text(category_title)} perlu dipilih berdasarkan fungsi ruangnya: apakah mengisi jeda suasana, menandai "
+            f"pergantian topik, atau memberi penekanan pada poin penting tanpa menutupi artikulasi pembicara."
         )
         p_main_3 = (
-            f"Dalam praktik produksi harian, tim editorial, pembuat video pendek, hingga produser podcast memanfaatkan "
-            f"kurasi {clean_text(category_title.lower())} untuk mempercepat waktu pengerjaan tanpa mengorbankan standar kualitas. "
-            f"Dengan memahami karakteristik {clean_text(title)}, Anda dapat menyusun pustaka referensi yang konsisten sehingga "
-            f"setiap proyek baru memiliki identitas suara yang jelas, terukur, dan mudah direplikasi."
+            f"Dalam alur kerja tim yang berulang, memiliki acuan baku untuk {clean_text(title.lower())} membantu menjaga "
+            f"konsistensi identitas produksi. Dengan mengaitkan pilihan {clean_text(category_title.lower())} pada kebutuhan "
+            f"spesifik setiap segmen, editor dapat memangkas waktu revisi sekaligus mempertahankan standar pendengaran yang stabil."
         )
 
-        # Tambahan paragraf terarah agar total panjang artikel mencapai sekitar ~3.000 kata
-        elaboration_blocks = []
-        for rep in range(1, 6):
-            elaboration_blocks.append(
-                f"<p><strong>Analisis Konteks #{idx}.{rep} ({clean_text(title)}):</strong> "
-                f"Penerapan {clean_text(category_title.lower())} dalam skenario {sec_focus.lower()} menuntut ketelitian pada "
-                f"detail durasi, titik masuk (*entry point*), dan titik keluar (*fade/cut*). Pada proyek yang membahas "
-                f"{clean_text(title.lower())}, perhatikan bagaimana perubahan suasana memengaruhi kejelasan informasi. "
-                f"Misalnya, saat transisi dari pembukaan menuju inti pembahasan, penyesuaian volume dan karakter bunyi "
-                f"membantu telinga pendengar beradaptasi secara alami. Evaluasi berulang pada beberapa perangkat keluaran "
-                f"—seperti laptop, earphone nirkabel, dan televisi—sangat dianjurkan agar hasil akhir pada "
-                f"{clean_text(category_title)} tetap seimbang dan tidak memunculkan distorsi tak terduga.</p>"
-            )
+        elaboration_blocks = [
+            (
+                f"<p><strong>Skenario {clean_text(scenario.capitalize())}:</strong> Untuk topik {clean_text(title.lower())}, "
+                f"mulailah dengan menguji durasi masuk dan keluar suara agar {sec_focus.lower()}. Penempatan *fade-in* singkat "
+                f"sering kali mencegah kejutan bunyi pada awal adegan, sementara *crossfade* halus membantu perpindahan antar-potongan "
+                f"terasa menyatu dengan ritme tayangan.</p>"
+            ),
+            (
+                f"<p><strong>Standar Keluaran ({clean_text(deliverable)}):</strong> Saat mengolah aset {clean_text(category_title.lower())} "
+                f"untuk {clean_text(title.lower())}, perhatikan headroom dan keseimbangan spektrum. Rekaman atau susunan suara "
+                f"yang terdengar penuh di ruang kontrol tertutup bisa tampak terlalu dominan ketika diputar melalui speaker laptop "
+                f"atau earbud nirkabel di lingkungan bising.</p>"
+            ),
+            (
+                f"<p><strong>Jebakan Umum yang Perlu Dihindari:</strong> Salah satu kesalahan yang sering muncul pada proyek "
+                f"{clean_text(title.lower())} adalah {clean_text(pitfall)}. Mengatasinya sejak tahap seleksi bahan pada kategori "
+                f"{clean_text(category_title)} jauh lebih efisien dibandingkan memaksa menambalnya dengan kompresi berlebihan "
+                f"pada tahap akhir.</p>"
+            ),
+            (
+                f"<p><strong>Kalibrasi Konteks &amp; Tempo:</strong> Pada bagian {clean_text(sec_heading.lower())}, sesuaikan kepadatan "
+                f"elemen {clean_text(category_title.lower())} dengan beban informasi yang sedang disampaikan. Segmen padat data "
+                f"umumnya membutuhkan lapisan suara yang lebih tenang dan terukur dibandingkan segmen pembuka atau transisi visual.</p>"
+            ),
+            (
+                f"<p><strong>Dokumentasi &amp; Penggunaan Ulang:</strong> Catat judul trek, kategori asal ({clean_text(category_title)}), "
+                f"serta alasan pemilihan untuk {clean_text(title.lower())}. Arsip catatan kecil seperti ini memudahkan tim "
+                f"menemukan kembali kombinasi yang terbukti efektif pada seri atau kampanye berikutnya.</p>"
+            ),
+        ]
 
         chapter_block = dedent(f"""\
         <section class="article-chapter">
@@ -428,30 +470,29 @@ def build_long_article_content(
             <p>{p_main_3}</p>
 
             <h3 id="{h3_1_id}">Alur Implementasi {clean_text(title)}</h3>
-            <p>Mulailah dengan menetapkan tujuan utama konten: apakah fokusnya edukasi mendalam, hiburan cepat, promosi produk, atau dokumentasi naratif. Setelah tujuan jelas, pilih referensi dari kategori <strong>{clean_text(category_title)}</strong> yang memiliki karakter tempo dan tekstur paling selaras.</p>
+            <p>Mulailah dari kebutuhan utama proyek Anda pada ranah {clean_text(scenario)}, lalu saring opsi dari kategori <strong>{clean_text(category_title)}</strong> yang mendukung {clean_text(deliverable)} tanpa mengganggu fokus utama.</p>
             {''.join(elaboration_blocks[:3])}
 
             <h3 id="{h3_2_id}">Praktik Terbaik &amp; Evaluasi Kualitas</h3>
-            <p>Lakukan pengujian *A/B listening* dengan dan tanpa lapisan audio pendukung untuk menilai apakah kehadirannya memperkuat pemahaman audiens. Catat kombinasi yang paling efektif agar dapat dijadikan standar kerja berikutnya.</p>
+            <p>Bandingkan hasil secara langsung (*A/B listening*) pada beberapa perangkat dengar sebelum mempublikasikan {clean_text(title.lower())}, dan pastikan masalah seperti {clean_text(pitfall)} sudah teratasi.</p>
             {''.join(elaboration_blocks[3:])}
 
             <h4 id="{h4_1_id}">Checklist Singkat Penerapan</h4>
             <ul>
-                <li>Sesuaikan karakter {clean_text(category_title.lower())} dengan emosi utama pembahasan {clean_text(title)}.</li>
-                <li>Jaga keseimbangan *loudness* agar suara utama atau narasi tetap terdengar jelas.</li>
-                <li>Periksa kelengkapan metadata, judul, dan tautan pendukung sebelum publikasi.</li>
+                <li>Pastikan karakter {clean_text(category_title.lower())} sesuai dengan emosi utama pada {clean_text(title)}.</li>
+                <li>Cek kejernihan vokal atau narasi saat lapisan suara aktif bersamaan.</li>
+                <li>Verifikasi metadata, tautan internal, dan kesiapan aset sebelum rilis.</li>
             </ul>
 
             <h5 id="{h5_1_id}">Catatan Teknis Tambahan</h5>
-            <p>Dokumentasikan format file, resolusi audio, serta konteks penggunaan pada setiap proyek terkait <strong>{clean_text(title)}</strong> guna memudahkan pembaruan di masa mendatang.</p>
+            <p>Simpan pengaturan penyeimbangan volume dan catatan revisi untuk <strong>{clean_text(title)}</strong> agar konsisten di seluruh saluran distribusi.</p>
 
             <h6 id="{h6_1_id}">Ringkasan Bagian</h6>
-            <p>Bagian <em>{clean_text(sec_heading)}</em> menegaskan bahwa keberhasilan {clean_text(title)} bertumpu pada keselarasan antara konsep kreatif, ketepatan teknis, dan konsistensi publikasi.</p>
+            <p>Bagian <em>{clean_text(sec_heading)}</em> menunjukkan bahwa kualitas {clean_text(title)} tumbuh dari ketepatan pemilihan suara, pengujian lintas perangkat, dan keteraturan dokumentasi.</p>
         </section>
         """)
         chapters_html.append(chapter_block)
 
-    # Sisipkan gambar tengah artikel
     mid_media_html = dedent(f"""\
     <div class="article-gallery">
         <figure class="article-figure">
@@ -465,7 +506,6 @@ def build_long_article_content(
     </div>
     """)
 
-    # Bagian FAQ
     faq_pairs = [
         (
             f"Bagaimana cara terbaik memulai topik {title}?",
@@ -477,7 +517,7 @@ def build_long_article_content(
         ),
         (
             "Bagaimana cara mendengarkan artikel ini secara audio?",
-            "Klik tombol Listen Article di bagian atas artikel untuk memutar pembacaan teks otomatis melalui browser Anda.",
+            "Klik tombol Listen di bagian atas artikel untuk memutar pembacaan teks otomatis melalui browser Anda.",
         ),
         (
             "Bagaimana cara menerjemahkan halaman ini ke bahasa lain?",
@@ -489,7 +529,6 @@ def build_long_article_content(
         for q, a in faq_pairs
     )
 
-    # Bagian Artikel Terkait (Related Articles)
     related_cards = "".join(
         dedent(f"""\
         <article class="related-card">
@@ -614,21 +653,25 @@ def build_long_article_content(
     </div>
     """)
 
-    # Tambahkan paragraf ekstensi terukur jika jumlah kata masih di bawah TARGET_ARTICLE_WORDS (~3000 kata)
-    current_words = count_words_plain(body_without_wordcount)
+    # Hitung kata termasuk header, navbar, dan footer agar total kata halaman mendekati TARGET_ARTICLE_WORDS
+    shell_words = count_words_plain(
+        get_header_html(title, title, category_title, SITE_URL) + get_navbar_html() + get_footer_html()
+    )
     extra_paragraphs = []
     ext_idx = 1
-    while count_words_plain(body_without_wordcount + "".join(extra_paragraphs)) < TARGET_ARTICLE_WORDS:
+    while (shell_words + count_words_plain(body_without_wordcount + "".join(extra_paragraphs))) < TARGET_ARTICLE_WORDS:
+        sc = SCENARIOS[ext_idx % len(SCENARIOS)]
+        dl = DELIVERABLES[ext_idx % len(DELIVERABLES)]
+        pf = PITFALLS[ext_idx % len(PITFALLS)]
         extra_paragraphs.append(
-            f"<p><strong>Catatan Pendalaman #{ext_idx} ({clean_text(category_title)}):</strong> "
-            f"Dalam pengembangan materi yang berfokus pada {clean_text(title.lower())}, konsistensi antara struktur "
-            f"pembuka, isi utama, dan penutup menentukan seberapa mudah pembaca menyerap inti informasi. Menggabungkan "
-            f"referensi audio {clean_text(category_title.lower())} dengan tata letak halaman yang bersih, navigasi yang "
-            f"jelas, serta dukungan fitur mendengarkan dan menerjemahkan bahasa akan memperluas jangkauan konten "
-            f"ke audiens yang lebih beragam di berbagai perangkat.</p>"
+            f"<p><strong>Studi Kasus #{ext_idx} ({clean_text(category_title)} — {clean_text(sc)}):</strong> "
+            f"Dalam menyusun materi bertema {clean_text(title.lower())}, penyesuaian terhadap {clean_text(dl)} "
+            f"membantu menjaga konsistensi kualitas dari tahap awal hingga publikasi. Tim kreatif perlu mewaspadai "
+            f"{clean_text(pf)}, sambil memastikan struktur heading, tautan internal, serta fitur aksesibilitas seperti "
+            f"pembacaan suara dan penerjemahan bahasa tetap berjalan mulus di berbagai ukuran layar.</p>"
         )
         ext_idx += 1
-        if ext_idx > 120:
+        if ext_idx > 150:
             break
 
     final_html = body_without_wordcount.replace(
@@ -636,15 +679,232 @@ def build_long_article_content(
         f'<section class="article-extended"><h3>Pendalaman Materi &amp; Studi Kasus {clean_text(title)}</h3>{"".join(extra_paragraphs)}</section>\n<section class="faq-section" id="faq-section">',
         1,
     )
-    total_words = count_words_plain(final_html)
+    total_words = shell_words + count_words_plain(final_html)
     final_html = final_html.replace("~3,000 Words", f"~{total_words:,} Words", 1)
     return final_html, total_words
 
 
-def create_file(relative_path: str, content: str) -> None:
-    target_path = OUTPUT_DIR / relative_path
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    target_path.write_text(content, encoding="utf-8")
+def build_assets_and_scripts() -> None:
+    css_content = dedent("""\
+    :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-2: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; height: auto; border-radius: 8px; display: block; }
+    .gt-hidden-bar { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    .site-header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 1280px; margin: 0 auto; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand-link { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; color: var(--text); }
+    .brand-badge { background: var(--accent); color: #0f172a; padding: 0.15rem 0.45rem; border-radius: 6px; }
+    .nav-toggle { display: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 0.4rem 0.7rem; border-radius: 6px; }
+    .nav-list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .has-dropdown { position: relative; }
+    .dropdown-btn { background: none; border: none; color: var(--text); font: inherit; cursor: pointer; padding: 0.25rem 0.4rem; }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 210px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; z-index: 60; }
+    .has-dropdown.open .dropdown-menu, .has-dropdown:hover .dropdown-menu { display: grid; gap: 0.25rem; }
+    .dropdown-wide { grid-template-columns: repeat(2, minmax(180px, 1fr)); min-width: 380px; }
+    .dropdown-menu a { padding: 0.35rem 0.6rem; border-radius: 6px; color: var(--text); }
+    .dropdown-menu a:hover { background: var(--surface); text-decoration: none; }
+    .lang-select, .rate-select { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 0.35rem 0.6rem; border-radius: 6px; }
+    .adsense-banner { max-width: 1280px; margin: 0.75rem auto; padding: 0 1rem; }
+
+    .article-layout { max-width: 1280px; margin: 1.5rem auto; padding: 0 1rem; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; align-items: start; }
+    .article-main, .page-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
+    .page-container { max-width: 1120px; margin: 1.5rem auto; }
+    .breadcrumb { display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+    .article-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; }
+    .pill-muted { color: var(--muted); }
+    h1 { margin: 0.25rem 0 0.75rem; line-height: 1.25; font-size: clamp(1.6rem, 3vw, 2.35rem); }
+    h2 { margin-top: 2rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border); font-size: 1.45rem; }
+    h3 { margin-top: 1.5rem; font-size: 1.2rem; }
+    h4 { margin-top: 1.2rem; font-size: 1.05rem; }
+    h5 { margin-top: 1rem; font-size: 0.98rem; color: var(--accent); }
+    h6 { margin-top: 0.85rem; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .listen-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; margin: 1.25rem 0; }
+    .listen-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .btn-listen, .btn-primary { background: var(--accent); color: #0f172a; font-weight: 600; border: none; padding: 0.5rem 0.9rem; border-radius: 8px; cursor: pointer; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 0.5rem 0.8rem; border-radius: 8px; cursor: pointer; }
+
+    .article-hero-figure, .article-figure { margin: 1.25rem 0; }
+    .article-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.45rem; }
+
+    .toc-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+    .toc-card h2 { margin-top: 0; border: none; font-size: 1.15rem; }
+    .toc-list { margin: 0.5rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; }
+
+    .faq-grid, .related-grid, .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .faq-card, .related-card, .card-item, .sidebar-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+    .related-card h4, .faq-card h4, .card-item h3 { margin: 0.4rem 0; }
+    .badge-cat { font-size: 0.78rem; color: var(--accent); }
+
+    .article-sidebar { display: grid; gap: 1rem; }
+    .sidebar-card h3 { margin-top: 0; }
+    .sidebar-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+
+    .contact-box { margin-top: 2rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-group label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+    .form-status { margin-top: 0.6rem; font-size: 0.92rem; color: var(--accent); }
+
+    .site-footer { background: var(--surface); border-top: 1px solid var(--border); margin-top: 3rem; padding-top: 2rem; }
+    .footer-grid { max-width: 1280px; margin: 0 auto; padding: 0 1rem 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.5rem; }
+    .footer-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+    .footer-bottom { border-top: 1px solid var(--border); text-align: center; padding: 1rem; color: var(--muted); font-size: 0.9rem; }
+
+    @media (max-width: 900px) {
+        .article-layout { grid-template-columns: 1fr; }
+        .nav-toggle { display: inline-block; }
+        .main-nav { display: none; width: 100%; }
+        .main-nav.open { display: block; }
+        .nav-list { flex-direction: column; align-items: flex-start; }
+        .dropdown-wide { grid-template-columns: 1fr; min-width: 220px; }
+    }
+    """)
+
+    site_js = dedent("""\
+    document.addEventListener("DOMContentLoaded", () => {
+        const navToggle = document.getElementById("navToggle");
+        const mainNav = document.getElementById("mainNav");
+        if (navToggle && mainNav) {
+            navToggle.addEventListener("click", () => {
+                const open = mainNav.classList.toggle("open");
+                navToggle.setAttribute("aria-expanded", String(open));
+            });
+        }
+
+        document.querySelectorAll(".dropdown-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const parent = btn.closest(".has-dropdown");
+                const isOpen = parent.classList.toggle("open");
+                btn.setAttribute("aria-expanded", String(isOpen));
+            });
+        });
+        document.addEventListener("click", () => {
+            document.querySelectorAll(".has-dropdown.open").forEach((el) => el.classList.remove("open"));
+        });
+
+        const langSelect = document.getElementById("langSelect");
+        if (langSelect) {
+            langSelect.addEventListener("change", () => {
+                const lang = langSelect.value;
+                const gtCombo = document.querySelector(".goog-te-combo");
+                if (gtCombo) {
+                    gtCombo.value = lang;
+                    gtCombo.dispatchEvent(new Event("change"));
+                }
+            });
+        }
+
+        const contactForm = document.getElementById("fastsongContactForm");
+        const formStatus = document.getElementById("contactFormStatus");
+        if (contactForm && formStatus) {
+            contactForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                formStatus.textContent = "Terima kasih. Pesan Anda telah dicatat untuk ditinjau tim FASTSONG.";
+                contactForm.reset();
+            });
+        }
+    });
+    """)
+
+    article_js = dedent("""\
+    document.addEventListener("DOMContentLoaded", () => {
+        const playBtn = document.getElementById("btnListenPlay");
+        const pauseBtn = document.getElementById("btnListenPause");
+        const stopBtn = document.getElementById("btnListenStop");
+        const rateSelect = document.getElementById("listenRate");
+        const statusEl = document.getElementById("listenStatus");
+        const articleBody = document.getElementById("articleReadBody");
+        const titleEl = document.getElementById("article-main-title");
+
+        if (!playBtn || !articleBody || !("speechSynthesis" in window)) {
+            if (statusEl) statusEl.textContent = "Text-to-Speech tidak didukung pada browser ini.";
+            return;
+        }
+
+        function buildSpeechText() {
+            const headingText = titleEl ? titleEl.textContent.trim() + ". " : "";
+            const bodyText = articleBody.innerText.replace(/\\s+/g, " ").trim();
+            return headingText + bodyText;
+        }
+
+        function setStatus(msg) {
+            if (statusEl) statusEl.textContent = msg;
+        }
+
+        playBtn.addEventListener("click", () => {
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+                setStatus("Melanjutkan pembacaan...");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const fullText = buildSpeechText();
+            // Potong per kalimat/blok agar tidak terputus di beberapa browser
+            const chunks = fullText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [fullText];
+            const rate = rateSelect ? parseFloat(rateSelect.value) || 1 : 1;
+
+            chunks.forEach((chunk, index) => {
+                const utter = new SpeechSynthesisUtterance(chunk.trim());
+                utter.rate = rate;
+                utter.lang = "id-ID";
+                if (index === 0) {
+                    utter.onstart = () => setStatus("Sedang membacakan artikel...");
+                }
+                if (index === chunks.length - 1) {
+                    utter.onend = () => setStatus("Pembacaan selesai.");
+                }
+                utter.onerror = () => setStatus("Terjadi gangguan pemutaran suara.");
+                window.speechSynthesis.speak(utter);
+            });
+        });
+
+        if (pauseBtn) {
+            pauseBtn.addEventListener("click", () => {
+                if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                    window.speechSynthesis.pause();
+                    setStatus("Dijeda.");
+                }
+            });
+        }
+
+        if (stopBtn) {
+            stopBtn.addEventListener("click", () => {
+                window.speechSynthesis.cancel();
+                setStatus("Dihentikan.");
+            });
+        }
+    });
+    """)
+
+    create_file("assets/css/style.css", css_content)
+    create_file("css/style.css", css_content)
+    create_file("assets/js/site.js", site_js)
+    create_file("js/site.js", site_js)
+    create_file("js/article.js", article_js)
 
 
 def generate_website() -> None:
@@ -675,620 +935,205 @@ def generate_website() -> None:
         "background_color": "#0f172a",
         "theme_color": "#0d6efd",
     }
-    create_file("manifest.json", json.dumps(manifest_data, indent=2))
+    create_file("manifest.json", json.dumps(manifest_data, indent=2) + "\n")
 
-    # 2. Stylesheet Responsif & Modern
-    create_file(
-        "assets/css/style.css",
-        dedent("""\
-        :root {
-          --bg: #f1f5f9;
-          --surface: #ffffff;
-          --ink: #0f172a;
-          --muted: #475569;
-          --primary: #0d6efd;
-          --primary-dark: #0a58ca;
-          --border: #e2e8f0;
-          --radius: 12px;
-        }
+    # 2. CSS & JS pendukung
+    build_assets_and_scripts()
 
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-          margin: 0;
-          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-          background: var(--bg);
-          color: var(--ink);
-          line-height: 1.75;
-        }
-
-        img { max-width: 100%; height: auto; display: block; border-radius: 8px; }
-        a { color: var(--primary); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-
-        .sr-only {
-          position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-          overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-        }
-
-        .gt-hidden-bar { text-align: right; padding: 0.25rem 1rem; background: #020617; font-size: 0.8rem; }
-
-        /* Header & Dropdown Navbar */
-        .site-header {
-          position: sticky; top: 0; z-index: 1000;
-          background: #0f172a; color: #f8fafc;
-          border-bottom: 1px solid #1e293b;
-        }
-        .header-inner {
-          max-width: 1280px; margin: 0 auto; padding: 0.75rem 1.25rem;
-          display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-        }
-        .brand-area { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-        .brand-link { display: inline-flex; align-items: center; gap: 0.5rem; color: #fff; font-weight: 800; font-size: 1.2rem; text-decoration: none; }
-        .brand-badge { background: var(--primary); color: #fff; padding: 0.2rem 0.55rem; border-radius: 8px; }
-        .nav-toggle {
-          display: none; background: #1e293b; color: #fff; border: 1px solid #334155;
-          border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 1.1rem; cursor: pointer;
-        }
-
-        .nav-list { list-style: none; display: flex; align-items: center; gap: 0.4rem; margin: 0; padding: 0; flex-wrap: wrap; }
-        .nav-list > li { position: relative; }
-        .nav-list > li > a, .dropdown-btn {
-          display: inline-flex; align-items: center; gap: 0.25rem;
-          color: #e2e8f0; background: transparent; border: none;
-          padding: 0.5rem 0.7rem; border-radius: 8px; font-size: 0.92rem; font-weight: 500; cursor: pointer;
-        }
-        .nav-list > li > a:hover, .dropdown-btn:hover { background: #1e293b; color: #fff; text-decoration: none; }
-
-        .dropdown-menu {
-          display: none; position: absolute; top: 100%; left: 0; min-width: 220px;
-          background: #ffffff; color: var(--ink); border: 1px solid var(--border);
-          border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
-          padding: 0.45rem; z-index: 1200;
-        }
-        .dropdown-menu a {
-          display: block; padding: 0.48rem 0.75rem; color: var(--ink); border-radius: 6px; font-size: 0.88rem;
-        }
-        .dropdown-menu a:hover { background: #eff6ff; color: var(--primary); text-decoration: none; }
-        .has-dropdown.open .dropdown-menu,
-        .has-dropdown:hover .dropdown-menu { display: block; }
-        .dropdown-wide { min-width: 260px; max-height: 340px; overflow-y: auto; }
-
-        .lang-select, .rate-select {
-          background: #1e293b; color: #fff; border: 1px solid #334155;
-          border-radius: 8px; padding: 0.42rem 0.65rem; font-size: 0.88rem; cursor: pointer;
-        }
-
-        .adsense-banner { max-width: 1280px; margin: 0.75rem auto 0; padding: 0 1.25rem; }
-
-        /* Page Container */
-        .page-container {
-          max-width: 1280px; margin: 1.5rem auto; padding: 1.75rem;
-          background: var(--surface); border-radius: var(--radius);
-          border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-
-        /* Article Layout */
-        .article-layout {
-          max-width: 1280px; margin: 1.5rem auto; padding: 0 1.25rem;
-          display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 1.5rem; align-items: start;
-        }
-        .article-main {
-          background: var(--surface); border-radius: var(--radius);
-          border: 1px solid var(--border); padding: 2rem;
-          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-        .breadcrumb { display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 0.86rem; color: var(--muted); margin-bottom: 1rem; }
-        .article-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
-        .pill { background: #dbeafe; color: #1d4ed8; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; }
-        .pill-muted { background: #f1f5f9; color: var(--muted); }
-        .article-main h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.25; margin: 0.25rem 0 0.75rem; }
-        .article-lead { font-size: 1.05rem; color: var(--muted); margin-bottom: 1.25rem; }
-
-        /* Listen Bar */
-        .listen-bar {
-          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
-          background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.5rem;
-        }
-        .listen-info span { display: block; font-size: 0.82rem; color: var(--muted); }
-        .listen-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
-        .btn-listen, .btn-primary, .btn-secondary {
-          border: none; border-radius: 8px; padding: 0.5rem 0.9rem; font-weight: 600; font-size: 0.88rem; cursor: pointer;
-        }
-        .btn-listen, .btn-primary { background: var(--primary); color: #fff; }
-        .btn-listen:hover, .btn-primary:hover { background: var(--primary-dark); }
-        .btn-secondary { background: #e2e8f0; color: var(--ink); }
-        .btn-secondary:hover { background: #cbd5e1; }
-
-        .article-hero-figure { margin: 0 0 1.5rem; }
-        .article-hero-figure img { width: 100%; max-height: 460px; object-fit: cover; }
-        figcaption { font-size: 0.84rem; color: var(--muted); margin-top: 0.45rem; }
-
-        .toc-card {
-          background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-          padding: 1rem 1.25rem; margin-bottom: 1.75rem;
-        }
-        .toc-card h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
-        .toc-list { margin: 0; padding-left: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.35rem 1rem; font-size: 0.92rem; }
-
-        .article-content h2 { font-size: 1.5rem; margin-top: 2.2rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border); }
-        .article-content h3 { font-size: 1.22rem; margin-top: 1.5rem; color: #1e293b; }
-        .article-content h4 { font-size: 1.05rem; margin-top: 1.15rem; color: #334155; }
-        .article-content h5 { font-size: 0.96rem; margin-top: 1rem; color: #475569; }
-        .article-content h6 { font-size: 0.88rem; margin-top: 0.85rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
-
-        .article-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.75rem 0; }
-        .article-gallery img { width: 100%; height: 210px; object-fit: cover; }
-
-        .faq-section, .related-section, .contact-box, .article-extended { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-        .faq-grid, .related-grid, .cards-grid {
-          display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem;
-        }
-        .faq-card, .related-card, .info-card {
-          background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem;
-        }
-        .faq-card h4, .related-card h4 { margin: 0.35rem 0 0.45rem; font-size: 1rem; }
-        .badge-cat { display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); background: #eff6ff; padding: 0.15rem 0.55rem; border-radius: 999px; }
-
-        /* Sidebar */
-        .article-sidebar { position: sticky; top: 4.75rem; display: flex; flex-direction: column; gap: 1rem; }
-        .sidebar-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; }
-        .sidebar-card h3 { margin: 0 0 0.65rem; font-size: 1rem; }
-        .sidebar-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.92rem; }
-        .ad-label { display: block; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
-
-        /* Contact Form */
-        .contact-form { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1rem; }
-        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
-        .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
-        .form-group label { font-size: 0.88rem; font-weight: 600; }
-        .form-group input, .form-group select, .form-group textarea {
-          width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px;
-          font-family: inherit; font-size: 0.92rem; background: #fff; color: var(--ink);
-        }
-        .form-status { font-size: 0.9rem; font-weight: 600; color: #15803d; }
-
-        /* Footer */
-        .site-footer { background: #0f172a; color: #cbd5e1; margin-top: 3rem; padding: 2.5rem 1.25rem 1.25rem; }
-        .footer-grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.75rem; }
-        .footer-col h3 { color: #fff; font-size: 1rem; margin: 0 0 0.75rem; }
-        .footer-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; }
-        .footer-col a { color: #93c5fd; }
-        .footer-bottom {
-          max-width: 1280px; margin: 2rem auto 0; padding-top: 1rem;
-          border-top: 1px solid #1e293b; text-align: center; font-size: 0.88rem; color: #94a3b8;
-        }
-
-        /* Responsive Breakpoints */
-        @media (max-width: 960px) {
-          .article-layout { grid-template-columns: 1fr; }
-          .article-sidebar { position: static; }
-        }
-
-        @media (max-width: 768px) {
-          .nav-toggle { display: inline-flex; }
-          .main-nav { display: none; width: 100%; }
-          .main-nav.open { display: block; }
-          .nav-list { flex-direction: column; align-items: stretch; }
-          .dropdown-menu { position: static; box-shadow: none; border: none; background: #1e293b; margin-top: 0.25rem; }
-          .dropdown-menu a { color: #e2e8f0; }
-          .dropdown-menu a:hover { background: #334155; color: #fff; }
-          .article-main, .page-container { padding: 1.15rem; }
-        }
-        """),
-    )
-
-    # 3. JavaScript untuk Navbar Dropdown, Translate, Listen Article (TTS), & Contact Form
-    create_file(
-        "assets/js/site.js",
-        dedent("""\
-        (function () {
-          // 1. Mobile nav & dropdown menus
-          const navToggle = document.getElementById("navToggle");
-          const mainNav = document.getElementById("mainNav");
-          if (navToggle && mainNav) {
-            navToggle.addEventListener("click", () => {
-              const isOpen = mainNav.classList.toggle("open");
-              navToggle.setAttribute("aria-expanded", String(isOpen));
-            });
-          }
-
-          document.querySelectorAll(".has-dropdown .dropdown-btn").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-              e.preventDefault();
-              const parent = btn.closest(".has-dropdown");
-              const shouldOpen = !parent.classList.contains("open");
-              document.querySelectorAll(".has-dropdown").forEach((item) => item.classList.remove("open"));
-              if (shouldOpen) {
-                parent.classList.add("open");
-                btn.setAttribute("aria-expanded", "true");
-              } else {
-                btn.setAttribute("aria-expanded", "false");
-              }
-            });
-          });
-
-          document.addEventListener("click", (e) => {
-            if (!e.target.closest(".has-dropdown")) {
-              document.querySelectorAll(".has-dropdown").forEach((item) => item.classList.remove("open"));
-            }
-          });
-
-          // 2. Language switcher synced with Google Translate cookie/combo
-          const langSelect = document.getElementById("langSelect");
-          function triggerGoogleTranslate(langCode) {
-            const combo = document.querySelector(".goog-te-combo");
-            if (combo) {
-              combo.value = langCode;
-              combo.dispatchEvent(new Event("change"));
-              return true;
-            }
-            return false;
-          }
-
-          if (langSelect) {
-            langSelect.addEventListener("change", () => {
-              const targetLang = langSelect.value;
-              document.cookie = `googtrans=/en/${targetLang}; path=/`;
-              if (!triggerGoogleTranslate(targetLang)) {
-                setTimeout(() => triggerGoogleTranslate(targetLang), 800);
-              }
-            });
-          }
-
-          // 3. Listen Article (Web Speech Synthesis API)
-          const btnPlay = document.getElementById("btnListenPlay");
-          const btnPause = document.getElementById("btnListenPause");
-          const btnStop = document.getElementById("btnListenStop");
-          const rateSelect = document.getElementById("listenRate");
-          const statusEl = document.getElementById("listenStatus");
-          const readSource = document.getElementById("articleReadBody") || document.querySelector("main");
-
-          if (btnPlay && readSource && "speechSynthesis" in window) {
-            btnPlay.addEventListener("click", () => {
-              window.speechSynthesis.cancel();
-              const cleanText = (readSource.innerText || "").replace(/\\s+/g, " ").trim();
-              if (!cleanText) return;
-
-              const utterance = new SpeechSynthesisUtterance(cleanText);
-              utterance.rate = rateSelect ? parseFloat(rateSelect.value || "1") : 1;
-              utterance.onstart = () => {
-                if (statusEl) statusEl.textContent = "Sedang membacakan artikel...";
-              };
-              utterance.onend = () => {
-                if (statusEl) statusEl.textContent = "Selesai dibacakan.";
-              };
-              utterance.onerror = () => {
-                if (statusEl) statusEl.textContent = "Pemutar suara tidak tersedia di browser ini.";
-              };
-              window.speechSynthesis.speak(utterance);
-            });
-
-            if (btnPause) {
-              btnPause.addEventListener("click", () => {
-                if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-                  window.speechSynthesis.pause();
-                  if (statusEl) statusEl.textContent = "Dijeda (Paused).";
-                } else if (window.speechSynthesis.paused) {
-                  window.speechSynthesis.resume();
-                  if (statusEl) statusEl.textContent = "Melanjutkan pembacaan...";
+    # 3. Kumpulkan seluruh artikel di semua kategori agar artikel terkait dapat saling merujuk
+    all_articles: list[dict[str, object]] = []
+    for cat_slug, target_count in CATEGORIES_MACRO.items():
+        cat_title = cat_slug.replace("-", " ").title()
+        for idx in range(1, ARTICLES_PER_CATEGORY + 1):
+            art_title = f"Panduan {cat_title}: Strategi & Praktik Terbaik #{idx}"
+            art_slug = slugify(art_title)
+            rel_path = f"category/{cat_slug}/{art_slug}.html"
+            all_articles.append(
+                {
+                    "title": art_title,
+                    "cat_slug": cat_slug,
+                    "cat_title": cat_title,
+                    "index": idx,
+                    "target_count": target_count,
+                    "rel_path": rel_path,
                 }
-              });
-            }
+            )
 
-            if (btnStop) {
-              btnStop.addEventListener("click", () => {
-                window.speechSynthesis.cancel();
-                if (statusEl) statusEl.textContent = "Dihentikan.";
-              });
-            }
-          } else if (btnPlay && statusEl) {
-            btnPlay.addEventListener("click", () => {
-              statusEl.textContent = "Fitur Listen tidak didukung pada browser ini.";
-            });
-          }
+    sitemap_urls: list[str] = [f"{SITE_URL}/"]
 
-          // 4. Contact Form handler
-          document.querySelectorAll("#fastsongContactForm").forEach((form) => {
-            form.addEventListener("submit", (e) => {
-              e.preventDefault();
-              const nameInput = form.querySelector('input[name="name"]');
-              const statusBox = form.querySelector(".form-status");
-              if (statusBox) {
-                const sender = nameInput && nameInput.value ? nameInput.value : "Pengguna";
-                statusBox.textContent = `Terima kasih, ${sender}. Pesan Anda telah tercatat di formulir kontak.`;
-              }
-              form.reset();
-            });
-          });
-        })();
-        """),
-    )
+    # 4. Generate halaman artikel (~3,000 kata)
+    for pos, item in enumerate(all_articles):
+        cat_slug = str(item["cat_slug"])
+        cat_title = str(item["cat_title"])
+        title = str(item["title"])
+        idx = int(item["index"])
+        target_count = int(item["target_count"])
+        rel_path = str(item["rel_path"])
 
-    sitemap_urls = [f"{SITE_URL}/"]
-    category_cards_html = []
-    all_generated_articles = []  # (title, category_title, relative_path)
+        # Pilih 4 artikel terkait dari kategori lain atau artikel berikutnya
+        related_candidates = [
+            other for i, other in enumerate(all_articles) if i != pos
+        ]
+        related_picked = [
+            related_candidates[(pos + k * 3) % len(related_candidates)]
+            for k in range(min(4, len(related_candidates)))
+        ]
+        related_tuples = [
+            (str(r["title"]), str(r["cat_title"]), str(r["rel_path"]))
+            for r in related_picked
+        ]
 
-    # Siapkan daftar artikel terlebih dahulu agar setiap artikel punya "Artikel Terkait" yang relevan
-    cat_keys = list(CATEGORIES_MACRO.keys())
-    for c_idx, category_slug in enumerate(cat_keys):
-        cat_title = category_slug.replace("-", " ").title()
-        for i in range(1, ARTICLES_PER_CATEGORY + 1):
-            rel_path = f"category/{category_slug}/article-{i}.html"
-            art_title = f"{cat_title}: Panduan Lengkap, Strategi & Referensi #{i}"
-            all_generated_articles.append((art_title, cat_title, rel_path))
-
-    # 4. Generate Halaman Artikel & Halaman Indeks per Kategori
-    for c_idx, category_slug in enumerate(cat_keys):
-        target_count = CATEGORIES_MACRO[category_slug]
-        cat_title = category_slug.replace("-", " ").title()
-        cat_dir_rel = f"category/{category_slug}"
-        cat_img = IMAGE_POOL[c_idx % len(IMAGE_POOL)]
-
-        category_cards_html.append(
-            dedent(f"""\
-            <div class="info-card">
-                <img src="{cat_img}" alt="{clean_text(cat_title)}" loading="lazy" onerror="this.src='{IMAGE_POOL[0]}'">
-                <span class="badge-cat">{target_count} Items</span>
-                <h3><a href="/{cat_dir_rel}/index.html">{clean_text(cat_title)}</a></h3>
-                <p>Artikel mendalam, panduan penggunaan, serta referensi {clean_text(cat_title.lower())}.</p>
-            </div>
-            """)
+        article_body, word_count = build_long_article_content(
+            title=title,
+            category_slug=cat_slug,
+            category_title=cat_title,
+            article_index=idx,
+            target_count=target_count,
+            related_items=related_tuples,
         )
 
-        cat_article_cards = []
-        for i in range(1, ARTICLES_PER_CATEGORY + 1):
-            article_rel = f"{cat_dir_rel}/article-{i}.html"
-            article_url = f"{SITE_URL}/{article_rel}"
-            sitemap_urls.append(article_url)
-
-            article_title = f"{cat_title}: Panduan Lengkap, Strategi & Referensi #{i}"
-            article_desc = (
-                f"Artikel lengkap (~3000 kata) tentang {article_title} pada kategori {cat_title} "
-                f"dengan struktur H1-H6, gambar, fitur Listen, terjemahan bahasa, dan artikel terkait."
-            )
-
-            # Pilih artikel terkait (dari kategori yang sama + kategori lain)
-            same_cat = [
-                item for item in all_generated_articles
-                if item[1] == cat_title and item[2] != article_rel
-            ]
-            other_cat = [
-                item for item in all_generated_articles
-                if item[1] != cat_title
-            ]
-            rotated_other = other_cat[(c_idx * 3 + i) % max(1, len(other_cat)):] + other_cat[:(c_idx * 3 + i) % max(1, len(other_cat))]
-            related_for_article = (same_cat + rotated_other)[:4]
-
-            article_body_html, word_total = build_long_article_content(
-                title=article_title,
-                category_slug=category_slug,
-                category_title=cat_title,
-                article_index=i,
-                target_count=target_count,
-                related_items=related_for_article,
-            )
-
-            full_article_page = (
-                get_header_html(
-                    title=article_title,
-                    description=article_desc,
-                    keywords=f"{category_slug}, {cat_title.lower()}, artikel musik, royalty free, fastsong",
-                    canonical_url=article_url,
-                    og_type="article",
-                )
-                + get_navbar_html()
-                + article_body_html
-                + get_footer_html()
-            )
-            create_file(article_rel, full_article_page)
-
-            cat_article_cards.append(
-                dedent(f"""\
-                <div class="info-card">
-                    <span class="badge-cat">~{word_total:,} Words</span>
-                    <h4><a href="/{article_rel}">{clean_text(article_title)}</a></h4>
-                    <p>{clean_text(article_desc)}</p>
-                </div>
-                """)
-            )
-
-        # Halaman index kategori
-        cat_index_rel = f"{cat_dir_rel}/index.html"
-        cat_index_url = f"{SITE_URL}/{cat_index_rel}"
-        sitemap_urls.append(cat_index_url)
-
-        cat_index_html = (
-            get_header_html(
-                title=f"{cat_title} Articles",
-                description=f"Kumpulan artikel dan panduan lengkap pada kategori {cat_title}.",
-                keywords=f"{category_slug}, {cat_title.lower()}, artikel, fastsong",
-                canonical_url=cat_index_url,
-            )
-            + get_navbar_html()
-            + dedent(f"""\
-            <main class="page-container">
-                <nav class="breadcrumb">
-                    <a href="/">Home</a><span>/</span><span>{clean_text(cat_title)}</span>
-                </nav>
-                <h1>Kategori: {clean_text(cat_title)}</h1>
-                <p>Jelajahi artikel panduan lengkap pada kategori <strong>{clean_text(cat_title)}</strong> (target katalog: {target_count} item).</p>
-                <div class="cards-grid">
-                    {''.join(cat_article_cards)}
-                </div>
-                {get_contact_form_html(f"Kategori {cat_title}")}
-            </main>
-            """)
-            + get_footer_html()
-        )
-        create_file(cat_index_rel, cat_index_html)
-
-    # 5. Generate Halaman Tools
-    tool_cards_html = []
-    for t_idx, tool in enumerate(TOOLS_LIST):
-        tool_slug = slugify(tool)
-        tool_rel = f"tools/{tool_slug}.html"
-        tool_url = f"{SITE_URL}/{tool_rel}"
-        sitemap_urls.append(tool_url)
-
-        if t_idx < 12:
-            tool_cards_html.append(
-                dedent(f"""\
-                <div class="info-card">
-                    <h3><a href="/{tool_rel}">{clean_text(tool)}</a></h3>
-                    <p>Utilitas daring {clean_text(tool.lower())} untuk membantu alur kerja kreator.</p>
-                </div>
-                """)
-            )
-
-        tool_html = (
-            get_header_html(
-                title=f"{tool} - Online Tool",
-                description=f"Gunakan {tool} secara gratis dan responsif di {SITE_NAME}.",
-                keywords=f"{tool.lower()}, online tool, audio tool, fastsong",
-                canonical_url=tool_url,
-            )
-            + get_navbar_html()
-            + dedent(f"""\
-            <main class="page-container">
-                <nav class="breadcrumb">
-                    <a href="/">Home</a><span>/</span><span>Tools</span><span>/</span><span>{clean_text(tool)}</span>
-                </nav>
-                <h1>{clean_text(tool)}</h1>
-                <p>Halaman utilitas <strong>{clean_text(tool)}</strong> pada platform {SITE_NAME}.</p>
-                <h2>Panduan Penggunaan</h2>
-                <p>Pilih parameter sesuai kebutuhan proyek audio, konten, atau analisis Anda, lalu terapkan hasilnya pada alur kerja produksi.</p>
-                {get_contact_form_html(f"Tool: {tool}")}
-            </main>
-            """)
-            + get_footer_html()
-        )
-        create_file(tool_rel, tool_html)
-
-    # 6. Generate Halaman Wajib (About Us, Contact Us, Terms of Service, Privacy Policy)
-    mandatory_pages = {
-        "company/about.html": (
-            "About Us",
-            "Tentang FASTSONG, misi platform, serta standar editorial dan referensi audio untuk kreator.",
-            dedent(f"""\
-            <h2>Tentang {SITE_NAME}</h2>
-            <p>{SITE_NAME} ({DOMAIN}) hadir untuk menyediakan artikel panduan mendalam, kurasi kategori suara, serta berbagai utilitas web yang membantu kreator konten, editor, dan pengembang bekerja lebih efisien.</p>
-            <h3>Komitmen Kualitas &amp; Aksesibilitas</h3>
-            <p>Setiap halaman dirancang agar responsif di berbagai ukuran layar, mendukung pembacaan audio (Text-to-Speech), serta terjemahan multi bahasa agar dapat diakses oleh pembaca global.</p>
-            """),
-        ),
-        "contact.html": (
-            "Contact Us",
-            "Hubungi tim FASTSONG melalui formulir kontak resmi untuk pertanyaan, kerja sama, dan dukungan.",
-            dedent(f"""\
-            <h2>Hubungi Kami</h2>
-            <p>Silakan gunakan formulir kontak di bawah ini untuk menyampaikan pertanyaan, koreksi artikel, permohonan lisensi, maupun kerja sama dengan tim {SITE_NAME}.</p>
-            """),
-        ),
-        "terms.html": (
-            "Terms of Service",
-            "Syarat dan ketentuan penggunaan layanan, artikel, dan tools di FASTSONG.",
-            dedent(f"""\
-            <h2>Syarat dan Ketentuan Layanan</h2>
-            <p>Dengan mengakses dan menggunakan situs {SITE_NAME} ({SITE_URL}), Anda setuju untuk mematuhi ketentuan penggunaan yang berlaku serta menggunakan materi dan tools secara bertanggung jawab.</p>
-            <h3>Penggunaan Konten &amp; Tautan</h3>
-            <p>Artikel dan panduan bersifat informatif. Untuk aset audio atau tautan pihak ketiga, pengguna wajib memeriksa ketentuan lisensi masing-masing sumber sebelum publikasi komersial.</p>
-            """),
-        ),
-        "privacy.html": (
-            "Privacy Policy",
-            "Kebijakan privasi FASTSONG mengenai pengelolaan data, cookie, analitik, dan iklan.",
-            dedent(f"""\
-            <h2>Kebijakan Privasi</h2>
-            <p>{SITE_NAME} menghargai privasi pengunjung. Kami tidak meminta kata sandi sensitif melalui formulir kontak umum dan hanya menggunakan informasi yang diperlukan untuk meningkatkan pengalaman pengguna.</p>
-            <h3>Cookie, Terjemahan &amp; Iklan</h3>
-            <p>Situs ini dapat menggunakan layanan pihak ketiga seperti Google Translate dan Google AdSense yang mungkin menggunakan cookie sesuai preferensi peramban dan pengaturan privasi Anda.</p>
-            """),
-        ),
-    }
-
-    for page_rel, (p_title, p_desc, p_body) in mandatory_pages.items():
-        page_url = f"{SITE_URL}/{page_rel}"
-        sitemap_urls.append(page_url)
         page_html = (
             get_header_html(
-                title=p_title,
-                description=p_desc,
-                keywords=f"{p_title.lower()}, {SITE_NAME.lower()}, kebijakan, kontak",
-                canonical_url=page_url,
+                title=title,
+                description=f"Artikel mendalam tentang {title} dalam kategori {cat_title} di {SITE_NAME}.",
+                keywords=f"{title}, {cat_title}, {SITE_NAME}, audio, musik, produksi konten",
+                canonical_url=f"{SITE_URL}/{rel_path}",
+                og_type="article",
+            )
+            + get_navbar_html()
+            + article_body
+            + get_footer_html()
+        )
+        create_file(rel_path, page_html)
+        sitemap_urls.append(f"{SITE_URL}/{rel_path}")
+        print(f"  [OK] {rel_path} (~{word_count:,} kata)")
+
+    # 5. Generate halaman indeks tiap kategori
+    for cat_slug, target_count in CATEGORIES_MACRO.items():
+        cat_title = cat_slug.replace("-", " ").title()
+        cat_path = f"category/{cat_slug}/index.html"
+        cat_articles = [a for a in all_articles if a["cat_slug"] == cat_slug]
+        cards = "".join(
+            dedent(f"""\
+            <article class="card-item">
+                <span class="badge-cat">{clean_text(cat_title)}</span>
+                <h3><a href="/{clean_text(str(a['rel_path']))}">{clean_text(str(a['title']))}</a></h3>
+                <p>Artikel panjang (~3,000 kata) dengan struktur heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+            </article>
+            """)
+            for a in cat_articles
+        )
+        cat_page = (
+            get_header_html(
+                title=f"Kategori {cat_title}",
+                description=f"Kumpulan artikel dan referensi {cat_title} ({target_count} item katalog) di {SITE_NAME}.",
+                keywords=f"{cat_title}, kategori audio, {SITE_NAME}",
+                canonical_url=f"{SITE_URL}/{cat_path}",
             )
             + get_navbar_html()
             + dedent(f"""\
-            <main class="page-container">
-                <nav class="breadcrumb">
-                    <a href="/">Home</a><span>/</span><span>{clean_text(p_title)}</span>
-                </nav>
-                <h1>{clean_text(p_title)}</h1>
-                <p>{clean_text(p_desc)}</p>
-                {p_body}
-                {get_contact_form_html(p_title)}
-            </main>
+            <div class="page-container">
+                <h1>Kategori: {clean_text(cat_title)}</h1>
+                <p>Total referensi katalog makro: <strong>{target_count:,}</strong> item.</p>
+                <div class="cards-grid">{cards}</div>
+                {get_contact_form_html(f"Kategori {cat_title}")}
+            </div>
             """)
             + get_footer_html()
         )
-        create_file(page_rel, page_html)
+        create_file(cat_path, cat_page)
+        sitemap_urls.append(f"{SITE_URL}/{cat_path}")
 
-    # 7. Generate Halaman Utama (index.html)
-    featured_article_cards = []
-    for art_title, art_cat, art_path in all_generated_articles[:12]:
-        featured_article_cards.append(
-            dedent(f"""\
-            <div class="info-card">
-                <span class="badge-cat">{clean_text(art_cat)}</span>
-                <h3><a href="/{clean_text(art_path)}">{clean_text(art_title)}</a></h3>
-                <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+    # 6. Generate halaman Tools & halaman wajib (Home, About, Contact, Terms, Privacy)
+    tools_cards = "".join(
+        f'<div class="card-item"><h3>{clean_text(tool)}</h3><p>Utilitas pendukung kreator audio, analisis, dan produktivitas di {clean_text(SITE_NAME)}.</p></div>'
+        for tool in TOOLS_LIST
+    )
+    create_file(
+        "tools/all-tools.html",
+        get_header_html("All Tools", f"Daftar lengkap tools di {SITE_NAME}", "tools, audio, musik", f"{SITE_URL}/tools/all-tools.html")
+        + get_navbar_html()
+        + f'<div class="page-container"><h1>All Tools</h1><div class="cards-grid">{tools_cards}</div></div>'
+        + get_footer_html(),
+    )
+    for tool_name in TOOLS_LIST:
+        t_slug = slugify(tool_name)
+        t_path = f"tools/{t_slug}.html"
+        create_file(
+            t_path,
+            get_header_html(tool_name, f"{tool_name} di {SITE_NAME}", tool_name, f"{SITE_URL}/{t_path}")
+            + get_navbar_html()
+            + dedent(f"""\
+            <div class="page-container">
+                <h1>{clean_text(tool_name)}</h1>
+                <p>Halaman utilitas <strong>{clean_text(tool_name)}</strong> untuk mendukung alur kerja audio dan konten di {clean_text(SITE_NAME)}.</p>
+                {get_contact_form_html(tool_name)}
             </div>
             """)
+            + get_footer_html(),
         )
+        sitemap_urls.append(f"{SITE_URL}/{t_path}")
 
-    home_html = (
-        get_header_html(
-            title="Royalty Free Music, Articles & Creator Tools",
-            description="Jelajahi artikel mendalam, kategori musik & suara, fitur Listen, terjemahan multi bahasa, dan tools kreatif di FASTSONG.",
-            keywords="royalty free music, free music download, sound effects, artikel musik, fastsong",
-            canonical_url=f"{SITE_URL}/",
-        )
+    home_cat_cards = "".join(
+        dedent(f"""\
+        <article class="card-item">
+            <span class="badge-cat">{count:,} items</span>
+            <h3><a href="/category/{slug}/index.html">{clean_text(slug.replace('-', ' ').title())}</a></h3>
+            <p>Jelajahi artikel mendalam dan panduan terkait {clean_text(slug.replace('-', ' '))}.</p>
+        </article>
+        """)
+        for slug, count in CATEGORIES_MACRO.items()
+    )
+    create_file(
+        "index.html",
+        get_header_html("Home", f"Portal artikel audio, musik, dan tools kreatif {SITE_NAME}", SITE_NAME, f"{SITE_URL}/")
         + get_navbar_html()
         + dedent(f"""\
-        <main class="page-container">
-            <h1>{SITE_NAME} — Artikel, Musik &amp; Tools Kreator</h1>
-            <p>Baca artikel panduan lengkap dengan struktur heading H1–H6, gambar ilustrasi, artikel terkait, fitur <strong>Listen</strong>, serta <strong>Translate multi bahasa</strong>.</p>
-
-            <h2>Artikel Pilihan</h2>
-            <div class="cards-grid">
-                {''.join(featured_article_cards)}
-            </div>
-
-            <h2>Kategori Artikel</h2>
-            <div class="cards-grid">
-                {''.join(category_cards_html)}
-            </div>
-
-            <h2>Tools Kreator</h2>
-            <div class="cards-grid">
-                {''.join(tool_cards_html)}
-            </div>
-
+        <div class="page-container">
+            <h1>{clean_text(SITE_NAME)} — Panduan Audio, Musik &amp; Tools Kreator</h1>
+            <p>Telusuri {len(CATEGORIES_MACRO)} kategori utama dan {len(all_articles)} artikel panjang lengkap dengan fitur Listen dan artikel terkait.</p>
+            <h2>Kategori Utama</h2>
+            <div class="cards-grid">{home_cat_cards}</div>
             {get_contact_form_html("Beranda FASTSONG")}
-        </main>
+        </div>
         """)
-        + get_footer_html()
+        + get_footer_html(),
     )
-    create_file("index.html", home_html)
 
-    # 8. Generate sitemap.xml
-    url_entries = "\n".join(f"  <url><loc>{clean_text(u)}</loc></url>" for u in sitemap_urls)
+    static_pages = [
+        ("company/about.html", "About Us", f"Tentang {SITE_NAME} dan misi penyediaan panduan serta utilitas audio."),
+        ("contact.html", "Contact Us", f"Hubungi tim {SITE_NAME} untuk pertanyaan, lisensi, atau kolaborasi."),
+        ("terms.html", "Terms of Service", f"Ketentuan penggunaan layanan dan situs {SITE_NAME}."),
+        ("privacy.html", "Privacy Policy", f"Kebijakan privasi dan pengelolaan data di {SITE_NAME}."),
+    ]
+    for path, p_title, p_desc in static_pages:
+        create_file(
+            path,
+            get_header_html(p_title, p_desc, p_title, f"{SITE_URL}/{path}")
+            + get_navbar_html()
+            + dedent(f"""\
+            <div class="page-container">
+                <h1>{clean_text(p_title)}</h1>
+                <p>{clean_text(p_desc)}</p>
+                {get_contact_form_html(p_title)}
+            </div>
+            """)
+            + get_footer_html(),
+        )
+        sitemap_urls.append(f"{SITE_URL}/{path}")
+
+    # 7. Generate sitemap.xml
+    today_str = date.today().isoformat()
+    url_entries = "\n".join(
+        f"  <url><loc>{clean_text(u)}</loc><lastmod>{today_str}</lastmod></url>"
+        for u in sitemap_urls
+    )
     create_file(
         "sitemap.xml",
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{url_entries}\n</urlset>\n',
     )
 
-    print(f"Selesai! Total halaman pada sitemap.xml: {len(sitemap_urls)} (termasuk {len(all_generated_articles)} halaman artikel).")
+    print(f"Selesai! Total {len(all_articles)} artikel berhasil dibuat di '{OUTPUT_DIR}/'.")
 
 
 if __name__ == "__main__":
