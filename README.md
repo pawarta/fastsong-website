@@ -1,23 +1,35 @@
-# FASTSONG generator
+# FASTSONG — Static Site, JSON & API Article Generator
 
-This repository contains a Python static-site generator for FASTSONG with:
-- responsive layout
-- automatic subfolder generation
-- article generation
-- category and genre pages
-- tools, music downloads page
-- SEO metadata, Open Graph, JSON-LD, manifest, sitemap, robots, ads.txt, app-ads.txt
-- CNAME for GitHub Pages custom domain: `fastsong.eu.org`
+[![View Live Site](https://img.shields.io/badge/View-fastsong.eu.org-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://fastsong.eu.org)
+[![Download Source](https://img.shields.io/badge/Download-Source%20ZIP-16a34a?style=for-the-badge&logo=github&logoColor=white)](https://github.com/pawarta/fastsong-website/archive/refs/heads/main.zip)
+[![Repository](https://img.shields.io/badge/GitHub-pawarta%2Ffastsong--website-181717?style=for-the-badge&logo=github)](https://github.com/pawarta/fastsong-website)
 
-Run:
+Generator artikel otomatis berbasis **Python** untuk situs **FASTSONG** (`https://fastsong.eu.org`). Skrip ini menghasilkan artikel panjang (~3.000 kata) berstruktur heading **H1–H6**, gambar, video, kontrol **Listen (Text-to-Speech)**, **artikel terkait**, **navbar dropdown**, **halaman kategori & tools**, **halaman wajib**, `robots.txt`, `sitemap.xml`, `ads.txt`, serta berkas **JSON** dan dukungan **API eksternal**.
 
-```bash
-python generate_fastsong.py
-```
+> **Akses Cepat:**
+> - **View (Live Website):** [https://fastsong.eu.org](https://fastsong.eu.org)
+> - **Download (Unduh Kode Sumber ZIP):** [Unduh `main.zip`](https://github.com/pawarta/fastsong-website/archive/refs/heads/main.zip) · [Repositori GitHub](https://github.com/pawarta/fastsong-website)
 
-Then upload the contents of the `dist/` folder to GitHub Pages, Netlify, Vercel, or any static hosting provider.
+---
 
-Custom domain:
-- `https://fastsong.eu.org`
+## Ilustrasi & Alur Build
 
-A `CNAME` file is already generated in the output to support custom domain deployment.
+![Ilustrasi Static Site Generator](https://rizalconsulting.id/media/yootheme/cache/98/ilustrasi-static-page-generator-98a445e2.webp?src=images/2023/12/ilustrasi-static-page-generator.webp&thumbnail=610,610,&hash=6de1e0c5)
+
+```text
+[topics.json / API Eksternal]
+              │
+              ▼
+┌───────────────────────────┐
+│      auto_article_api.py  │ ──► Output HTML: dist/articles/<slug>.html (dengan fallback lokal)
+└───────────────────────────┘
+              │
+              ▼
+┌───────────────────────────┐
+│       build_site.py       │ ──► Situs statis HTML, CSS/JS, kategori, tools, sitemap.xml, robots.txt
+└───────────────────────────┘
+              │
+              ▼
+┌───────────────────────────┐
+│  build_articles_json.py   │ ──► Berkas JSON: dist/api/articles.json & per artikel
+└───────────────────────────┘
