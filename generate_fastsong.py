@@ -10,6 +10,7 @@ SITE_URL = "https://fastsong.eu.org"
 DOMAIN = "fastsong.eu.org"
 ADSENSE_CLIENT = "ca-pub-9308517202792186"
 OUTPUT_DIR = Path("dist")
+DATA_DIR_REL = "data"
 
 # Kategori Artikel Makro & Global beserta jumlah target item
 CATEGORIES_MACRO = {
@@ -37,6 +38,401 @@ ARTICLES_PER_CATEGORY = 3
 
 # Target perkiraan jumlah kata per artikel (~3000 kata)
 TARGET_ARTICLE_WORDS = 3000
+
+# Topik & profil spesifik per slug kategori agar isi artikel selalu relevan dengan judul & kategori
+CATEGORY_PROFILES: dict[str, dict[str, list[str] | str]] = {
+    "instrumental-music": {
+        "label": "Instrumental Music",
+        "topics": [
+            "Menyusun Latar Musik Instrumental Tanpa Vokal untuk Narasi Video",
+            "Memilih Tempo dan Progression Akor Instrumental Sesuai Emosi Adegan",
+            "Mengatur Dinamika Instrumen Akustik dan Synth agar Tidak Menutup Dialog",
+        ],
+        "scenarios": [
+            "dokumenter perjalanan dan kisah manusia berdurasi panjang",
+            "video tutorial dan penjelasan produk dengan voice-over dominan",
+            "montase sinematik dan cuplikan rilis visual",
+        ],
+        "deliverables": [
+            "trek WAV 24-bit 48 kHz beserta versi edit pendek 30 dan 60 detik",
+            "stem terpisah untuk melodi utama, ritme perkusi, dan pad atmosferik",
+            "versi loop atau fade-out bersih untuk transisi antar-babak",
+        ],
+        "pitfalls": [
+            "melodi gitar atau piano yang terlalu ramai saat narator berbicara",
+            "perubahan tempo mendadak yang merusak ritme pemotongan gambar",
+            "kelebihan frekuensi mid-range yang membuat telinga cepat lelah",
+        ],
+    },
+    "vocal-songs": {
+        "label": "Vocal Songs",
+        "topics": [
+            "Mengintegrasikan Lagu Vokal ke dalam Alur Cerita Tanpa Mengganggu Lirik",
+            "Menyesuaikan Nuansa Vokal dan Karakter Suara dengan Tema Konten",
+            "Menata Intro, Verse, dan Chorus Lagu Vokal untuk Opening maupun Outro",
+        ],
+        "scenarios": [
+            "video pembuka kampanye dan cerita brand emosional",
+            "rekap momen tahunan dan kompilasi sorotan visual",
+            "konten hiburan dan perjalanan dengan tema lirik yang selaras",
+        ],
+        "deliverables": [
+            "master vokal penuh serta versi instrumental atau minus-one sebagai cadangan",
+            "potongan chorus berenergi tinggi untuk hook awal video",
+            "transisi fade lembut menjelang segmen dialog atau wawancara",
+        ],
+        "pitfalls": [
+            "lirik vokal yang saling berebut perhatian dengan kalimat voice-over",
+            "sibilance atau vokal tajam yang terdengar menusuk di speaker kecil",
+            "suasana lagu yang bertentangan dengan nada cerita pada adegan serius",
+        ],
+    },
+    "short-cues-intros": {
+        "label": "Short Cues & Intros",
+        "topics": [
+            "Merancang Intro dan Bumper Singkat yang Kuat dalam 3 hingga 8 Detik",
+            "Menggunakan Short Cue untuk Menandai Pergantian Segmen dan Babak",
+            "Menjaga Identitas Suara Brand Lewat Stinger dan Cue Pendek Konsisten",
+        ],
+        "scenarios": [
+            "pembuka episode podcast dan tayangan rutin mingguan",
+            "transisi antar-segmen pada video edukasi dan ulasan",
+            "identitas pembuka channel dan tayangan live stream",
+        ],
+        "deliverables": [
+            "cue berdurasi 2, 5, dan 8 detik dengan ekor reverb yang terkendali",
+            "versi tanpa ekor panjang agar mudah dipotong rapat di timeline",
+            "variasi intensitas ringan dan penuh untuk segmen berbeda",
+        ],
+        "pitfalls": [
+            "intro terlalu panjang sehingga penonton melewatkan inti pembahasan",
+            "ekor gema yang terpotong kasar saat klip digeser di editor",
+            "lonjakan volume ekstrem dibanding isi utama video",
+        ],
+    },
+    "loops": {
+        "label": "Loops",
+        "topics": [
+            "Membangun Loop Audio Mulus Tanpa Klik atau Loncatan Fase di Titik Sambung",
+            "Menggunakan Loop Berulang untuk Menjaga Fokus pada Konten Durasi Panjang",
+            "Memvariasikan Lapisan Loop Agar Tidak Terdengar Monoton bagi Pendengar",
+        ],
+        "scenarios": [
+            "sesi belajar, kerja fokus, dan latar ruang presentasi",
+            "siaran langsung, layar tunggu, dan latar menu interaktif",
+            "urutan adegan berulang pada video pendek dan prototipe",
+        ],
+        "deliverables": [
+            "file loop berdurasi tepat 2, 4, atau 8 bar dengan zero-crossing rapi",
+            "variasi loop tipis (hanya ritme atau pad) untuk transisi halus",
+            "catatan BPM dan nada dasar agar mudah dipadukan dengan aset lain",
+        ],
+        "pitfalls": [
+            "klik kecil di titik akhir-awal akibat pemotongan tidak sejajar gelombang",
+            "pola melodi yang terlalu mudah ditebak hingga membosankan dalam 1 menit",
+            "pergeseran beat akibat salah sinkronisasi BPM antar-potongan",
+        ],
+    },
+    "sound-effects": {
+        "label": "Sound Effects",
+        "topics": [
+            "Menempatkan Sound Effects Secara Presisi untuk Memperkuat Aksi Visual",
+            "Menyeimbangkan Realism dan Stilasi Efek Suara Sesuai Gaya Produksi",
+            "Menghindari Penumpukan Efek Suara Berlebihan pada Satu Adegan",
+        ],
+        "scenarios": [
+            "animasi gerak, demonstrasi antarmuka, dan video penjelasan visual",
+            "adegan aksi, interaksi objek, dan pergerakan kamera cepat",
+            "desain suara konten pendek dan media interaktif",
+        ],
+        "deliverables": [
+            "kumpulan efek suara kering (dry) dan beruang (wet) beresolusi tinggi",
+            "beberapa variasi pukulan atau gerakan serupa agar tidak terdengar kloning",
+            "potongan pre-transient yang pas untuk sinkronisasi frame visual",
+        ],
+        "pitfalls": [
+            "menaruh terlalu banyak efek pada setiap gerakan kecil hingga terasa bising",
+            "keterlambatan beberapa frame antara visual dan puncak efek suara",
+            "menggunakan efek kartun pada proyek dokumenter realistis atau sebaliknya",
+        ],
+    },
+    "alert": {
+        "label": "Alert",
+        "topics": [
+            "Memilih Suara Alert yang Jelas dan Informatif Tanpa Mengagetkan Pendengar",
+            "Membedakan Tingkat Urgensi Notifikasi dan Alert dalam Antarmuka",
+            "Mengatur Durasi dan Frekuensi Alert agar Tetap Nyaman Digunakan",
+        ],
+        "scenarios": [
+            "notifikasi aplikasi, peringatan sistem, dan tanda pesan masuk",
+            "alert siaran langsung, penanda waktu, dan indikator status",
+            "prototipe produk digital dan pengalaman pengguna interaktif",
+        ],
+        "deliverables": [
+            "varian alert lembut (informasi), netral (konfirmasi), dan tegas (peringatan)",
+            "durasi singkat di bawah 1,5 detik dengan pelepasan suara yang bersih",
+            "versi ramah pendengaran yang tidak menusuk di frekuensi tinggi",
+        ],
+        "pitfalls": [
+            "suara alarm melengking yang memicu stres saat sering berbunyi",
+            "alert terlalu pelan sehingga terlewat saat ada suara latar",
+            "menggunakan bunyi yang sama untuk peringatan kritis dan info biasa",
+        ],
+    },
+    "ambience-background": {
+        "label": "Ambience & Background",
+        "topics": [
+            "Menciptakan Ruang dan Suasana Latar yang Alami dengan Ambience",
+            "Menjaga Konsistensi Room Tone antar-Potongan Dialog dan Wawancara",
+            "Memadukan Ambience Lingkungan dengan Musik Latar Secara Seimbang",
+        ],
+        "scenarios": [
+            "adegan luar ruang, kafe, kota, hutan, dan ruang dalam bangunan",
+            "penambalan jeda hening pada rekaman suara wawancara dan podcast",
+            "latar suasana tenang untuk narasi reflektif dan dokumenter",
+        ],
+        "deliverables": [
+            "rekaman suasana berdurasi panjang (30–60 detik+) dengan transisi halus",
+            "room tone bersih untuk mengisi celah pemotongan audio vokal",
+            "lapisan suasana dengan elemen puncak terpisah agar mudah dikontrol",
+        ],
+        "pitfalls": [
+            "suara burung atau mobil yang muncul tiba-tiba tepat di tengah kata kunci",
+            "perbedaan room tone mencolok saat pindah dari satu klip ke klip lain",
+            "ambience terlalu tebal sehingga mengaburkan kejelasan konsonan suara",
+        ],
+    },
+    "click-pop-bell": {
+        "label": "Click, Pop & Bell",
+        "topics": [
+            "Menggunakan Click, Pop, dan Bell untuk Respons UI dan Penanda Halus",
+            "Menyelaraskan Karakter Tiktik, Gelembung, dan Lonceng dengan Tone Visual",
+            "Mengontrol Transient Cepat agar Tidak Menyebabkan Clipping Digital",
+        ],
+        "scenarios": [
+            "interaksi tombol, pilihan menu, dan umpan balik sentuh UI",
+            "penanda poin daftar, hitungan positif, dan transisi ringan",
+            "video explainer aplikasi dan animasi gerak minimalis",
+        ],
+        "deliverables": [
+            "paket micro-sound berdurasi 50–400 ms dengan puncak level terkontrol",
+            "variasi nada naik dan turun untuk aksi membuka atau menutup elemen",
+            "lonceng atau bell dengan resonansi bersih tanpa dengung berlebih",
+        ],
+        "pitfalls": [
+            "transient sangat tajam yang melampaui batas puncak saat diputar keras",
+            "bunyi pop atau click yang terlalu sering dipakai pada setiap perpindahan",
+            "resonansi bell yang bertabrakan dengan musik latar di nada berdekatan",
+        ],
+    },
+    "clock-timer-counter": {
+        "label": "Clock, Timer & Counter",
+        "topics": [
+            "Mengatur Ritme Detik, Timer, dan Counter untuk Membangun Fokus atau Tegangan",
+            "Menyelaraskan Bunyi Jam dan Hitung Mundur dengan Durasi Segmen Visual",
+            "Menghindari Kejenuhan Suara Detik pada Tayangan Berdurasi Panjang",
+        ],
+        "scenarios": [
+            "segmen hitung mundur, kuis, tantangan waktu, dan sesi fokus",
+            "penanda waktu pada video produktivitas, olahraga, atau eksperimen",
+            "transisi adegan bertempo terukur dan penghitungan progres",
+        ],
+        "deliverables": [
+            "ketukan detik presisi per interval waktu serta tanda akhir hitungan",
+            "variasi tempo lambat, sedang, dan cepat sesuai tingkat ketegangan",
+            "versi tanpa aksen berlebih agar mudah dipadukan dengan musik",
+        ],
+        "pitfalls": [
+            "ketukan jam yang tidak sinkron dengan hitungan waktu di layar",
+            "bunyi tick yang terlalu nyaring selama beberapa menit berturut-turut",
+            "bunyi akhir timer yang terlalu mengejutkan dibanding suasana adegan",
+        ],
+    },
+    "comedy-funny": {
+        "label": "Comedy & Funny",
+        "topics": [
+            "Mengatur Timing Komedi dengan Efek Suara Lucu yang Tepat Sasaran",
+            "Menghindari Klise Berlebihan agar Humor Tetap Segar dan Kontekstual",
+            "Menyeimbangkan Punchline Visual dan Aksen Audio Komedi",
+        ],
+        "scenarios": [
+            "sketsa pendek, reaksi spontan, dan konten hiburan ringan",
+            "momen canggung, kesalahan lucu, dan kejutan tak terduga di video",
+            "komentar satiris dan editing ritmis berenergi ceria",
+        ],
+        "deliverables": [
+            "aksen reaksi singkat, boing/slide komedi, dan penanda punchline",
+            "variasi ekspresi ringan hingga ekspresif sesuai gaya humor kreator",
+            "file bersih tanpa latar suara bawaan agar mudah ditempatkan di timeline",
+        ],
+        "pitfalls": [
+            "memasukkan efek lucu di setiap kalimat hingga mengurangi makna humornya",
+            "timing efek yang terlambat setengah detik sehingga punchline kehilangan dampak",
+            "volume efek komedi yang jauh lebih keras daripada dialog utama",
+        ],
+    },
+    "hit-explosion-impact": {
+        "label": "Hit, Explosion & Impact",
+        "topics": [
+            "Membangun Dampak Kuat dengan Hit, Explosion, dan Impact Secara Terukur",
+            "Memadukan Sub-Bass, Transient, dan Tail pada Efek Benturan maupun Ledakan",
+            "Menjaga Keamanan Speaker dan Headphone Saat Memainkan Impact Keras",
+        ],
+        "scenarios": [
+            "transisi potong keras, reveal judul, dan adegan aksi berenergi tinggi",
+            "benturan objek, ledakan dramatis, dan penekanan klimaks visual",
+            "trailer, cuplikan sorotan, dan urutan gerakan dinamis",
+        ],
+        "deliverables": [
+            "impact berlapis (sub boom, punch tengah, dan debris/tail) yang terukur",
+            "versi terkendali untuk pemutaran di perangkat seluler dan ruang kerja",
+            "potongan tepat pada titik puncak benturan agar mudah disinkronkan",
+        ],
+        "pitfalls": [
+            "sub-bass berlebihan yang membuat speaker kecil mendistorsi atau bergetar liar",
+            "impact yang terlalu sering dipakai sehingga klimaks utama kehilangan daya",
+            "tail ledakan yang terlalu panjang dan menutupi dialog setelahnya",
+        ],
+    },
+    "household": {
+        "label": "Household",
+        "topics": [
+            "Menghadirkan Suasana Rumah Tangga yang Intim Lewat Audio Sehari-Hari",
+            "Memilih Suara Dapur, Pintu, Langkah, dan Perabot untuk Realisme Adegan",
+            "Membersihkan Kebisingan Tidak Diinginkan pada Rekaman Suara Domestik",
+        ],
+        "scenarios": [
+            "drama kehidupan sehari-hari, vlog pagi, dan cerita keluarga",
+            "adegan memasak, membuka pintu, mengetik, atau aktivitas di rumah",
+            "audio latar domestik untuk podcast cerita atau teater suara",
+        ],
+        "deliverables": [
+            "efek aktivitas rumah tangga jernih dengan jarak mikrofon yang sesuai",
+            "suasana ruang rumah tenang untuk menyatukan dialog dalam ruangan",
+            "variasi tindakan (buka-tutup, tuang, ketuk) dengan karakter alami",
+        ],
+        "pitfalls": [
+            "suara piring atau pintu terlalu keras dibanding percakapan karakter",
+            "pantulan ruang kosong (boxy) yang terdengar tidak wajar pada adegan dekat",
+            "pengulangan satu suara domestik yang sama persis dalam satu adegan",
+        ],
+    },
+    "nature-animal": {
+        "label": "Nature & Animal",
+        "topics": [
+            "Menghidupkan Lanskap Alam dan Satwa Liar dengan Suara yang Autentik",
+            "Memilih Suara Angin, Air, Hutan, dan Hewan Sesuai Iklim serta Waktu",
+            "Menjaga Keseimbangan Suara Alam agar Menenangkan dan Tidak Mengganggu",
+        ],
+        "scenarios": [
+            "dokumenter alam, perjalanan luar ruang, dan video relaksasi",
+            "pembukaan adegan pemandangan, sungai, hujan, atau kehidupan satwa",
+            "latar suasana alami pada konten edukasi lingkungan",
+        ],
+        "deliverables": [
+            "rekaman alam berdurasi panjang dengan dinamika perubahan angin atau air",
+            "panggilan satwa dan burung terpisah agar bisa diatur intensitasnya",
+            "versi halus tanpa puncak suara tajam untuk latar tidur atau fokus",
+        ],
+        "pitfalls": [
+            "suara angin atau air deras yang didominasi noise broadband saat narasi masuk",
+            "memadukan suara satwa dari habitat berbeda dalam satu adegan alam",
+            "loop pendek pada suara alam yang membuat pola air atau angin terasa palsu",
+        ],
+    },
+    "people-human": {
+        "label": "People & Human",
+        "topics": [
+            "Menambahkan Kehangatan dan Keterlibatan Manusia Lewat Reaksi & Keramaian",
+            "Mengatur Volume Keramaian, Tepuk Tangan, dan Ekspresi agar Tetap Wajar",
+            "Menjaga Etika dan Kesesuaian Konteks pada Elemen Suara Manusia",
+        ],
+        "scenarios": [
+            "suasana acara, kafe ramai, tepuk tangan, tawa, dan gumaman audiens",
+            "reaksi manusia pada konten cerita, presentasi, atau panggung",
+            "lapisan kehidupan sosial untuk memperkaya latar adegan",
+        ],
+        "deliverables": [
+            "suasana keramaian berjarak dekat dan jauh sesuai kedalaman adegan",
+            "reaksi singkat (tepuk tangan, sorak, helaan) dengan durasi rapi",
+            "versi lembut untuk latar belakang tanpa menarik perhatian berlebih",
+        ],
+        "pitfalls": [
+            "keramaian terlalu ramai dan tinggi frekuensinya hingga menabrak suara utama",
+            "tawa atau tepuk tangan yang terdengar artifisial atau terpotong mendadak",
+            "ketidaksesuaian jumlah orang pada audio dengan tampilan visual di layar",
+        ],
+    },
+    "sci-fi-artificial": {
+        "label": "Sci-Fi & Artificial",
+        "topics": [
+            "Membangun Dunia Futuristik dan Kecerdasan Buatan dengan Suara Sci-Fi",
+            "Memadukan Tekstur Sintetis, Pulse, dan Transisi Teknologi Secara Halus",
+            "Menjaga Keseimbangan antara Elemen Futuristik dan Keterbacaan Cerita",
+        ],
+        "scenarios": [
+            "konten teknologi masa depan, AI, antarmuka holografik, dan fiksi ilmiah",
+            "transisi digital, pemindaian data, dan animasi konsep modern",
+            "latar atmosferik futuristik untuk narasi inovasi dan sains",
+        ],
+        "deliverables": [
+            "drone sci-fi, pulse antarmuka, dan transisi sintetis berkarakter bersih",
+            "elemen modular yang mudah dipadukan dengan musik elektronik atau ambient",
+            "variasi halus untuk UI modern maupun efek dramatis fiksi ilmiah",
+        ],
+        "pitfalls": [
+            "efek futuristik melengking atau berdenyut terlalu keras saat penjelasan teknis",
+            "terlalu banyak bunyi laser atau beep pada adegan yang butuh ketenangan",
+            "kurangnya transisi masuk-keluar sehingga suara sintetis terasa menempel",
+        ],
+    },
+    "swoosh-rise": {
+        "label": "Swoosh & Rise",
+        "topics": [
+            "Menggunakan Swoosh dan Rise untuk Mendorong Transisi dan Antisipasi",
+            "Menyelaraskan Durasi Riser dan Swoosh dengan Kecepatan Gerak Kamera atau Cut",
+            "Mengontrol Puncak Riser agar Transisi ke Adegan Berikutnya Terasa Mulus",
+        ],
+        "scenarios": [
+            "perpindahan adegan cepat, geser teks, dan zoom kamera dinamis",
+            "build-up menuju pengungkapan informasi penting atau drop visual",
+            "penyambung potongan gambar pada video pendek, promosi, dan presentasi",
+        ],
+        "deliverables": [
+            "swoosh pendek (0,3–1,2 detik) serta riser berdurasi 1, 2, dan 4 bar/detik",
+            "arah pergerakan kiri-ke-kanan, naik, atau masuk yang jelas karakternya",
+            "versi dengan ekor bersih agar mudah di-crossfade ke klip tujuan",
+        ],
+        "pitfalls": [
+            "riser terlalu panjang dan tinggi sehingga membuat penonton lelah sebelum sampai ke inti",
+            "swoosh tidak sejajar dengan arah atau kecepatan gerakan visual di layar",
+            "puncak riser terlalu keras tepat sebelum dialog dimulai",
+        ],
+    },
+    "technology-tools": {
+        "label": "Technology & Tools",
+        "topics": [
+            "Menghubungkan Panduan Audio dan Kreatif dengan Tools Digital Modern",
+            "Membangun Alur Kerja Terstruktur antara Riset, Kurasi, dan Produksi Konten",
+            "Mengoptimalkan Struktur Halaman, Metadata, dan Utilitas Web untuk Kreator",
+        ],
+        "scenarios": [
+            "pengelolaan aset kreatif, perencanaan playlist, dan analisis performa",
+            "otomatisasi alur kerja konten, pengeditan, dan publikasi web",
+            "penggunaan utilitas browser untuk efisiensi produksi harian",
+        ],
+        "deliverables": [
+            "daftar periksa alur kerja dan standar penamaan file yang konsisten",
+            "struktur metadata, tautan internal, dan kesiapan halaman web",
+            "panduan pemanfaatan tools pendukung sesuai tahap produksi",
+        ],
+        "pitfalls": [
+            "mengganti-ganti tools tanpa standar output yang jelas sehingga file berantakan",
+            "mengabaikan performa pemuatan halaman dan struktur navigasi pengguna",
+            "tidak mendokumentasikan pengaturan atau hasil analisis untuk iterasi berikutnya",
+        ],
+    },
+}
 
 TOOLS_LIST = [
     "Playlist Generator",
@@ -85,30 +481,6 @@ IMAGE_POOL = [
     "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
 ]
 
-SCENARIOS = [
-    "video pendek vertikal (Shorts/Reels)",
-    "dokumenter edukasi berdurasi panjang",
-    "podcast naratif dan wawancara tamu",
-    "siaran langsung dan presentasi produk",
-    "gim indie dan prototipe interaktif",
-]
-
-DELIVERABLES = [
-    "master WAV 24-bit 48 kHz untuk ruang sunting",
-    "versi MP3 320 kbps untuk pratinjau cepat",
-    "stem terpisah (melodi, ritme, dan efek)",
-    "potongan loop mulus tanpa klik di titik sambung",
-    "transisi pendek berdurasi 1 hingga 4 detik",
-]
-
-PITFALLS = [
-    "benturan frekuensi rendah antara bass/ambience dan suara narator",
-    "perubahan loudness mendadak antar-klip yang memaksa penonton mengecilkan volume",
-    "pemilihan trek berenergi tinggi pada segmen penjelasan teknis yang membutuhkan fokus",
-    "penggunaan efek berulang tanpa variasi pitch atau jarak waktu yang memicu kelelahan telinga",
-    "mengabaikan kejelasan pada speaker ponsel mono berdaya kecil",
-]
-
 
 def slugify(value: str) -> str:
     value = value.lower().strip()
@@ -127,11 +499,35 @@ def clean_text(value: str) -> str:
     )
 
 
-def count_words_plain(html_fragment: str) -> int:
-    # Abaikan isi tag <script> dan <style> saat menghitung kata artikel
+def strip_html_to_text(html_fragment: str) -> str:
     stripped = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_fragment, flags=re.S | re.I)
     text_only = re.sub(r"<[^>]+>", " ", stripped)
-    return len(re.findall(r"\b\w+\b", text_only))
+    return re.sub(r"\s+", " ", text_only).strip()
+
+
+def count_words_plain(html_fragment: str) -> int:
+    return len(re.findall(r"\b\w+\b", strip_html_to_text(html_fragment)))
+
+
+def write_file(rel_path: str, content: str) -> Path:
+    if not content or not content.strip():
+        raise ValueError(f"Konten kosong terdeteksi untuk path: {rel_path}")
+    target = OUTPUT_DIR / rel_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+    return target
+
+
+def write_json(rel_path: str, payload: dict | list) -> Path:
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    return write_file(rel_path, serialized)
+
+
+def get_category_label(category_slug: str) -> str:
+    profile = CATEGORY_PROFILES.get(category_slug)
+    if profile and isinstance(profile.get("label"), str):
+        return profile["label"]
+    return category_slug.replace("-", " ").title()
 
 
 def get_header_html(
@@ -193,7 +589,7 @@ def get_header_html(
 
 def get_navbar_html() -> str:
     category_links = "".join(
-        f'<a href="/category/{slug}/index.html">{clean_text(slug.replace("-", " ").title())}</a>'
+        f'<a href="/category/{slug}/index.html">{clean_text(get_category_label(slug))}</a>'
         for slug in list(CATEGORIES_MACRO.keys())[:10]
     )
     return dedent(f"""\
@@ -377,30 +773,59 @@ def build_long_article_content(
     article_index: int,
     target_count: int,
     related_items: list[tuple[str, str, str]],
-) -> tuple[str, int]:
-    """
-    Menyusun artikel panjang (~3000 kata) yang membahas topik sesuai judul & kategori
-    dengan variasi sudut pandang per sub-bab, heading lengkap (H1-H6), gambar,
-    fitur Listen, FAQ, dan artikel terkait.
-    """
+) -> tuple[str, int, str, list[dict], list[dict]]:
+    profile = CATEGORY_PROFILES.get(category_slug, {})
+    scenarios = list(profile.get("scenarios") or [
+        "video pendek vertikal (Shorts/Reels)",
+        "dokumenter edukasi berdurasi panjang",
+        "podcast naratif dan wawancara tamu",
+    ])
+    deliverables = list(profile.get("deliverables") or [
+        "master WAV 24-bit 48 kHz untuk ruang sunting",
+        "versi MP3 320 kbps untuk pratinjau cepat",
+        "potongan audio bersih siap pakai di timeline",
+    ])
+    pitfalls = list(profile.get("pitfalls") or [
+        "benturan frekuensi rendah antara audio latar dan suara narator",
+        "perubahan volume mendadak antar-klip yang mengganggu pendengar",
+        "pemilihan suara yang tidak selaras dengan suasana adegan",
+    ])
+
     img_hero = IMAGE_POOL[(article_index + len(category_slug)) % len(IMAGE_POOL)]
     img_mid_1 = IMAGE_POOL[(article_index + 1) % len(IMAGE_POOL)]
     img_mid_2 = IMAGE_POOL[(article_index + 2) % len(IMAGE_POOL)]
 
     pillars = [
-        ("Peran Strategis dalam Produksi Konten", "menentukan emosi awal, menjaga ritme visual, dan memperkuat daya ingat audiens pada detik-detik krusial"),
-        ("Standar Kualitas Suara & Dinamika", "menyeimbangkan frekuensi rendah, tengah, dan tinggi agar tetap jernih di speaker ponsel maupun headphone studio"),
-        ("Struktur Naratif & Transisi Adegan", "membangun ketegangan, jeda, dan klimaks yang selaras dengan alur cerita tanpa menabrak dialog atau voice-over"),
-        ("Kepatuhan Lisensi & Keamanan Publikasi", "memastikan hak penggunaan, atribusi, dan distribusi lintas platform berjalan aman untuk proyek komersial maupun editorial"),
-        ("Optimasi SEO, Metadata & Keterbacaan", "menyelaraskan judul, deskripsi, struktur heading H1-H6, dan tautan internal agar mudah ditemukan mesin pencari dan pembaca"),
+        (
+            f"Fokus Utama: {title}",
+            f"memahami tujuan spesifik {title.lower()} pada kategori {category_title} dan menghubungkannya langsung dengan kebutuhan cerita",
+        ),
+        (
+            f"Kualitas Suara & Keseimbangan pada {category_title}",
+            f"mengatur kejelasan, dinamika, dan ruang frekuensi elemen {category_title.lower()} agar tetap nyaman didengar di berbagai perangkat",
+        ),
+        (
+            f"Penempatan di Timeline & Ritme Narasi",
+            f"menentukan titik masuk, durasi, dan transisi {title.lower()} agar memperkuat alur tanpa mengalahkan fokus utama konten",
+        ),
+        (
+            f"Kesiapan Aset, Format & Keamanan Publikasi",
+            f"menyiapkan format file, variasi durasi, dan kepatuhan penggunaan {category_title.lower()} sebelum dipublikasikan secara luas",
+        ),
+        (
+            f"Evaluasi Hasil & Pengembangan Berkelanjutan",
+            f"menguji hasil akhir {title.lower()} pada skenario nyata serta mendokumentasikan praktik yang paling efektif untuk proyek berikutnya",
+        ),
     ]
 
     chapters_html = []
     toc_items = []
+    toc_json: list[dict] = []
 
     for idx, (sec_heading, sec_focus) in enumerate(pillars, start=1):
         sec_id = f"bab-{idx}-{slugify(sec_heading)}"
         toc_items.append(f'<li><a href="#{sec_id}">{clean_text(sec_heading)}</a></li>')
+        toc_json.append({"id": sec_id, "title": sec_heading})
 
         h3_1_id = f"{sec_id}-alur-kerja"
         h3_2_id = f"{sec_id}-praktik-terbaik"
@@ -408,57 +833,52 @@ def build_long_article_content(
         h5_1_id = f"{sec_id}-catatan-teknis"
         h6_1_id = f"{sec_id}-ringkasan-singkat"
 
-        scenario = SCENARIOS[(idx + article_index) % len(SCENARIOS)]
-        deliverable = DELIVERABLES[(idx * 2 + article_index) % len(DELIVERABLES)]
-        pitfall = PITFALLS[(idx + article_index * 2) % len(PITFALLS)]
+        scenario = scenarios[(idx + article_index) % len(scenarios)]
+        deliverable = deliverables[(idx * 2 + article_index) % len(deliverables)]
+        pitfall = pitfalls[(idx + article_index * 2) % len(pitfalls)]
 
         p_main_1 = (
-            f"Dalam pembahasan mengenai <strong>{clean_text(title)}</strong> pada kategori "
-            f"<strong>{clean_text(category_title)}</strong> (edisi ke-{article_index} dari katalog referensi {target_count} entri), "
-            f"aspek paling mendasar adalah bagaimana elemen audio mampu {sec_focus}. Pada konteks {clean_text(scenario)}, "
-            f"keputusan terkait {clean_text(category_title.lower())} sebaiknya sudah dipetakan sejak penyusunan garis besar naskah "
-            f"dan papan cerita, bukan ditambahkan terburu-buru saat proses ekspor akhir."
+            f"Artikel <strong>{clean_text(title)}</strong> dalam kategori <strong>{clean_text(category_title)}</strong> "
+            f"(slug <code>{clean_text(category_slug)}</code>, edisi ke-{article_index} dari referensi {target_count} item) berfokus pada "
+            f"{sec_focus}. Pada konteks {clean_text(scenario)}, keputusan mengenai {clean_text(title.lower())} sebaiknya "
+            f"ditentukan sejak tahap perancangan struktur adegan agar suara dan visual saling menguatkan sejak awal."
         )
         p_main_2 = (
-            f"Ketika pendengar mengakses materi yang mengangkat {clean_text(title.lower())}, kesan pertama terbentuk dari "
-            f"hubungan antara tempo visual dan tekstur suara. Saat menyiapkan {clean_text(deliverable)}, elemen dari kategori "
-            f"{clean_text(category_title)} perlu dipilih berdasarkan fungsi ruangnya: apakah mengisi jeda suasana, menandai "
-            f"pergantian topik, atau memberi penekanan pada poin penting tanpa menutupi artikulasi pembicara."
+            f"Saat menerapkan prinsip <strong>{clean_text(title)}</strong>, perhatikan bagaimana aset dalam kategori "
+            f"{clean_text(category_title)} bekerja bersama elemen lain. Ketika target output berupa {clean_text(deliverable)}, "
+            f"pemilihan karakter suara yang tepat akan membantu menjaga keterbacaan pesan sekaligus mempertahankan suasana yang diinginkan."
         )
         p_main_3 = (
-            f"Dalam alur kerja tim yang berulang, memiliki acuan baku untuk {clean_text(title.lower())} membantu menjaga "
-            f"konsistensi identitas produksi. Dengan mengaitkan pilihan {clean_text(category_title.lower())} pada kebutuhan "
-            f"spesifik setiap segmen, editor dapat memangkas waktu revisi sekaligus mempertahankan standar pendengaran yang stabil."
+            f"Pendekatan yang konsisten pada topik {clean_text(title.lower())} membuat proses penyuntingan lebih terukur. "
+            f"Alih-alih mencoba-coba tanpa arah, kreator dan editor dapat mengaitkan setiap pilihan {clean_text(category_title.lower())} "
+            f"pada fungsi naratif yang jelas di setiap bagian konten."
         )
 
         elaboration_blocks = [
             (
-                f"<p><strong>Skenario {clean_text(scenario.capitalize())}:</strong> Untuk topik {clean_text(title.lower())}, "
-                f"mulailah dengan menguji durasi masuk dan keluar suara agar {sec_focus.lower()}. Penempatan *fade-in* singkat "
-                f"sering kali mencegah kejutan bunyi pada awal adegan, sementara *crossfade* halus membantu perpindahan antar-potongan "
-                f"terasa menyatu dengan ritme tayangan.</p>"
+                f"<p><strong>Penerapan pada {clean_text(scenario.capitalize())}:</strong> Untuk mewujudkan {clean_text(title.lower())}, "
+                f"mulailah dengan menguji bagaimana elemen {clean_text(category_title.lower())} masuk dan keluar dari adegan. "
+                f"Penyesuaian durasi serta transisi yang halus membantu {sec_focus.lower()} tanpa memotong perhatian audiens.</p>"
             ),
             (
-                f"<p><strong>Standar Keluaran ({clean_text(deliverable)}):</strong> Saat mengolah aset {clean_text(category_title.lower())} "
-                f"untuk {clean_text(title.lower())}, perhatikan headroom dan keseimbangan spektrum. Rekaman atau susunan suara "
-                f"yang terdengar penuh di ruang kontrol tertutup bisa tampak terlalu dominan ketika diputar melalui speaker laptop "
-                f"atau earbud nirkabel di lingkungan bising.</p>"
+                f"<p><strong>Menyiapkan {clean_text(deliverable.capitalize())}:</strong> Dalam konteks {clean_text(title.lower())}, "
+                f"pastikan file yang digunakan memenuhi kebutuhan teknis proyek pada kategori {clean_text(category_title)}. "
+                f"Periksa keseimbangan volume dan kejelasan detail suara agar tidak berubah drastis saat dipindahkan ke perangkat lain.</p>"
             ),
             (
-                f"<p><strong>Jebakan Umum yang Perlu Dihindari:</strong> Salah satu kesalahan yang sering muncul pada proyek "
-                f"{clean_text(title.lower())} adalah {clean_text(pitfall)}. Mengatasinya sejak tahap seleksi bahan pada kategori "
-                f"{clean_text(category_title)} jauh lebih efisien dibandingkan memaksa menambalnya dengan kompresi berlebihan "
-                f"pada tahap akhir.</p>"
+                f"<p><strong>Menghindari {clean_text(pitfall.capitalize())}:</strong> Masalah {clean_text(pitfall)} sering muncul "
+                f"ketika {clean_text(title.lower())} diterapkan tergesa-gesa tanpa mendengarkan konteks penuhnya. Mengevaluasi hal ini "
+                f"sejak tahap seleksi bahan pada kategori {clean_text(category_title)} jauh lebih efektif daripada memperbaikinya di akhir.</p>"
             ),
             (
-                f"<p><strong>Kalibrasi Konteks &amp; Tempo:</strong> Pada bagian {clean_text(sec_heading.lower())}, sesuaikan kepadatan "
-                f"elemen {clean_text(category_title.lower())} dengan beban informasi yang sedang disampaikan. Segmen padat data "
-                f"umumnya membutuhkan lapisan suara yang lebih tenang dan terukur dibandingkan segmen pembuka atau transisi visual.</p>"
+                f"<p><strong>Penyelarasan Emosi &amp; Kecepatan:</strong> Pada bagian {clean_text(sec_heading.lower())}, sesuaikan "
+                f"kepadatan suara {clean_text(category_title.lower())} dengan tempo cerita pada {clean_text(title.lower())}. "
+                f"Bagian yang membutuhkan fokus tinggi sebaiknya tidak dibebani lapisan suara yang terlalu padat.</p>"
             ),
             (
-                f"<p><strong>Dokumentasi &amp; Penggunaan Ulang:</strong> Catat judul trek, kategori asal ({clean_text(category_title)}), "
-                f"serta alasan pemilihan untuk {clean_text(title.lower())}. Arsip catatan kecil seperti ini memudahkan tim "
-                f"menemukan kembali kombinasi yang terbukti efektif pada seri atau kampanye berikutnya.</p>"
+                f"<p><strong>Catatan Arsip &amp; Konsistensi:</strong> Simpan ringkasan pilihan suara, pengaturan level, dan alasan "
+                f"penggunaan untuk {clean_text(title.lower())} di folder kategori <code>{clean_text(category_slug)}</code> agar "
+                f"mudah dirujuk kembali pada produksi berikutnya.</p>"
             ),
         ]
 
@@ -469,26 +889,26 @@ def build_long_article_content(
             <p>{p_main_2}</p>
             <p>{p_main_3}</p>
 
-            <h3 id="{h3_1_id}">Alur Implementasi {clean_text(title)}</h3>
-            <p>Mulailah dari kebutuhan utama proyek Anda pada ranah {clean_text(scenario)}, lalu saring opsi dari kategori <strong>{clean_text(category_title)}</strong> yang mendukung {clean_text(deliverable)} tanpa mengganggu fokus utama.</p>
+            <h3 id="{h3_1_id}">Langkah Praktis {clean_text(title)}</h3>
+            <p>Terapkan {clean_text(title.lower())} pada {clean_text(scenario)} dengan memilih materi {clean_text(category_title.lower())} yang mendukung {clean_text(deliverable)}.</p>
             {''.join(elaboration_blocks[:3])}
 
-            <h3 id="{h3_2_id}">Praktik Terbaik &amp; Evaluasi Kualitas</h3>
-            <p>Bandingkan hasil secara langsung (*A/B listening*) pada beberapa perangkat dengar sebelum mempublikasikan {clean_text(title.lower())}, dan pastikan masalah seperti {clean_text(pitfall)} sudah teratasi.</p>
+            <h3 id="{h3_2_id}">Kontrol Kualitas &amp; Evaluasi</h3>
+            <p>Uji hasil {clean_text(title.lower())} secara langsung pada beberapa perangkat dengar dan pastikan kendala {clean_text(pitfall)} sudah diminimalkan.</p>
             {''.join(elaboration_blocks[3:])}
 
-            <h4 id="{h4_1_id}">Checklist Singkat Penerapan</h4>
+            <h4 id="{h4_1_id}">Checklist Singkat {clean_text(category_title)}</h4>
             <ul>
-                <li>Pastikan karakter {clean_text(category_title.lower())} sesuai dengan emosi utama pada {clean_text(title)}.</li>
-                <li>Cek kejernihan vokal atau narasi saat lapisan suara aktif bersamaan.</li>
-                <li>Verifikasi metadata, tautan internal, dan kesiapan aset sebelum rilis.</li>
+                <li>Pastikan arah {clean_text(title.lower())} sejalan dengan kebutuhan {clean_text(scenario)}.</li>
+                <li>Periksa kejelasan elemen utama saat aset {clean_text(category_title.lower())} aktif.</li>
+                <li>Pastikan kelengkapan {clean_text(deliverable)} dan hindari {clean_text(pitfall)}.</li>
             </ul>
 
-            <h5 id="{h5_1_id}">Catatan Teknis Tambahan</h5>
-            <p>Simpan pengaturan penyeimbangan volume dan catatan revisi untuk <strong>{clean_text(title)}</strong> agar konsisten di seluruh saluran distribusi.</p>
+            <h5 id="{h5_1_id}">Catatan Teknis</h5>
+            <p>Jaga konsistensi level, transisi, dan penamaan file untuk <strong>{clean_text(title)}</strong> di bawah kategori <strong>{clean_text(category_title)}</strong>.</p>
 
             <h6 id="{h6_1_id}">Ringkasan Bagian</h6>
-            <p>Bagian <em>{clean_text(sec_heading)}</em> menunjukkan bahwa kualitas {clean_text(title)} tumbuh dari ketepatan pemilihan suara, pengujian lintas perangkat, dan keteraturan dokumentasi.</p>
+            <p>Pada bagian <em>{clean_text(sec_heading)}</em>, keberhasilan {clean_text(title.lower())} ditentukan oleh ketepatan konteks, keseimbangan suara, dan keteraturan pengujian.</p>
         </section>
         """)
         chapters_html.append(chapter_block)
@@ -496,24 +916,24 @@ def build_long_article_content(
     mid_media_html = dedent(f"""\
     <div class="article-gallery">
         <figure class="article-figure">
-            <img src="{img_mid_1}" alt="{clean_text(title)} - Studio &amp; Workflow" loading="lazy" onerror="this.src='{IMAGE_POOL[0]}'">
-            <figcaption>Ilustrasi alur kerja produksi dan kurasi audio untuk {clean_text(title)}.</figcaption>
+            <img src="{img_mid_1}" alt="{clean_text(title)} - {clean_text(category_title)}" loading="lazy" onerror="this.src='{IMAGE_POOL[0]}'">
+            <figcaption>Ilustrasi alur kerja {clean_text(title)} pada kategori {clean_text(category_title)}.</figcaption>
         </figure>
         <figure class="article-figure">
-            <img src="{img_mid_2}" alt="{clean_text(title)} - Sound &amp; Content Design" loading="lazy" onerror="this.src='{IMAGE_POOL[1]}'">
-            <figcaption>Penyelarasan suasana suara dan struktur konten pada kategori {clean_text(category_title)}.</figcaption>
+            <img src="{img_mid_2}" alt="{clean_text(category_title)} - Penerapan Audio" loading="lazy" onerror="this.src='{IMAGE_POOL[1]}'">
+            <figcaption>Penyelarasan karakter suara dan struktur konten untuk {clean_text(title)}.</figcaption>
         </figure>
     </div>
     """)
 
     faq_pairs = [
         (
-            f"Bagaimana cara terbaik memulai topik {title}?",
-            f"Mulailah dari kebutuhan utama proyek Anda, telusuri kategori {category_title}, lalu uji beberapa opsi audio langsung pada draft konten.",
+            f"Bagaimana cara menerapkan {title} secara efektif?",
+            f"Sesuaikan {title.lower()} dengan tujuan adegan dan karakter kategori {category_title}, lalu uji langsung pada susunan konten sebelum finalisasi.",
         ),
         (
-            f"Apakah pembahasan {title} cocok untuk kreator pemula maupun tim produksi?",
-            f"Ya. Struktur panduan {category_title} dirancang agar mudah dipahami pemula sekaligus cukup sistematis untuk alur kerja tim.",
+            f"Kapan aset dalam kategori {category_title} paling tepat digunakan?",
+            f"Gunakan elemen {category_title} ketika proyek membutuhkan dukungan suasana, penanda transisi, atau penguatan emosi yang selaras dengan {title.lower()}.",
         ),
         (
             "Bagaimana cara mendengarkan artikel ini secara audio?",
@@ -524,6 +944,7 @@ def build_long_article_content(
             "Gunakan pilihan bahasa di pojok kanan atas header (English, Indonesia, Rusia, Eropa, Jepang, Arab) atau widget terjemahan yang tersedia.",
         ),
     ]
+    faq_json = [{"question": q, "answer": a} for q, a in faq_pairs]
     faq_html = "".join(
         f'<div class="faq-card"><h4>Q: {clean_text(q)}</h4><p>A: {clean_text(a)}</p></div>'
         for q, a in faq_pairs
@@ -534,7 +955,7 @@ def build_long_article_content(
         <article class="related-card">
             <span class="badge-cat">{clean_text(rel_cat)}</span>
             <h4><a href="/{clean_text(rel_path)}">{clean_text(rel_title)}</a></h4>
-            <p>Baca panduan lanjutan dan referensi terkait dalam ekosistem {clean_text(SITE_NAME)}.</p>
+            <p>Baca artikel terkait dalam kategori {clean_text(rel_cat)} di {clean_text(SITE_NAME)}.</p>
         </article>
         """)
         for rel_title, rel_cat, rel_path in related_items
@@ -558,7 +979,7 @@ def build_long_article_content(
                     <span class="pill pill-muted">Updated 2026</span>
                 </div>
                 <h1 id="article-main-title">{clean_text(title)}</h1>
-                <p class="article-lead">Panduan lengkap, analisis mendalam, praktik terbaik, serta rekomendasi sumber daya terkait <strong>{clean_text(title)}</strong> dalam kategori <strong>{clean_text(category_title)}</strong>.</p>
+                <p class="article-lead">Pembahasan terstruktur mengenai <strong>{clean_text(title)}</strong> dalam kategori <strong>{clean_text(category_title)}</strong>, mencakup penerapan praktis, persiapan aset, serta pencegahan kendala umum.</p>
             </header>
 
             <!-- Fitur Listen Artikel -->
@@ -583,7 +1004,7 @@ def build_long_article_content(
             <!-- Gambar Utama Artikel -->
             <figure class="article-hero-figure">
                 <img src="{img_hero}" alt="{clean_text(title)}" onerror="this.src='{IMAGE_POOL[0]}'">
-                <figcaption>{clean_text(title)} — Panduan &amp; eksplorasi {clean_text(category_title)}.</figcaption>
+                <figcaption>{clean_text(title)} — Kategori {clean_text(category_title)}.</figcaption>
             </figure>
 
             <!-- Daftar Isi (TOC) -->
@@ -653,488 +1074,584 @@ def build_long_article_content(
     </div>
     """)
 
-    # Hitung kata termasuk header, navbar, dan footer agar total kata halaman mendekati TARGET_ARTICLE_WORDS
     shell_words = count_words_plain(
         get_header_html(title, title, category_title, SITE_URL) + get_navbar_html() + get_footer_html()
     )
     extra_paragraphs = []
     ext_idx = 1
     while (shell_words + count_words_plain(body_without_wordcount + "".join(extra_paragraphs))) < TARGET_ARTICLE_WORDS:
-        sc = SCENARIOS[ext_idx % len(SCENARIOS)]
-        dl = DELIVERABLES[ext_idx % len(DELIVERABLES)]
-        pf = PITFALLS[ext_idx % len(PITFALLS)]
+        sc = scenarios[ext_idx % len(scenarios)]
+        dl = deliverables[ext_idx % len(deliverables)]
+        pf = pitfalls[ext_idx % len(pitfalls)]
         extra_paragraphs.append(
-            f"<p><strong>Studi Kasus #{ext_idx} ({clean_text(category_title)} — {clean_text(sc)}):</strong> "
-            f"Dalam menyusun materi bertema {clean_text(title.lower())}, penyesuaian terhadap {clean_text(dl)} "
-            f"membantu menjaga konsistensi kualitas dari tahap awal hingga publikasi. Tim kreatif perlu mewaspadai "
-            f"{clean_text(pf)}, sambil memastikan struktur heading, tautan internal, serta fitur aksesibilitas seperti "
-            f"pembacaan suara dan penerjemahan bahasa tetap berjalan mulus di berbagai ukuran layar.</p>"
+            f"<p><strong>Catatan Penerapan #{ext_idx} ({clean_text(title)} — {clean_text(sc)}):</strong> "
+            f"Untuk menjaga kualitas {clean_text(title.lower())} pada kategori {clean_text(category_title)}, "
+            f"pastikan kebutuhan {clean_text(dl)} terpenuhi dengan baik. Hindari pula {clean_text(pf)} "
+            f"agar hasil akhir tetap jelas, wajar, dan nyaman diikuti oleh audiens.</p>"
         )
         ext_idx += 1
-        if ext_idx > 150:
-            break
 
-    final_html = body_without_wordcount.replace(
-        '<section class="faq-section" id="faq-section">',
-        f'<section class="article-extended"><h3>Pendalaman Materi &amp; Studi Kasus {clean_text(title)}</h3>{"".join(extra_paragraphs)}</section>\n<section class="faq-section" id="faq-section">',
-        1,
+    final_body = body_without_wordcount.replace(
+        "</section>\n            </div>",
+        f"</section>\n                <section class=\"article-chapter\"><h3>Catatan Penerapan Lanjutan: {clean_text(title)}</h3>{''.join(extra_paragraphs)}</section>\n            </div>",
     )
-    total_words = shell_words + count_words_plain(final_html)
-    final_html = final_html.replace("~3,000 Words", f"~{total_words:,} Words", 1)
-    return final_html, total_words
+    actual_words = shell_words + count_words_plain(final_body)
+    final_body = final_body.replace("~3,000 Words", f"~{actual_words:,} Words")
+
+    content_match = re.search(
+        r'<div class="article-content" id="articleReadBody">(.*?)</div>\s*<!-- FAQ -->',
+        final_body,
+        flags=re.S,
+    )
+    article_body_html = content_match.group(1).strip() if content_match else final_body
+    article_body_text = strip_html_to_text(article_body_html)
+
+    return final_body, actual_words, article_body_html, article_body_text, toc_json, faq_json
 
 
-def build_assets_and_scripts() -> None:
+def build_assets_and_manifest() -> None:
     css_content = dedent("""\
     :root {
-        --bg: #0b1120;
-        --surface: #111827;
-        --surface-2: #1e293b;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --accent: #38bdf8;
-        --border: #334155;
+      --bg: #0f172a;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: #e2e8f0;
     }
     * { box-sizing: border-box; }
     body {
-        margin: 0;
-        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.7;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: var(--surface-alt);
+      line-height: 1.65;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    img { max-width: 100%; height: auto; border-radius: 8px; display: block; }
     .gt-hidden-bar { display: none; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
-
-    .site-header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
-    .header-inner { max-width: 1280px; margin: 0 auto; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-    .brand-link { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; color: var(--text); }
-    .brand-badge { background: var(--accent); color: #0f172a; padding: 0.15rem 0.45rem; border-radius: 6px; }
-    .nav-toggle { display: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 0.4rem 0.7rem; border-radius: 6px; }
-    .nav-list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);
+    }
+    .site-header { background: var(--bg); color: #fff; position: sticky; top: 0; z-index: 50; }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0.75rem 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .brand-link { display: inline-flex; align-items: center; gap: 0.5rem; color: #fff; font-weight: 700; }
+    .brand-badge { background: var(--accent); padding: 0.25rem 0.5rem; border-radius: 6px; }
+    .nav-toggle { display: none; background: none; border: 1px solid #334155; color: #fff; padding: 0.35rem 0.6rem; border-radius: 6px; }
+    .nav-list { list-style: none; display: flex; gap: 1rem; margin: 0; padding: 0; align-items: center; flex-wrap: wrap; }
+    .nav-list a, .dropdown-btn { color: #e2e8f0; background: none; border: none; font: inherit; cursor: pointer; padding: 0.35rem 0.5rem; }
     .has-dropdown { position: relative; }
-    .dropdown-btn { background: none; border: none; color: var(--text); font: inherit; cursor: pointer; padding: 0.25rem 0.4rem; }
-    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 210px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; z-index: 60; }
-    .has-dropdown.open .dropdown-menu, .has-dropdown:hover .dropdown-menu { display: grid; gap: 0.25rem; }
-    .dropdown-wide { grid-template-columns: repeat(2, minmax(180px, 1fr)); min-width: 380px; }
-    .dropdown-menu a { padding: 0.35rem 0.6rem; border-radius: 6px; color: var(--text); }
-    .dropdown-menu a:hover { background: var(--surface); text-decoration: none; }
-    .lang-select, .rate-select { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 0.35rem 0.6rem; border-radius: 6px; }
-    .adsense-banner { max-width: 1280px; margin: 0.75rem auto; padding: 0 1rem; }
-
-    .article-layout { max-width: 1280px; margin: 1.5rem auto; padding: 0 1rem; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; align-items: start; }
-    .article-main, .page-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
-    .page-container { max-width: 1120px; margin: 1.5rem auto; }
-    .breadcrumb { display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
-    .article-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
-    .pill { background: var(--surface-2); border: 1px solid var(--border); padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; }
-    .pill-muted { color: var(--muted); }
-    h1 { margin: 0.25rem 0 0.75rem; line-height: 1.25; font-size: clamp(1.6rem, 3vw, 2.35rem); }
-    h2 { margin-top: 2rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border); font-size: 1.45rem; }
-    h3 { margin-top: 1.5rem; font-size: 1.2rem; }
-    h4 { margin-top: 1.2rem; font-size: 1.05rem; }
-    h5 { margin-top: 1rem; font-size: 0.98rem; color: var(--accent); }
-    h6 { margin-top: 0.85rem; font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-
-    .listen-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; margin: 1.25rem 0; }
+    .dropdown-menu {
+      display: none; position: absolute; top: 100%; left: 0; background: #1e293b;
+      min-width: 210px; border-radius: 8px; padding: 0.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .dropdown-menu.dropdown-wide { min-width: 420px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; }
+    .has-dropdown.open > .dropdown-menu { display: block; }
+    .has-dropdown.open > .dropdown-menu.dropdown-wide { display: grid; }
+    .dropdown-menu a { display: block; padding: 0.4rem 0.6rem; border-radius: 6px; }
+    .lang-select, .rate-select { padding: 0.35rem 0.6rem; border-radius: 6px; border: 1px solid var(--border); }
+    .adsense-banner { max-width: 1200px; margin: 0.75rem auto; padding: 0 1rem; }
+    .article-layout {
+      max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem;
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2rem; align-items: start;
+    }
+    .article-main, .page-container {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem;
+    }
+    .page-container { max-width: 1100px; margin: 1.5rem auto; }
+    .breadcrumb { font-size: 0.9rem; color: var(--muted); display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .article-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .pill { background: #eff6ff; color: var(--accent); padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .pill-muted { background: #f1f5f9; color: var(--muted); }
+    .listen-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+      background: #f8fafc; border: 1px solid var(--border); padding: 0.85rem 1rem; border-radius: 10px; margin: 1.25rem 0;
+    }
     .listen-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    .btn-listen, .btn-primary { background: var(--accent); color: #0f172a; font-weight: 600; border: none; padding: 0.5rem 0.9rem; border-radius: 8px; cursor: pointer; }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 0.5rem 0.8rem; border-radius: 8px; cursor: pointer; }
-
-    .article-hero-figure, .article-figure { margin: 1.25rem 0; }
-    .article-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-    figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.45rem; }
-
-    .toc-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
-    .toc-card h2 { margin-top: 0; border: none; font-size: 1.15rem; }
-    .toc-list { margin: 0.5rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; }
-
-    .faq-grid, .related-grid, .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .faq-card, .related-card, .card-item, .sidebar-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
-    .related-card h4, .faq-card h4, .card-item h3 { margin: 0.4rem 0; }
-    .badge-cat { font-size: 0.78rem; color: var(--accent); }
-
-    .article-sidebar { display: grid; gap: 1rem; }
-    .sidebar-card h3 { margin-top: 0; }
-    .sidebar-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
-
-    .contact-box { margin-top: 2rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
-    .form-group { margin-bottom: 0.85rem; }
-    .form-group label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
-    .form-status { margin-top: 0.6rem; font-size: 0.92rem; color: var(--accent); }
-
-    .site-footer { background: var(--surface); border-top: 1px solid var(--border); margin-top: 3rem; padding-top: 2rem; }
-    .footer-grid { max-width: 1280px; margin: 0 auto; padding: 0 1rem 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.5rem; }
-    .footer-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
-    .footer-bottom { border-top: 1px solid var(--border); text-align: center; padding: 1rem; color: var(--muted); font-size: 0.9rem; }
-
+    .btn-listen, .btn-primary { background: var(--accent); color: #fff; border: none; padding: 0.5rem 0.9rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); border: none; padding: 0.5rem 0.8rem; border-radius: 8px; cursor: pointer; }
+    .article-hero-figure img, .article-gallery img { width: 100%; height: auto; border-radius: 10px; display: block; }
+    .article-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    figure { margin: 1.25rem 0; }
+    figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.4rem; }
+    .toc-card, .sidebar-card, .contact-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin: 1.5rem 0;
+    }
+    .faq-grid, .related-grid, .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem;
+    }
+    .faq-card, .related-card, .item-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 1rem;
+    }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit;
+    }
+    .site-footer { background: var(--bg); color: #cbd5e1; margin-top: 3rem; padding: 2.5rem 1rem 1.5rem; }
+    .footer-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+    .footer-grid h3 { color: #fff; margin-top: 0; font-size: 1rem; }
+    .footer-grid ul { list-style: none; padding: 0; margin: 0; }
+    .footer-grid li { margin-bottom: 0.4rem; }
+    .footer-grid a { color: #93c5fd; }
+    .footer-bottom { max-width: 1200px; margin: 2rem auto 0; padding-top: 1rem; border-top: 1px solid #1e293b; text-align: center; font-size: 0.9rem; }
     @media (max-width: 900px) {
-        .article-layout { grid-template-columns: 1fr; }
-        .nav-toggle { display: inline-block; }
-        .main-nav { display: none; width: 100%; }
-        .main-nav.open { display: block; }
-        .nav-list { flex-direction: column; align-items: flex-start; }
-        .dropdown-wide { grid-template-columns: 1fr; min-width: 220px; }
+      .article-layout, .footer-grid, .form-row, .article-gallery { grid-template-columns: 1fr; }
+      .nav-toggle { display: inline-block; }
+      .main-nav { display: none; width: 100%; }
+      .main-nav.open { display: block; }
+      .nav-list { flex-direction: column; align-items: flex-start; }
     }
     """)
 
     site_js = dedent("""\
-    document.addEventListener("DOMContentLoaded", () => {
-        const navToggle = document.getElementById("navToggle");
-        const mainNav = document.getElementById("mainNav");
-        if (navToggle && mainNav) {
-            navToggle.addEventListener("click", () => {
-                const open = mainNav.classList.toggle("open");
-                navToggle.setAttribute("aria-expanded", String(open));
-            });
-        }
-
-        document.querySelectorAll(".dropdown-btn").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const parent = btn.closest(".has-dropdown");
-                const isOpen = parent.classList.toggle("open");
-                btn.setAttribute("aria-expanded", String(isOpen));
-            });
+    document.addEventListener("DOMContentLoaded", function () {
+      const navToggle = document.getElementById("navToggle");
+      const mainNav = document.getElementById("mainNav");
+      if (navToggle && mainNav) {
+        navToggle.addEventListener("click", function () {
+          const isOpen = mainNav.classList.toggle("open");
+          navToggle.setAttribute("aria-expanded", String(isOpen));
         });
-        document.addEventListener("click", () => {
-            document.querySelectorAll(".has-dropdown.open").forEach((el) => el.classList.remove("open"));
+      }
+
+      document.querySelectorAll(".has-dropdown .dropdown-btn").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const parent = btn.closest(".has-dropdown");
+          document.querySelectorAll(".has-dropdown").forEach(function (item) {
+            if (item !== parent) item.classList.remove("open");
+          });
+          const opened = parent.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(opened));
         });
+      });
 
-        const langSelect = document.getElementById("langSelect");
-        if (langSelect) {
-            langSelect.addEventListener("change", () => {
-                const lang = langSelect.value;
-                const gtCombo = document.querySelector(".goog-te-combo");
-                if (gtCombo) {
-                    gtCombo.value = lang;
-                    gtCombo.dispatchEvent(new Event("change"));
-                }
-            });
-        }
+      document.addEventListener("click", function () {
+        document.querySelectorAll(".has-dropdown").forEach(function (item) {
+          item.classList.remove("open");
+        });
+      });
 
-        const contactForm = document.getElementById("fastsongContactForm");
-        const formStatus = document.getElementById("contactFormStatus");
-        if (contactForm && formStatus) {
-            contactForm.addEventListener("submit", (e) => {
-                e.preventDefault();
-                formStatus.textContent = "Terima kasih. Pesan Anda telah dicatat untuk ditinjau tim FASTSONG.";
-                contactForm.reset();
-            });
-        }
+      const langSelect = document.getElementById("langSelect");
+      if (langSelect) {
+        langSelect.addEventListener("change", function () {
+          const lang = langSelect.value;
+          const gtCombo = document.querySelector(".goog-te-combo");
+          if (gtCombo) {
+            gtCombo.value = lang;
+            gtCombo.dispatchEvent(new Event("change"));
+          } else {
+            document.cookie = "googtrans=/en/" + lang + ";path=/";
+            location.reload();
+          }
+        });
+      }
+
+      const contactForm = document.getElementById("fastsongContactForm");
+      const statusBox = document.getElementById("contactFormStatus");
+      if (contactForm && statusBox) {
+        contactForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          statusBox.textContent = "Pesan Anda telah dicatat secara lokal. Untuk balasan langsung, hubungi tim melalui halaman Contact Us.";
+          contactForm.reset();
+        });
+      }
     });
     """)
 
     article_js = dedent("""\
-    document.addEventListener("DOMContentLoaded", () => {
-        const playBtn = document.getElementById("btnListenPlay");
-        const pauseBtn = document.getElementById("btnListenPause");
-        const stopBtn = document.getElementById("btnListenStop");
-        const rateSelect = document.getElementById("listenRate");
-        const statusEl = document.getElementById("listenStatus");
-        const articleBody = document.getElementById("articleReadBody");
-        const titleEl = document.getElementById("article-main-title");
+    document.addEventListener("DOMContentLoaded", function () {
+      const playBtn = document.getElementById("btnListenPlay");
+      const pauseBtn = document.getElementById("btnListenPause");
+      const stopBtn = document.getElementById("btnListenStop");
+      const rateSelect = document.getElementById("listenRate");
+      const statusEl = document.getElementById("listenStatus");
+      const readBody = document.getElementById("articleReadBody");
 
-        if (!playBtn || !articleBody || !("speechSynthesis" in window)) {
-            if (statusEl) statusEl.textContent = "Text-to-Speech tidak didukung pada browser ini.";
-            return;
+      if (!playBtn || !readBody || !("speechSynthesis" in window)) {
+        if (statusEl) statusEl.textContent = "Browser tidak mendukung Text-to-Speech";
+        return;
+      }
+
+      function setStatus(msg) {
+        if (statusEl) statusEl.textContent = msg;
+      }
+
+      playBtn.addEventListener("click", function () {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          setStatus("Melanjutkan pembacaan...");
+          return;
         }
+        window.speechSynthesis.cancel();
+        const text = (readBody.innerText || "").trim();
+        if (!text) return;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "id-ID";
+        utter.rate = rateSelect ? parseFloat(rateSelect.value) : 1.0;
+        utter.onstart = function () { setStatus("Sedang memutar artikel..."); };
+        utter.onend = function () { setStatus("Selesai diputar"); };
+        utter.onerror = function () { setStatus("Gagal memutar audio"); };
+        window.speechSynthesis.speak(utter);
+      });
 
-        function buildSpeechText() {
-            const headingText = titleEl ? titleEl.textContent.trim() + ". " : "";
-            const bodyText = articleBody.innerText.replace(/\\s+/g, " ").trim();
-            return headingText + bodyText;
-        }
-
-        function setStatus(msg) {
-            if (statusEl) statusEl.textContent = msg;
-        }
-
-        playBtn.addEventListener("click", () => {
-            if (window.speechSynthesis.paused) {
-                window.speechSynthesis.resume();
-                setStatus("Melanjutkan pembacaan...");
-                return;
-            }
-            window.speechSynthesis.cancel();
-            const fullText = buildSpeechText();
-            // Potong per kalimat/blok agar tidak terputus di beberapa browser
-            const chunks = fullText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [fullText];
-            const rate = rateSelect ? parseFloat(rateSelect.value) || 1 : 1;
-
-            chunks.forEach((chunk, index) => {
-                const utter = new SpeechSynthesisUtterance(chunk.trim());
-                utter.rate = rate;
-                utter.lang = "id-ID";
-                if (index === 0) {
-                    utter.onstart = () => setStatus("Sedang membacakan artikel...");
-                }
-                if (index === chunks.length - 1) {
-                    utter.onend = () => setStatus("Pembacaan selesai.");
-                }
-                utter.onerror = () => setStatus("Terjadi gangguan pemutaran suara.");
-                window.speechSynthesis.speak(utter);
-            });
+      if (pauseBtn) {
+        pauseBtn.addEventListener("click", function () {
+          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            setStatus("Dijeda");
+          }
         });
+      }
 
-        if (pauseBtn) {
-            pauseBtn.addEventListener("click", () => {
-                if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-                    window.speechSynthesis.pause();
-                    setStatus("Dijeda.");
-                }
-            });
-        }
-
-        if (stopBtn) {
-            stopBtn.addEventListener("click", () => {
-                window.speechSynthesis.cancel();
-                setStatus("Dihentikan.");
-            });
-        }
+      if (stopBtn) {
+        stopBtn.addEventListener("click", function () {
+          window.speechSynthesis.cancel();
+          setStatus("Dihentikan");
+        });
+      }
     });
     """)
 
-    create_file("assets/css/style.css", css_content)
-    create_file("css/style.css", css_content)
-    create_file("assets/js/site.js", site_js)
-    create_file("js/site.js", site_js)
-    create_file("js/article.js", article_js)
-
-
-def generate_website() -> None:
-    print(f"Memulai build situs {SITE_NAME} ke folder '{OUTPUT_DIR}/'...")
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    # 1. File Verifikasi, Ads.txt, Manifest, CNAME, dan Robots.txt
-    ads_line = f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n"
-    create_file("google510371859970acbf.html", "google-site-verification: google510371859970acbf.html\n")
-    create_file("ads.txt", ads_line)
-    create_file("app-ads.txt", ads_line)
-    create_file("CNAME", f"{DOMAIN}\n")
-    create_file(
-        "robots.txt",
-        dedent(f"""\
-        User-agent: *
-        Allow: /
-
-        Sitemap: {SITE_URL}/sitemap.xml
-        """),
-    )
-
-    manifest_data = {
-        "name": f"{SITE_NAME} Music Platform",
+    manifest = {
+        "name": SITE_NAME,
         "short_name": SITE_NAME,
         "start_url": "/",
         "display": "standalone",
         "background_color": "#0f172a",
-        "theme_color": "#0d6efd",
+        "theme_color": "#0f172a",
+        "description": "Musik bebas royalti, efek suara, artikel panduan audio, dan tools kreatif.",
     }
-    create_file("manifest.json", json.dumps(manifest_data, indent=2) + "\n")
 
-    # 2. CSS & JS pendukung
-    build_assets_and_scripts()
+    write_file("css/style.css", css_content)
+    write_file("assets/css/style.css", css_content)
+    write_file("js/site.js", site_js)
+    write_file("assets/js/site.js", site_js)
+    write_file("js/article.js", article_js)
+    write_file("manifest.json", json.dumps(manifest, indent=2))
 
-    # 3. Kumpulkan seluruh artikel di semua kategori agar artikel terkait dapat saling merujuk
-    all_articles: list[dict[str, object]] = []
+
+def generate_all() -> None:
+    build_assets_and_manifest()
+    today_str = date.today().isoformat()
+
+    all_articles: list[dict] = []
+    category_articles: dict[str, list[dict]] = {slug: [] for slug in CATEGORIES_MACRO}
+
+    # Siapkan daftar artikel per kategori sesuai slug kategori & topik spesifiknya
     for cat_slug, target_count in CATEGORIES_MACRO.items():
-        cat_title = cat_slug.replace("-", " ").title()
+        cat_slug_clean = slugify(cat_slug)
+        cat_title = get_category_label(cat_slug)
+        profile_topics = list(CATEGORY_PROFILES.get(cat_slug, {}).get("topics") or [])
+
         for idx in range(1, ARTICLES_PER_CATEGORY + 1):
-            art_title = f"Panduan {cat_title}: Strategi & Praktik Terbaik #{idx}"
-            art_slug = slugify(art_title)
-            rel_path = f"category/{cat_slug}/{art_slug}.html"
-            all_articles.append(
-                {
-                    "title": art_title,
-                    "cat_slug": cat_slug,
-                    "cat_title": cat_title,
-                    "index": idx,
-                    "target_count": target_count,
-                    "rel_path": rel_path,
-                }
-            )
+            if idx <= len(profile_topics):
+                title = profile_topics[idx - 1]
+            else:
+                title = f"{cat_title}: Panduan Praktis #{idx}"
 
-    sitemap_urls: list[str] = [f"{SITE_URL}/"]
+            art_slug = slugify(title)
+            rel_path = f"article/{cat_slug_clean}/{art_slug}.html"
+            entry = {
+                "id": f"{cat_slug_clean}-{idx}",
+                "title": title,
+                "slug": art_slug,
+                "category_slug": cat_slug_clean,
+                "category_title": cat_title,
+                "index": idx,
+                "target_count": target_count,
+                "rel_path": rel_path,
+                "url": f"{SITE_URL}/{rel_path}",
+                "updated_at": today_str,
+            }
+            all_articles.append(entry)
+            category_articles[cat_slug].append(entry)
 
-    # 4. Generate halaman artikel (~3,000 kata)
-    for pos, item in enumerate(all_articles):
-        cat_slug = str(item["cat_slug"])
-        cat_title = str(item["cat_title"])
-        title = str(item["title"])
-        idx = int(item["index"])
-        target_count = int(item["target_count"])
-        rel_path = str(item["rel_path"])
+    # Generate setiap file artikel HTML & lengkapi metadata JSON-nya
+    for idx, art in enumerate(all_articles):
+        cat_slug = art["category_slug"]
+        same_cat = [a for a in category_articles[cat_slug] if a["rel_path"] != art["rel_path"]]
+        other_cat = [a for a in all_articles if a["category_slug"] != cat_slug]
+        pool = same_cat + other_cat
 
-        # Pilih 4 artikel terkait dari kategori lain atau artikel berikutnya
-        related_candidates = [
-            other for i, other in enumerate(all_articles) if i != pos
-        ]
-        related_picked = [
-            related_candidates[(pos + k * 3) % len(related_candidates)]
-            for k in range(min(4, len(related_candidates)))
-        ]
-        related_tuples = [
-            (str(r["title"]), str(r["cat_title"]), str(r["rel_path"]))
-            for r in related_picked
-        ]
+        related: list[tuple[str, str, str]] = []
+        related_json: list[dict] = []
+        for offset in range(len(pool)):
+            rel = pool[(idx + offset) % len(pool)]
+            pair = (rel["title"], rel["category_title"], rel["rel_path"])
+            if pair not in related:
+                related.append(pair)
+                related_json.append({
+                    "title": rel["title"],
+                    "category_slug": rel["category_slug"],
+                    "category_title": rel["category_title"],
+                    "rel_path": rel["rel_path"],
+                    "url": rel["url"],
+                })
+            if len(related) == 4:
+                break
 
-        article_body, word_count = build_long_article_content(
-            title=title,
+        (
+            body_html,
+            word_count,
+            article_body_html,
+            article_body_text,
+            toc_json,
+            faq_json,
+        ) = build_long_article_content(
+            title=art["title"],
             category_slug=cat_slug,
-            category_title=cat_title,
-            article_index=idx,
-            target_count=target_count,
-            related_items=related_tuples,
+            category_title=art["category_title"],
+            article_index=art["index"],
+            target_count=art["target_count"],
+            related_items=related,
         )
+
+        art["word_count"] = word_count
+        art["toc"] = toc_json
+        art["faq"] = faq_json
+        art["related"] = related_json
+        art["content_html"] = article_body_html
+        art["content_text"] = article_body_text
 
         page_html = (
             get_header_html(
-                title=title,
-                description=f"Artikel mendalam tentang {title} dalam kategori {cat_title} di {SITE_NAME}.",
-                keywords=f"{title}, {cat_title}, {SITE_NAME}, audio, musik, produksi konten",
-                canonical_url=f"{SITE_URL}/{rel_path}",
+                title=art["title"],
+                description=f"{art['title']} — Panduan kategori {art['category_title']} di {SITE_NAME}.",
+                keywords=f"{art['category_title']}, {art['category_slug']}, {art['title']}, {SITE_NAME}",
+                canonical_url=art["url"],
                 og_type="article",
             )
             + get_navbar_html()
-            + article_body
+            + body_html
             + get_footer_html()
         )
-        create_file(rel_path, page_html)
-        sitemap_urls.append(f"{SITE_URL}/{rel_path}")
-        print(f"  [OK] {rel_path} (~{word_count:,} kata)")
+        write_file(art["rel_path"], page_html)
 
-    # 5. Generate halaman indeks tiap kategori
+    # Generate halaman index tiap folder kategori & susun data JSON kategori
+    categories_json: list[dict] = []
     for cat_slug, target_count in CATEGORIES_MACRO.items():
-        cat_title = cat_slug.replace("-", " ").title()
-        cat_path = f"category/{cat_slug}/index.html"
-        cat_articles = [a for a in all_articles if a["cat_slug"] == cat_slug]
+        cat_slug_clean = slugify(cat_slug)
+        cat_title = get_category_label(cat_slug)
+        cat_rel_path = f"category/{cat_slug_clean}/index.html"
+        cat_url = f"{SITE_URL}/{cat_rel_path}"
+
+        items_summary = [
+            {
+                "id": item["id"],
+                "title": item["title"],
+                "slug": item["slug"],
+                "rel_path": item["rel_path"],
+                "url": item["url"],
+                "word_count": item["word_count"],
+            }
+            for item in category_articles[cat_slug]
+        ]
+        categories_json.append({
+            "slug": cat_slug_clean,
+            "title": cat_title,
+            "target_count": target_count,
+            "articles_folder": f"article/{cat_slug_clean}",
+            "rel_path": cat_rel_path,
+            "url": cat_url,
+            "articles_count": len(items_summary),
+            "articles": items_summary,
+        })
+
         cards = "".join(
-            dedent(f"""\
-            <article class="card-item">
-                <span class="badge-cat">{clean_text(cat_title)}</span>
-                <h3><a href="/{clean_text(str(a['rel_path']))}">{clean_text(str(a['title']))}</a></h3>
-                <p>Artikel panjang (~3,000 kata) dengan struktur heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
-            </article>
-            """)
-            for a in cat_articles
+            f'<div class="item-card"><h4><a href="/{item["rel_path"]}">{clean_text(item["title"])}</a></h4><p>~{item["word_count"]:,} kata</p></div>'
+            for item in category_articles[cat_slug]
         )
-        cat_page = (
+        cat_html = (
             get_header_html(
                 title=f"Kategori {cat_title}",
                 description=f"Kumpulan artikel dan referensi {cat_title} ({target_count} item katalog) di {SITE_NAME}.",
-                keywords=f"{cat_title}, kategori audio, {SITE_NAME}",
-                canonical_url=f"{SITE_URL}/{cat_path}",
+                keywords=f"{cat_title}, {cat_slug_clean}, {SITE_NAME}",
+                canonical_url=cat_url,
             )
             + get_navbar_html()
             + dedent(f"""\
-            <div class="page-container">
+            <main class="page-container">
+                <nav class="breadcrumb"><a href="/">Home</a><span>/</span><span>{clean_text(cat_title)}</span></nav>
                 <h1>Kategori: {clean_text(cat_title)}</h1>
-                <p>Total referensi katalog makro: <strong>{target_count:,}</strong> item.</p>
+                <p>Slug folder: <code>article/{clean_text(cat_slug_clean)}/</code> — Target katalog: <strong>{target_count:,}</strong> item.</p>
                 <div class="cards-grid">{cards}</div>
                 {get_contact_form_html(f"Kategori {cat_title}")}
-            </div>
+            </main>
             """)
             + get_footer_html()
         )
-        create_file(cat_path, cat_page)
-        sitemap_urls.append(f"{SITE_URL}/{cat_path}")
+        write_file(cat_rel_path, cat_html)
 
-    # 6. Generate halaman Tools & halaman wajib (Home, About, Contact, Terms, Privacy)
-    tools_cards = "".join(
-        f'<div class="card-item"><h3>{clean_text(tool)}</h3><p>Utilitas pendukung kreator audio, analisis, dan produktivitas di {clean_text(SITE_NAME)}.</p></div>'
-        for tool in TOOLS_LIST
-    )
-    create_file(
-        "tools/all-tools.html",
-        get_header_html("All Tools", f"Daftar lengkap tools di {SITE_NAME}", "tools, audio, musik", f"{SITE_URL}/tools/all-tools.html")
-        + get_navbar_html()
-        + f'<div class="page-container"><h1>All Tools</h1><div class="cards-grid">{tools_cards}</div></div>'
-        + get_footer_html(),
-    )
+    # Generate halaman tools & susun data JSON tools
+    tool_cards_html = []
+    tools_json: list[dict] = []
     for tool_name in TOOLS_LIST:
         t_slug = slugify(tool_name)
-        t_path = f"tools/{t_slug}.html"
-        create_file(
-            t_path,
-            get_header_html(tool_name, f"{tool_name} di {SITE_NAME}", tool_name, f"{SITE_URL}/{t_path}")
+        t_rel_path = f"tools/{t_slug}.html"
+        t_url = f"{SITE_URL}/{t_rel_path}"
+        tools_json.append({
+            "name": tool_name,
+            "slug": t_slug,
+            "rel_path": t_rel_path,
+            "url": t_url,
+        })
+        tool_cards_html.append(
+            f'<div class="item-card"><h4><a href="/{t_rel_path}">{clean_text(tool_name)}</a></h4><p>Utilitas {clean_text(tool_name)} di {SITE_NAME}.</p></div>'
+        )
+        single_tool_html = (
+            get_header_html(
+                title=tool_name,
+                description=f"Halaman informasi dan panduan {tool_name} di {SITE_NAME}.",
+                keywords=f"{tool_name}, tools, {SITE_NAME}",
+                canonical_url=t_url,
+            )
             + get_navbar_html()
             + dedent(f"""\
-            <div class="page-container">
+            <main class="page-container">
+                <nav class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/all-tools.html">All Tools</a><span>/</span><span>{clean_text(tool_name)}</span></nav>
                 <h1>{clean_text(tool_name)}</h1>
-                <p>Halaman utilitas <strong>{clean_text(tool_name)}</strong> untuk mendukung alur kerja audio dan konten di {clean_text(SITE_NAME)}.</p>
-                {get_contact_form_html(tool_name)}
-            </div>
+                <p>Bagian dari koleksi utilitas <strong>{SITE_NAME}</strong> untuk mendukung pekerjaan audio, konten, dan web.</p>
+                {get_contact_form_html(f"Tool: {tool_name}")}
+            </main>
             """)
-            + get_footer_html(),
+            + get_footer_html()
         )
-        sitemap_urls.append(f"{SITE_URL}/{t_path}")
+        write_file(t_rel_path, single_tool_html)
 
-    home_cat_cards = "".join(
-        dedent(f"""\
-        <article class="card-item">
-            <span class="badge-cat">{count:,} items</span>
-            <h3><a href="/category/{slug}/index.html">{clean_text(slug.replace('-', ' ').title())}</a></h3>
-            <p>Jelajahi artikel mendalam dan panduan terkait {clean_text(slug.replace('-', ' '))}.</p>
-        </article>
-        """)
-        for slug, count in CATEGORIES_MACRO.items()
+    # Generate halaman utama (index.html)
+    cat_overview_cards = "".join(
+        f'<div class="item-card"><h4><a href="/category/{slugify(slug)}/index.html">{clean_text(get_category_label(slug))}</a></h4><p>Folder: <code>article/{clean_text(slugify(slug))}/</code></p><p>Target katalog: {cnt:,} item</p></div>'
+        for slug, cnt in CATEGORIES_MACRO.items()
     )
-    create_file(
-        "index.html",
-        get_header_html("Home", f"Portal artikel audio, musik, dan tools kreatif {SITE_NAME}", SITE_NAME, f"{SITE_URL}/")
+    latest_article_cards = "".join(
+        f'<div class="item-card"><span class="pill">{clean_text(a["category_title"])}</span><h4><a href="/{a["rel_path"]}">{clean_text(a["title"])}</a></h4><p>~{a["word_count"]:,} kata</p></div>'
+        for a in all_articles[:12]
+    )
+    index_html = (
+        get_header_html(
+            title="Beranda",
+            description="Referensi musik, efek suara, artikel panduan audio, dan tools kreatif.",
+            keywords=f"musik, audio, sound effects, loops, tools, {SITE_NAME}",
+            canonical_url=f"{SITE_URL}/",
+        )
         + get_navbar_html()
         + dedent(f"""\
-        <div class="page-container">
-            <h1>{clean_text(SITE_NAME)} — Panduan Audio, Musik &amp; Tools Kreator</h1>
-            <p>Telusuri {len(CATEGORIES_MACRO)} kategori utama dan {len(all_articles)} artikel panjang lengkap dengan fitur Listen dan artikel terkait.</p>
-            <h2>Kategori Utama</h2>
-            <div class="cards-grid">{home_cat_cards}</div>
+        <main class="page-container">
+            <h1>{SITE_NAME} — Direktori Artikel &amp; Kategori Audio</h1>
+            <p>Total artikel ter-generate: <strong>{len(all_articles)}</strong> artikel di <strong>{len(CATEGORIES_MACRO)}</strong> folder kategori.</p>
+            <h2>Artikel Terbaru</h2>
+            <div class="cards-grid">{latest_article_cards}</div>
+            <h2>Semua Kategori</h2>
+            <div class="cards-grid">{cat_overview_cards}</div>
+            <h2>Tools Tersedia</h2>
+            <div class="cards-grid">{''.join(tool_cards_html)}</div>
             {get_contact_form_html("Beranda FASTSONG")}
-        </div>
+        </main>
         """)
-        + get_footer_html(),
+        + get_footer_html()
     )
+    write_file("index.html", index_html)
 
-    static_pages = [
-        ("company/about.html", "About Us", f"Tentang {SITE_NAME} dan misi penyediaan panduan serta utilitas audio."),
-        ("contact.html", "Contact Us", f"Hubungi tim {SITE_NAME} untuk pertanyaan, lisensi, atau kolaborasi."),
-        ("terms.html", "Terms of Service", f"Ketentuan penggunaan layanan dan situs {SITE_NAME}."),
-        ("privacy.html", "Privacy Policy", f"Kebijakan privasi dan pengelolaan data di {SITE_NAME}."),
-    ]
-    for path, p_title, p_desc in static_pages:
-        create_file(
-            path,
-            get_header_html(p_title, p_desc, p_title, f"{SITE_URL}/{path}")
+    # Generate halaman wajib & legal
+    static_pages = {
+        "company/about.html": ("About Us", f"Tentang {SITE_NAME} ({DOMAIN}) dan tujuan direktori artikel serta tools kreatif."),
+        "contact.html": ("Contact Us", f"Hubungi tim {SITE_NAME} untuk pertanyaan, lisensi, atau masukan."),
+        "terms.html": ("Terms of Service", f"Syarat dan ketentuan penggunaan situs {SITE_NAME}."),
+        "privacy.html": ("Privacy Policy", f"Kebijakan privasi untuk pengunjung {SITE_NAME}."),
+    }
+    for rel_path, (p_title, p_desc) in static_pages.items():
+        html = (
+            get_header_html(p_title, p_desc, f"{p_title}, {SITE_NAME}", f"{SITE_URL}/{rel_path}")
             + get_navbar_html()
             + dedent(f"""\
-            <div class="page-container">
+            <main class="page-container">
                 <h1>{clean_text(p_title)}</h1>
                 <p>{clean_text(p_desc)}</p>
                 {get_contact_form_html(p_title)}
-            </div>
+            </main>
             """)
-            + get_footer_html(),
+            + get_footer_html()
         )
-        sitemap_urls.append(f"{SITE_URL}/{path}")
+        write_file(rel_path, html)
 
-    # 7. Generate sitemap.xml
-    today_str = date.today().isoformat()
-    url_entries = "\n".join(
-        f"  <url><loc>{clean_text(u)}</loc><lastmod>{today_str}</lastmod></url>"
-        for u in sitemap_urls
+    # Tulis file JSON terstruktur di dist/data/
+    write_json(
+        f"{DATA_DIR_REL}/articles.json",
+        {
+            "site_name": SITE_NAME,
+            "site_url": SITE_URL,
+            "updated_at": today_str,
+            "total": len(all_articles),
+            "articles": all_articles,
+        },
     )
-    create_file(
+    write_json(
+        f"{DATA_DIR_REL}/categories.json",
+        {
+            "site_name": SITE_NAME,
+            "site_url": SITE_URL,
+            "updated_at": today_str,
+            "total": len(categories_json),
+            "categories": categories_json,
+        },
+    )
+    write_json(
+        f"{DATA_DIR_REL}/tools.json",
+        {
+            "site_name": SITE_NAME,
+            "site_url": SITE_URL,
+            "updated_at": today_str,
+            "total": len(tools_json),
+            "tools": tools_json,
+        },
+    )
+    write_json(
+        f"{DATA_DIR_REL}/site-index.json",
+        {
+            "site_name": SITE_NAME,
+            "site_url": SITE_URL,
+            "domain": DOMAIN,
+            "updated_at": today_str,
+            "counts": {
+                "articles": len(all_articles),
+                "categories": len(categories_json),
+                "tools": len(tools_json),
+            },
+            "endpoints": {
+                "articles": f"/{DATA_DIR_REL}/articles.json",
+                "categories": f"/{DATA_DIR_REL}/categories.json",
+                "tools": f"/{DATA_DIR_REL}/tools.json",
+                "sitemap": "/sitemap.xml",
+                "robots": "/robots.txt",
+            },
+        },
+    )
+
+    # Generate sitemap.xml dan robots.txt
+    urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/{a['rel_path']}" for a in all_articles]
+    sitemap_entries = "".join(
+        f"<url><loc>{clean_text(u)}</loc><lastmod>{today_str}</lastmod></url>" for u in urls
+    )
+    write_file(
         "sitemap.xml",
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{url_entries}\n</urlset>\n',
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap_entries}</urlset>\n',
+    )
+    write_file(
+        "robots.txt",
+        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n",
     )
 
-    print(f"Selesai! Total {len(all_articles)} artikel berhasil dibuat di '{OUTPUT_DIR}/'.")
+    print(
+        f"Selesai! {len(all_articles)} artikel HTML & file JSON ({DATA_DIR_REL}/*.json) "
+        f"berhasil dibuat di '{OUTPUT_DIR.resolve()}'."
+    )
 
 
 if __name__ == "__main__":
-    generate_website()
+    generate_all()
