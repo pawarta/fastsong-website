@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Royalty Free Music &amp; Audio Generator - FASTSONG</title>
-    <meta name="description" content="Jelajahi kategori musik bebas royalti, efek suara, artikel panduan, dan tools kreator di FASTSONG.">
-    <meta name="keywords" content="royalty free music, free music download, sound effects, fastsong">
+    <title>Royalty Free Music, Articles &amp; Creator Tools - FASTSONG</title>
+    <meta name="description" content="Jelajahi artikel mendalam, kategori musik &amp; suara, fitur Listen, terjemahan multi bahasa, dan tools kreatif di FASTSONG.">
+    <meta name="keywords" content="royalty free music, free music download, sound effects, artikel musik, fastsong">
     <link rel="canonical" href="https://fastsong.eu.org/">
 
     <!-- Google Verification & AdSense -->
@@ -15,16 +15,20 @@
     <script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9308517202792186"></script>
     <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
 
-    <!-- Open Graph / Social Share -->
-    <meta property="og:title" content="Royalty Free Music &amp; Audio Generator - FASTSONG">
-    <meta property="og:description" content="Jelajahi kategori musik bebas royalti, efek suara, artikel panduan, dan tools kreator di FASTSONG.">
+    <!-- Open Graph / Twitter -->
+    <meta property="og:title" content="Royalty Free Music, Articles &amp; Creator Tools - FASTSONG">
+    <meta property="og:description" content="Jelajahi artikel mendalam, kategori musik &amp; suara, fitur Listen, terjemahan multi bahasa, dan tools kreatif di FASTSONG.">
     <meta property="og:url" content="https://fastsong.eu.org/">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://fastsong.eu.org/assets/img/meta-image.jpg">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Royalty Free Music, Articles &amp; Creator Tools - FASTSONG">
+    <meta name="twitter:description" content="Jelajahi artikel mendalam, kategori musik &amp; suara, fitur Listen, terjemahan multi bahasa, dan tools kreatif di FASTSONG.">
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80">
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#0d6efd">
+    <meta name="theme-color" content="#0f172a">
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -38,23 +42,63 @@
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
+<div id="google_translate_element" class="gt-hidden-bar"></div>
 <header class="site-header">
-    <div class="logo-container">
-        <a href="/"><span>FASTSONG</span></a>
+    <div class="header-inner">
+        <div class="brand-area">
+            <a href="/" class="brand-link">
+                <span class="brand-badge">♪</span>
+                <span class="brand-name">FASTSONG</span>
+            </a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle Navigation" aria-expanded="false">☰</button>
+        </div>
+
+        <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+            <ul class="nav-list">
+                <li><a href="/">Home</a></li>
+                <li class="has-dropdown">
+                    <button type="button" class="dropdown-btn" aria-expanded="false">Tools ▾</button>
+                    <div class="dropdown-menu">
+                        <a href="/tools/playlist-generator.html">Playlist Generator</a>
+                        <a href="/tools/genre-finder.html">Genre Finder</a>
+                        <a href="/tools/playlist-analyzer.html">Playlist Analyzer</a>
+                        <a href="/tools/practice-timer.html">Practice Timer</a>
+                        <a href="/tools/pitch-pipe.html">Pitch Pipe</a>
+                        <a href="/tools/circle-of-fifths.html">Circle of Fifths</a>
+                        <a href="/tools/all-tools.html">All Tools</a>
+                    </div>
+                </li>
+                <li class="has-dropdown">
+                    <button type="button" class="dropdown-btn" aria-expanded="false">Categories ▾</button>
+                    <div class="dropdown-menu dropdown-wide">
+                        <a href="/category/instrumental-music/index.html">Instrumental Music</a><a href="/category/vocal-songs/index.html">Vocal Songs</a><a href="/category/short-cues-intros/index.html">Short Cues Intros</a><a href="/category/loops/index.html">Loops</a><a href="/category/sound-effects/index.html">Sound Effects</a><a href="/category/alert/index.html">Alert</a><a href="/category/ambience-background/index.html">Ambience Background</a><a href="/category/click-pop-bell/index.html">Click Pop Bell</a><a href="/category/clock-timer-counter/index.html">Clock Timer Counter</a><a href="/category/comedy-funny/index.html">Comedy Funny</a>
+                    </div>
+                </li>
+                <li class="has-dropdown">
+                    <button type="button" class="dropdown-btn" aria-expanded="false">Pages ▾</button>
+                    <div class="dropdown-menu">
+                        <a href="/company/about.html">About Us</a>
+                        <a href="/contact.html">Contact Us</a>
+                        <a href="/terms.html">Terms of Service</a>
+                        <a href="/privacy.html">Privacy Policy</a>
+                    </div>
+                </li>
+                <li><a href="/contact.html">Contact</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-utilities">
+            <label for="langSelect" class="sr-only">Translate Language</label>
+            <select id="langSelect" class="lang-select" aria-label="Select Language">
+                <option value="en">🌐 English</option>
+                <option value="id">🇮🇩 Indonesia</option>
+                <option value="ru">🇷🇺 Rusia</option>
+                <option value="de">🇪🇺 Eropa (DE)</option>
+                <option value="ja">🇯🇵 Jepang (JP)</option>
+                <option value="ar">🇸🇦 Arab (AR)</option>
+            </select>
+        </div>
     </div>
-    <nav class="main-nav" aria-label="Main navigation">
-        <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/tools/playlist-generator.html">Playlist Generator</a></li>
-            <li><a href="/tools/genre-finder.html">Genre Finder</a></li>
-            <li><a href="/tools/practice-timer.html">Practice Timer</a></li>
-            <li><a href="/tools/pitch-pipe.html">Pitch Pipe</a></li>
-            <li><a href="/company/about.html">About</a></li>
-            <li><a href="/contact.html">Contact</a></li>
-            <li><a href="/terms.html">Terms</a></li>
-            <li><a href="/privacy.html">Privacy Policy</a></li>
-        </ul>
-    </nav>
 </header>
 <div class="adsense-banner">
     <ins class="adsbygoogle"
@@ -65,30 +109,274 @@
          data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 </div>
-<main class="container">
-    <h1>FASTSONG - Free Music, Articles &amp; Creator Tools</h1>
-    <p>Akses artikel panduan, kategori suara, dan tools kreatif langsung dari satu tempat.</p>
+        <main class="page-container">
+            <h1>FASTSONG — Artikel, Musik &amp; Tools Kreator</h1>
+            <p>Baca artikel panduan lengkap dengan struktur heading H1–H6, gambar ilustrasi, artikel terkait, fitur <strong>Listen</strong>, serta <strong>Translate multi bahasa</strong>.</p>
 
-    <h2>Artikel Terbaru</h2>
-    <ul>
-        <li><a href="/category/instrumental-music/article-1.html">Instrumental Music Guide &amp; Free Download #1</a></li><li><a href="/category/vocal-songs/article-1.html">Vocal Songs Guide &amp; Free Download #1</a></li><li><a href="/category/short-cues-intros/article-1.html">Short Cues Intros Guide &amp; Free Download #1</a></li><li><a href="/category/loops/article-1.html">Loops Guide &amp; Free Download #1</a></li><li><a href="/category/sound-effects/article-1.html">Sound Effects Guide &amp; Free Download #1</a></li><li><a href="/category/alert/article-1.html">Alert Guide &amp; Free Download #1</a></li><li><a href="/category/ambience-background/article-1.html">Ambience Background Guide &amp; Free Download #1</a></li><li><a href="/category/click-pop-bell/article-1.html">Click Pop Bell Guide &amp; Free Download #1</a></li><li><a href="/category/clock-timer-counter/article-1.html">Clock Timer Counter Guide &amp; Free Download #1</a></li><li><a href="/category/comedy-funny/article-1.html">Comedy Funny Guide &amp; Free Download #1</a></li><li><a href="/category/hit-explosion-impact/article-1.html">Hit Explosion Impact Guide &amp; Free Download #1</a></li><li><a href="/category/household/article-1.html">Household Guide &amp; Free Download #1</a></li><li><a href="/category/nature-animal/article-1.html">Nature Animal Guide &amp; Free Download #1</a></li><li><a href="/category/people-human/article-1.html">People Human Guide &amp; Free Download #1</a></li><li><a href="/category/sci-fi-artificial/article-1.html">Sci Fi Artificial Guide &amp; Free Download #1</a></li><li><a href="/category/swoosh-rise/article-1.html">Swoosh Rise Guide &amp; Free Download #1</a></li><li><a href="/category/technology-tools/article-1.html">Technology Tools Guide &amp; Free Download #1</a></li>
-    </ul>
+            <h2>Artikel Pilihan</h2>
+            <div class="cards-grid">
+                <div class="info-card">
+    <span class="badge-cat">Instrumental Music</span>
+    <h3><a href="/category/instrumental-music/article-1.html">Instrumental Music: Panduan Lengkap, Strategi &amp; Referensi #1</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Instrumental Music</span>
+    <h3><a href="/category/instrumental-music/article-2.html">Instrumental Music: Panduan Lengkap, Strategi &amp; Referensi #2</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Instrumental Music</span>
+    <h3><a href="/category/instrumental-music/article-3.html">Instrumental Music: Panduan Lengkap, Strategi &amp; Referensi #3</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Vocal Songs</span>
+    <h3><a href="/category/vocal-songs/article-1.html">Vocal Songs: Panduan Lengkap, Strategi &amp; Referensi #1</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Vocal Songs</span>
+    <h3><a href="/category/vocal-songs/article-2.html">Vocal Songs: Panduan Lengkap, Strategi &amp; Referensi #2</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Vocal Songs</span>
+    <h3><a href="/category/vocal-songs/article-3.html">Vocal Songs: Panduan Lengkap, Strategi &amp; Referensi #3</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Short Cues Intros</span>
+    <h3><a href="/category/short-cues-intros/article-1.html">Short Cues Intros: Panduan Lengkap, Strategi &amp; Referensi #1</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Short Cues Intros</span>
+    <h3><a href="/category/short-cues-intros/article-2.html">Short Cues Intros: Panduan Lengkap, Strategi &amp; Referensi #2</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Short Cues Intros</span>
+    <h3><a href="/category/short-cues-intros/article-3.html">Short Cues Intros: Panduan Lengkap, Strategi &amp; Referensi #3</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Loops</span>
+    <h3><a href="/category/loops/article-1.html">Loops: Panduan Lengkap, Strategi &amp; Referensi #1</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Loops</span>
+    <h3><a href="/category/loops/article-2.html">Loops: Panduan Lengkap, Strategi &amp; Referensi #2</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
+<div class="info-card">
+    <span class="badge-cat">Loops</span>
+    <h3><a href="/category/loops/article-3.html">Loops: Panduan Lengkap, Strategi &amp; Referensi #3</a></h3>
+    <p>Artikel panjang (~3,000 kata) lengkap dengan heading H1-H6, gambar, fitur Listen, dan artikel terkait.</p>
+</div>
 
-    <h2>Kategori Artikel</h2>
-    <div class="category-list">
-        <div class="card"><strong>Instrumental Music</strong><p>Target katalog: 710 item</p><a href="/category/instrumental-music/index.html">Buka Kategori →</a></div><div class="card"><strong>Vocal Songs</strong><p>Target katalog: 528 item</p><a href="/category/vocal-songs/index.html">Buka Kategori →</a></div><div class="card"><strong>Short Cues Intros</strong><p>Target katalog: 627 item</p><a href="/category/short-cues-intros/index.html">Buka Kategori →</a></div><div class="card"><strong>Loops</strong><p>Target katalog: 1460 item</p><a href="/category/loops/index.html">Buka Kategori →</a></div><div class="card"><strong>Sound Effects</strong><p>Target katalog: 314 item</p><a href="/category/sound-effects/index.html">Buka Kategori →</a></div><div class="card"><strong>Alert</strong><p>Target katalog: 166 item</p><a href="/category/alert/index.html">Buka Kategori →</a></div><div class="card"><strong>Ambience Background</strong><p>Target katalog: 501 item</p><a href="/category/ambience-background/index.html">Buka Kategori →</a></div><div class="card"><strong>Click Pop Bell</strong><p>Target katalog: 247 item</p><a href="/category/click-pop-bell/index.html">Buka Kategori →</a></div><div class="card"><strong>Clock Timer Counter</strong><p>Target katalog: 113 item</p><a href="/category/clock-timer-counter/index.html">Buka Kategori →</a></div><div class="card"><strong>Comedy Funny</strong><p>Target katalog: 155 item</p><a href="/category/comedy-funny/index.html">Buka Kategori →</a></div><div class="card"><strong>Hit Explosion Impact</strong><p>Target katalog: 463 item</p><a href="/category/hit-explosion-impact/index.html">Buka Kategori →</a></div><div class="card"><strong>Household</strong><p>Target katalog: 557 item</p><a href="/category/household/index.html">Buka Kategori →</a></div><div class="card"><strong>Nature Animal</strong><p>Target katalog: 459 item</p><a href="/category/nature-animal/index.html">Buka Kategori →</a></div><div class="card"><strong>People Human</strong><p>Target katalog: 832 item</p><a href="/category/people-human/index.html">Buka Kategori →</a></div><div class="card"><strong>Sci Fi Artificial</strong><p>Target katalog: 481 item</p><a href="/category/sci-fi-artificial/index.html">Buka Kategori →</a></div><div class="card"><strong>Swoosh Rise</strong><p>Target katalog: 323 item</p><a href="/category/swoosh-rise/index.html">Buka Kategori →</a></div><div class="card"><strong>Technology Tools</strong><p>Target katalog: 464 item</p><a href="/category/technology-tools/index.html">Buka Kategori →</a></div>
-    </div>
+            </div>
 
-    <h2>Tools Populer</h2>
-    <div class="tool-grid">
-        <div class="card"><strong>Playlist Generator</strong><p>Utilitas daring playlist generator untuk kreator.</p><a href="/tools/playlist-generator.html">Buka Tool →</a></div><div class="card"><strong>Genre Finder</strong><p>Utilitas daring genre finder untuk kreator.</p><a href="/tools/genre-finder.html">Buka Tool →</a></div><div class="card"><strong>Playlist Analyzer</strong><p>Utilitas daring playlist analyzer untuk kreator.</p><a href="/tools/playlist-analyzer.html">Buka Tool →</a></div><div class="card"><strong>All Tools</strong><p>Utilitas daring all tools untuk kreator.</p><a href="/tools/all-tools.html">Buka Tool →</a></div><div class="card"><strong>Blog</strong><p>Utilitas daring blog untuk kreator.</p><a href="/tools/blog.html">Buka Tool →</a></div><div class="card"><strong>Music Instruments</strong><p>Utilitas daring music instruments untuk kreator.</p><a href="/tools/music-instruments.html">Buka Tool →</a></div><div class="card"><strong>Practice Timer</strong><p>Utilitas daring practice timer untuk kreator.</p><a href="/tools/practice-timer.html">Buka Tool →</a></div><div class="card"><strong>Pitch Pipe</strong><p>Utilitas daring pitch pipe untuk kreator.</p><a href="/tools/pitch-pipe.html">Buka Tool →</a></div><div class="card"><strong>Circle of Fifths</strong><p>Utilitas daring circle of fifths untuk kreator.</p><a href="/tools/circle-of-fifths.html">Buka Tool →</a></div>
-    </div>
-</main>
+            <h2>Kategori Artikel</h2>
+            <div class="cards-grid">
+                <div class="info-card">
+    <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80" alt="Instrumental Music" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">710 Items</span>
+    <h3><a href="/category/instrumental-music/index.html">Instrumental Music</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi instrumental music.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80" alt="Vocal Songs" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">528 Items</span>
+    <h3><a href="/category/vocal-songs/index.html">Vocal Songs</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi vocal songs.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=80" alt="Short Cues Intros" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">627 Items</span>
+    <h3><a href="/category/short-cues-intros/index.html">Short Cues Intros</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi short cues intros.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80" alt="Loops" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">1460 Items</span>
+    <h3><a href="/category/loops/index.html">Loops</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi loops.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80" alt="Sound Effects" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">314 Items</span>
+    <h3><a href="/category/sound-effects/index.html">Sound Effects</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi sound effects.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80" alt="Alert" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">166 Items</span>
+    <h3><a href="/category/alert/index.html">Alert</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi alert.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80" alt="Ambience Background" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">501 Items</span>
+    <h3><a href="/category/ambience-background/index.html">Ambience Background</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi ambience background.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80" alt="Click Pop Bell" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">247 Items</span>
+    <h3><a href="/category/click-pop-bell/index.html">Click Pop Bell</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi click pop bell.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=80" alt="Clock Timer Counter" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">113 Items</span>
+    <h3><a href="/category/clock-timer-counter/index.html">Clock Timer Counter</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi clock timer counter.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80" alt="Comedy Funny" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">155 Items</span>
+    <h3><a href="/category/comedy-funny/index.html">Comedy Funny</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi comedy funny.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80" alt="Hit Explosion Impact" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">463 Items</span>
+    <h3><a href="/category/hit-explosion-impact/index.html">Hit Explosion Impact</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi hit explosion impact.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80" alt="Household" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">557 Items</span>
+    <h3><a href="/category/household/index.html">Household</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi household.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80" alt="Nature Animal" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">459 Items</span>
+    <h3><a href="/category/nature-animal/index.html">Nature Animal</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi nature animal.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80" alt="People Human" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">832 Items</span>
+    <h3><a href="/category/people-human/index.html">People Human</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi people human.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=80" alt="Sci Fi Artificial" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">481 Items</span>
+    <h3><a href="/category/sci-fi-artificial/index.html">Sci Fi Artificial</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi sci fi artificial.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80" alt="Swoosh Rise" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">323 Items</span>
+    <h3><a href="/category/swoosh-rise/index.html">Swoosh Rise</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi swoosh rise.</p>
+</div>
+<div class="info-card">
+    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80" alt="Technology Tools" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80'">
+    <span class="badge-cat">464 Items</span>
+    <h3><a href="/category/technology-tools/index.html">Technology Tools</a></h3>
+    <p>Artikel mendalam, panduan penggunaan, serta referensi technology tools.</p>
+</div>
+
+            </div>
+
+            <h2>Tools Kreator</h2>
+            <div class="cards-grid">
+                <div class="info-card">
+    <h3><a href="/tools/playlist-generator.html">Playlist Generator</a></h3>
+    <p>Utilitas daring playlist generator untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/genre-finder.html">Genre Finder</a></h3>
+    <p>Utilitas daring genre finder untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/playlist-analyzer.html">Playlist Analyzer</a></h3>
+    <p>Utilitas daring playlist analyzer untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/all-tools.html">All Tools</a></h3>
+    <p>Utilitas daring all tools untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/blog.html">Blog</a></h3>
+    <p>Utilitas daring blog untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/music-instruments.html">Music Instruments</a></h3>
+    <p>Utilitas daring music instruments untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/practice-timer.html">Practice Timer</a></h3>
+    <p>Utilitas daring practice timer untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/pitch-pipe.html">Pitch Pipe</a></h3>
+    <p>Utilitas daring pitch pipe untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/circle-of-fifths.html">Circle of Fifths</a></h3>
+    <p>Utilitas daring circle of fifths untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/online-code-editor.html">Online Code Editor</a></h3>
+    <p>Utilitas daring online code editor untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/qr-code-generator.html">QR Code Generator</a></h3>
+    <p>Utilitas daring qr code generator untuk membantu alur kerja kreator.</p>
+</div>
+<div class="info-card">
+    <h3><a href="/tools/color-code-generator.html">Color Code Generator</a></h3>
+    <p>Utilitas daring color code generator untuk membantu alur kerja kreator.</p>
+</div>
+
+            </div>
+
+            <section class="contact-box" id="contact-form-section">
+    <h3>Contact Form — Beranda FASTSONG</h3>
+    <p>Punya pertanyaan seputar artikel, lisensi audio, kolaborasi, atau masukan fitur? Kirim pesan langsung melalui formulir di bawah ini.</p>
+    <form class="contact-form" id="fastsongContactForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cfName">Nama Lengkap</label>
+                <input type="text" id="cfName" name="name" placeholder="Masukkan nama Anda" required>
+            </div>
+            <div class="form-group">
+                <label for="cfEmail">Alamat Email</label>
+                <input type="email" id="cfEmail" name="email" placeholder="nama@email.com" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="cfTopic">Topik Pesan</label>
+            <select id="cfTopic" name="topic">
+                <option value="article-feedback">Masukan &amp; Koreksi Artikel</option>
+                <option value="licensing">Lisensi Musik &amp; Audio</option>
+                <option value="partnership">Kerja Sama &amp; Media</option>
+                <option value="support">Bantuan Teknis &amp; Tools</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="cfMessage">Pesan Anda</label>
+            <textarea id="cfMessage" name="message" rows="4" placeholder="Tuliskan pertanyaan atau pesan Anda secara jelas..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Kirim Pesan</button>
+        <div class="form-status" id="contactFormStatus" role="status" aria-live="polite"></div>
+    </form>
+</section>
+
+        </main>
 <footer class="site-footer">
     <div class="footer-grid">
         <div class="footer-col">
             <h3>FASTSONG</h3>
-            <p>Platform musik bebas royalti, efek suara, dan utilitas audio untuk kreator konten.</p>
+            <p>Platform referensi musik bebas royalti, efek suara, panduan audio mendalam, serta tools kreatif untuk kreator konten, editor video, dan podcaster.</p>
+            <p class="footer-meta">Domain: <a href="https://fastsong.eu.org">fastsong.eu.org</a></p>
         </div>
         <div class="footer-col">
             <h3>Popular Tools</h3>
@@ -102,15 +390,26 @@
             </ul>
         </div>
         <div class="footer-col">
-            <h3>Legal & Sitemap</h3>
+            <h3>Categories</h3>
+            <ul>
+                <li><a href="/category/instrumental-music/index.html">Instrumental Music</a></li>
+                <li><a href="/category/vocal-songs/index.html">Vocal Songs</a></li>
+                <li><a href="/category/loops/index.html">Loops</a></li>
+                <li><a href="/category/sound-effects/index.html">Sound Effects</a></li>
+                <li><a href="/category/ambience-background/index.html">Ambience &amp; Background</a></li>
+                <li><a href="/category/technology-tools/index.html">Technology &amp; Tools</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h3>Halaman Wajib &amp; Legal</h3>
             <ul>
                 <li><a href="/">Home</a></li>
                 <li><a href="/company/about.html">About Us</a></li>
+                <li><a href="/contact.html">Contact Us</a></li>
+                <li><a href="/terms.html">Terms of Service</a></li>
+                <li><a href="/privacy.html">Privacy Policy</a></li>
                 <li><a href="/sitemap.xml">Sitemap XML</a></li>
                 <li><a href="/robots.txt">Robots TXT</a></li>
-                <li><a href="/contact.html">Contact Us</a></li>
-                <li><a href="/privacy.html">Privacy Policy</a></li>
-                <li><a href="/terms.html">Terms of Service</a></li>
             </ul>
         </div>
     </div>
@@ -118,5 +417,18 @@
         <p>&copy; <a href="https://fastsong.eu.org">FASTSONG</a> - All Rights Reserved - Powered by <a href="https://relmusic.github.io">Relmusic</a></p>
     </div>
 </footer>
+
+<!-- Google Translate Script -->
+<script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'en,id,ru,de,ja,ar,es,fr',
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+</script>
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<script src="/assets/js/site.js"></script>
 </body>
 </html>
