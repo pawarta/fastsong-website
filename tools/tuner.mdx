@@ -15,6 +15,10 @@ keywords:
 
 The FASTSONG Tuner provides a chromatic reference for tuning instruments. It displays the detected or selected pitch along with its deviation in cents from standard concert pitch (A4 = 440 Hz). This helps musicians tune guitars, violins, wind instruments, and more without needing a dedicated hardware tuner.
 
+## Try it
+
+<Tuner />
+
 ## How to use
 
 <Steps>
@@ -87,3 +91,172 @@ The FASTSONG Tuner provides a chromatic reference for tuning instruments. It dis
 <Card title="Open Tuner" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/tuner.html">
   Use the full tool on the FASTSONG website.
 </Card>
+
+export const Tuner = () => {
+  const [running, setRunning] = React.useState(false);
+  const [error, setError] = React.useState(null);
+  const [a4, setA4] = React.useState(440);
+  const [display, setDisplay] = React.useState({ note: "--", octave: "-", freq: 0, cents: 0 });
+  const audioRef = React.useRef(null);
+  const analyserRef = React.useRef(null);
+  const rafRef = React.useRef(null);
+  const bufRef = React.useRef(null);
+
+  const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+  const autocorrelation = (buf, sampleRate) => {
+    const size = buf.length;
+    let rms = 0;
+    for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / size);
+    if (rms < 0.001) return -1;
+
+    let r1 = 0, r2 = size - 1, thres = 0.2;
+    for (let i = 0; i < size / 2; i++) {
+      if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+    }
+    for (let i = 1; i < size / 2; i++) {
+      if (Math.abs(buf[size - i]) < thres) { r2 = size - i; break; }
+    }
+
+    const c = new Array(size).fill(0);
+    for (let i = r1; i < r2; i++) {
+      for (let j = r1; j < r2 - i; j++) {
+        c[i] += buf[j] * buf[j + i];
+      }
+    }
+
+    let d = 0;
+    for (; d < r2 - r1 && c[d] > c[d + 1]; d++);
+    let maxVal = -1, maxPos = -1;
+    for (let i = d; i < r2 - r1; i++) {
+      if (c[i] > maxVal) { maxVal = c[i]; maxPos = i; }
+    }
+    let T0 = maxPos;
+
+    const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+    const a = (x1 + x3 - 2 * x2) / 2;
+    const b = (x3 - x1) / 2;
+    if (a) T0 = T0 - b / (2 * a);
+
+    return sampleRate / T0;
+  };
+
+  const freqToNote = (freq) => {
+    if (freq <= 0) return { note: "--", octave: "-", cents: 0 };
+    const midi = 69 + 12 * Math.log2(freq / a4);
+    const rounded = Math.round(midi);
+    const cents = Math.round((midi - rounded) * 100);
+    const noteIndex = ((rounded % 12) + 12) % 12;
+    const octave = Math.floor(rounded / 12) - 1;
+    return { note: noteNames[noteIndex], octave, cents };
+  };
+
+  const update = () => {
+    const analyser = analyserRef.current;
+    const buf = bufRef.current;
+    if (!analyser || !buf) return;
+    analyser.getFloatTimeDomainData(buf);
+    const sampleRate = audioRef.current.sampleRate;
+    const freq = autocorrelation(buf, sampleRate);
+    if (freq > 0) {
+      const info = freqToNote(freq);
+      setDisplay({ note: info.note, octave: String(info.octave), freq: Math.round(freq), cents: info.cents });
+    }
+    rafRef.current = requestAnimationFrame(update);
+  };
+
+  const start = async () => {
+    try {
+      setError(null);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: false } });
+      const audio = new AudioContext();
+      const source = audio.createMediaStreamSource(stream);
+      const analyser = audio.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      audioRef.current = audio;
+      analyserRef.current = analyser;
+      bufRef.current = new Float32Array(analyser.fftSize);
+      setRunning(true);
+      rafRef.current = requestAnimationFrame(update);
+    } catch (e) {
+      setError("Microphone access denied or unavailable.");
+    }
+  };
+
+  const stop = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (audioRef.current) {
+      audioRef.current.close();
+      audioRef.current = null;
+    }
+    analyserRef.current = null;
+    bufRef.current = null;
+    setRunning(false);
+    setDisplay({ note: "--", octave: "-", freq: 0, cents: 0 });
+  };
+
+  React.useEffect(() => {
+    return () => stop();
+  }, []);
+
+  const needlePercent = Math.max(-50, Math.min(50, display.cents)) + 50;
+  const btnStyle = { type: "button", font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer" };
+  const inputStyle = { font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 12, alignItems: "end", flexWrap: "wrap" }}>
+        <label style={{ display: "grid", gap: 4 }}>
+          <span>A4 reference (Hz)</span>
+          <input style={{ ...inputStyle, width: 100 }} type="number" value={a4} onChange={(e) => setA4(Number(e.target.value))} />
+        </label>
+        {!running ? (
+          <button type="button" style={btnStyle} onClick={start}>Start</button>
+        ) : (
+          <button type="button" style={{ ...btnStyle, background: "#dc3545" }} onClick={stop}>Stop</button>
+        )}
+      </div>
+
+      {error && <div style={{ color: "#dc3545" }}>{error}</div>}
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, textAlign: "center" }}>
+        <div>
+          <div style={{ fontSize: 12, opacity: 0.7 }}>Note</div>
+          <div style={{ fontSize: 32, fontWeight: 700 }}>{display.note}</div>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, opacity: 0.7 }}>Octave</div>
+          <div style={{ fontSize: 32, fontWeight: 700 }}>{display.octave}</div>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, opacity: 0.7 }}>Frequency (Hz)</div>
+          <div style={{ fontSize: 32, fontWeight: 700 }}>{display.freq}</div>
+        </div>
+      </div>
+
+      <div>
+        <div style={{ fontSize: 12, opacity: 0.7, textAlign: "center", marginBottom: 6 }}>Cents offset: {display.cents > 0 ? "+" : ""}{display.cents}</div>
+        <div style={{ height: 8, background: "rgba(127,127,127,.15)", borderRadius: 4, position: "relative" }}>
+          <div style={{
+            position: "absolute",
+            left: `${needlePercent}%`,
+            top: -4,
+            width: 4,
+            height: 16,
+            background: display.cents >= -5 && display.cents <= 5 ? "#28a745" : "#dc3545",
+            borderRadius: 2,
+            transform: "translateX(-50%)"
+          }} />
+          <div style={{ position: "absolute", left: "50%", top: 0, width: 2, height: 8, background: "rgba(127,127,127,.5)", transform: "translateX(-50%)" }} />
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, opacity: 0.6, marginTop: 4 }}>
+          <span>-50</span>
+          <span>0</span>
+          <span>+50</span>
+        </div>
+      </div>
+    </div>
+  );
+};

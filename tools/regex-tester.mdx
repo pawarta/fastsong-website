@@ -92,3 +92,121 @@ The regex tester lets you write regular expressions and test them against sample
     Encode and decode Base64 strings.
   </Card>
 </CardGroup>
+
+export const RegexTester = () => {
+  const [pattern, setPattern] = useState('([A-Z])\\w+');
+  const [sampleText, setSampleText] = useState('Hello World Regex');
+  const [flags, setFlags] = useState({ g: true, i: false, m: false, s: false, u: false });
+  const [error, setError] = useState(null);
+  const [matches, setMatches] = useState([]);
+  const [copied, setCopied] = useState(false);
+
+  function update() {
+    const flagStr = Object.keys(flags).filter(f => flags[f]).join('');
+    setError(null);
+    setMatches([]);
+    if (!pattern) return;
+    try {
+      const re = new RegExp(pattern, flagStr);
+      const results = [];
+      let m;
+      if (flags.g) {
+        while ((m = re.exec(sampleText)) !== null) {
+          if (m[0].length === 0) {
+            re.lastIndex++;
+            if (re.lastIndex > sampleText.length) break;
+            continue;
+          }
+          results.push({ index: m.index, match: m[0], groups: m.slice(1) });
+        }
+      } else {
+        m = re.exec(sampleText);
+        if (m) results.push({ index: m.index, match: m[0], groups: m.slice(1) });
+      }
+      setMatches(results);
+    } catch (e) {
+      setError('Invalid regex: ' + e.message);
+    }
+  }
+
+  function toggleFlag(f) {
+    setFlags(prev => ({ ...prev, [f]: !prev[f] }));
+  }
+
+  useEffect(() => { update(); }, []);
+  useEffect(() => { update(); }, [pattern, sampleText, flags]);
+
+  const flagStr = Object.keys(flags).filter(f => flags[f]).join('');
+  const regexPreview = '/' + pattern + '/' + flagStr;
+
+  function copyRegex() {
+    navigator.clipboard.writeText(regexPreview).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1200); });
+  }
+
+  const segments = [];
+  if (matches.length && sampleText) {
+    let last = 0;
+    for (const match of matches) {
+      const start = match.index;
+      const end = start + match.match.length;
+      if (start >= last) {
+        if (start > last) segments.push({ text: sampleText.slice(last, start), highlight: false });
+        segments.push({ text: sampleText.slice(start, end), highlight: true });
+        last = end;
+      }
+    }
+    if (last < sampleText.length) segments.push({ text: sampleText.slice(last), highlight: false });
+  }
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <label style={{ flex: "1 1 280px" }}>
+          Pattern
+          <input value={pattern} onChange={e => setPattern(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, width: "100%" }} />
+        </label>
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          {['g','i','m','s','u'].map(f => (
+            <button type="button" key={f} onClick={() => toggleFlag(f)} style={{ font: "inherit", color: flags[f] ? "#fff" : "inherit", background: flags[f] ? "#0d6efd" : "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: "6px 10px", cursor: "pointer", minWidth: 32 }}>
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+      <label>
+        Test text
+        <textarea value={sampleText} onChange={e => setSampleText(e.target.value)} rows={4} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, width: "100%" }} />
+      </label>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <code style={{ fontSize: 14, background: "rgba(127,127,127,.12)", padding: "4px 8px", borderRadius: 6 }}>{regexPreview}</code>
+        <button type="button" onClick={copyRegex} style={{ font: "inherit", background: "#0d6efd", color: "#fff", border: "none", borderRadius: 8, padding: "6px 12px", cursor: "pointer" }}>
+          {copied ? "Copied" : "Copy regex"}
+        </button>
+      </div>
+      {error && <div style={{ color: "#dc2626", fontSize: 14 }}>{error}</div>}
+      {!error && matches.length > 0 && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <div style={{ fontSize: 14 }}>Matches: {matches.length}</div>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+            {matches.map((m, idx) => (
+              <li key={idx} style={{ background: "rgba(127,127,127,.10)", borderRadius: 8, padding: 10 }}>
+                <div style={{ fontSize: 14 }}><strong>Match {idx + 1}</strong> at index {m.index}: <code>{m.match}</code></div>
+                {m.groups.length > 0 && (
+                  <div style={{ fontSize: 13, marginTop: 4 }}>
+                    Groups: {m.groups.map((g, gi) => <span key={gi} style={{ marginRight: 8 }}><code>{g === undefined ? 'undefined' : g}</code></span>)}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div style={{ font: "inherit", color: "inherit", background: "#fff", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 10, whiteSpace: "pre-wrap" }}>
+            {segments.map((s, i) => s.highlight ? <mark key={i} style={{ background: "#fef08a", padding: "0 2px", borderRadius: 4 }}>{s.text}</mark> : <span key={i}>{s.text}</span>)}
+          </div>
+        </div>
+      )}
+      {!error && matches.length === 0 && pattern && sampleText && (
+        <div style={{ fontSize: 14, color: "#666" }}>No matches found.</div>
+      )}
+    </div>
+  );
+};

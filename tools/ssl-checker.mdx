@@ -13,6 +13,10 @@ keywords:
 
 The SSL Checker tests the HTTPS setup of any public domain. It connects to the server, reads the certificate chain, and reports on validity, expiry, supported TLS versions, and common security settings. Use it to catch expiring certificates, missing intermediates, and weak protocols before they affect visitors.
 
+## Try it
+
+<SslHelper />
+
 <Card title="Open SSL Checker" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/ssl-checker.html">
   Use the full tool on the FASTSONG website.
 </Card>
@@ -84,3 +88,72 @@ The SSL Checker tests the HTTPS setup of any public domain. It connects to the s
     View headers returned by any URL.
   </Card>
 </CardGroup>
+
+export const SslHelper = () => {
+  const [url, setUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const normalize = (raw) => {
+    let s = raw.trim();
+    if (!s) return "";
+    s = s.replace(/^https?:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
+    return s;
+  };
+
+  const isValid = (s) => /^[a-z0-9][a-z0-9\-\.]+\.[a-z]+$/.test(s);
+
+  const domain = normalize(url);
+  const valid = isValid(domain);
+
+  const copy = (text) => {
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span>Domain to check</span>
+        <input
+          type="text"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="example.com"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+
+      <p style={{ margin: 0 }}>Live lookups run on the FASTSONG website or the services below.</p>
+
+      {valid && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <div style={{ display: "grid", gap: 6 }}>
+            <strong>Copyable CLI command</strong>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <code style={{ flex: 1, padding: 8, borderRadius: 8, background: "rgba(127,127,127,.12)", wordBreak: "break-all" }}>
+                openssl s_client -connect {domain}:443 -servername {domain} &lt;/dev/null | openssl x509 -noout -dates -issuer -subject
+              </code>
+              <button type="button" onClick={() => copy(`openssl s_client -connect ${domain}:443 -servername ${domain} </dev/null | openssl x509 -noout -dates -issuer -subject`)} style={{ font: "inherit", background: "#0d6efd", color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer" }}>
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <a href={`https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(domain)}`} target="_blank" rel="noopener" style={{ color: "#0d6efd", textDecoration: "none" }}>
+              SSL Labs Test
+            </a>
+            <a href="https://fastsong.eu.org/tools/ssl-checker.html" target="_blank" rel="noopener" style={{ color: "#0d6efd", textDecoration: "none" }}>
+              FASTSONG SSL Checker
+            </a>
+          </div>
+        </div>
+      )}
+
+      {!valid && domain && (
+        <p style={{ color: "#dc3545", margin: 0 }}>Please enter a valid domain.</p>
+      )}
+    </div>
+  );
+};

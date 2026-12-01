@@ -13,6 +13,12 @@ keywords:
 
 A Reverse IP Lookup reveals which other domain names resolve to the same IP address. This is particularly useful when a website is hosted on shared hosting, where many domains sit on a single server. Understanding neighboring domains helps with security research, SEO context, and hosting evaluation.
 
+## Try it
+
+Enter an IP address to get lookup links. Live PTR resolution requires an active DNS server; use the links below or the full FASTSONG tool.
+
+<ReverseIpHelper />
+
 <Card title="Open Reverse IP Lookup" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/reverse-ip-lookup.html">
   Use the full tool on the FASTSONG website.
 </Card>
@@ -90,3 +96,67 @@ A Reverse IP Lookup reveals which other domain names resolve to the same IP addr
     Inspect server headers for any domain.
   </Card>
 </CardGroup>
+
+export const ReverseIpHelper = () => {
+  const [raw, setRaw] = React.useState("");
+  const [copied, setCopied] = React.useState(false);
+
+  const ip = React.useMemo(() => raw.trim(), [raw]);
+
+  const isIPv4 = React.useMemo(() => {
+    return /^(\d{1,3}\.){3}\d{1,3}$/.test(ip) && ip.split(".").every((o) => +o >= 0 && +o <= 255);
+  }, [ip]);
+
+  const isIPv6 = React.useMemo(() => {
+    if (!ip) return false;
+    const parts = ip.split(":");
+    const hasDouble = ip.includes("::");
+    if (hasDouble ? parts.length > 8 : parts.length !== 8) return false;
+    return parts.every((p) => p === "" || /^[0-9a-fA-F]{1,4}$/.test(p));
+  }, [ip]);
+
+  const isValid = isIPv4 || isIPv6;
+
+  const arpa = React.useMemo(() => {
+    if (!isIPv4) return "";
+    return ip.split(".").reverse().join(".") + ".in-addr.arpa";
+  }, [ip, isIPv4]);
+
+  const handleCopy = (text) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span>IP address</span>
+        <input
+          type="text"
+          value={raw}
+          onChange={(e) => setRaw(e.target.value)}
+          placeholder="1.2.3.4"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <button type="button" onClick={() => handleCopy(`dig -x ${ip}`)} disabled={!isValid} style={{ font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 12px", opacity: isValid ? 1 : 0.5 }}>
+          Copy: dig -x {ip || "..."}
+        </button>
+        <button type="button" onClick={() => handleCopy(`host ${ip}`)} disabled={!isValid} style={{ font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 12px", opacity: isValid ? 1 : 0.5 }}>
+          Copy: host {ip || "..."}
+        </button>
+        {copied && <span style={{ fontSize: 12, color: "inherit" }}>Copied</span>}
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: "inherit", opacity: 0.8 }}>Live lookups run on the FASTSONG website or the services below.</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <a href="https://fastsong.eu.org/tools/reverse-ip-lookup.html" target="_blank" rel="noopener" style={{ color: "#0d6efd" }}>FASTSONG tool</a>
+        {isValid && isIPv4 && arpa && (
+          <a href={`https://dns.google/query?name=${encodeURIComponent(arpa)}&type=PTR`} target="_blank" rel="noopener" style={{ color: "#0d6efd" }}>Google DNS</a>
+        )}
+      </div>
+    </div>
+  );
+};

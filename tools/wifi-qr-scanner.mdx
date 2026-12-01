@@ -19,6 +19,10 @@ The Wi-Fi QR scanner helps you create QR codes that contain your network credent
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<WifiQrGenerator />
+
 ## How to use
 
 <Steps>
@@ -88,3 +92,98 @@ The Wi-Fi QR scanner helps you create QR codes that contain your network credent
     Pick and convert colors for your design projects.
   </Card>
 </CardGroup>
+
+export const WifiQrGenerator = () => {
+  const [ssid, setSsid] = useState('MyNetwork');
+  const [password, setPassword] = useState('password123');
+  const [security, setSecurity] = useState('WPA');
+  const [hidden, setHidden] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    if (window.qrcode) { setLoaded(true); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    s.onload = () => setLoaded(true);
+    s.onerror = () => setLoaded(false);
+    document.head.appendChild(s);
+    return () => { if (s.parentNode) s.parentNode.removeChild(s); };
+  }, []);
+
+  function escapeWifi(str) {
+    return str.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/:/g, '\\:').replace(/"/g, '\\"');
+  }
+
+  const qrString = 'WIFI:T:' + security + ';S:' + escapeWifi(ssid) + ';P:' + escapeWifi(password) + ';H:' + (hidden ? 'true' : 'false') + ';;';
+
+  useEffect(() => {
+    if (!loaded || !canvasRef.current) return;
+    const qr = window.qrcode(0, 'M');
+    qr.addData(qrString);
+    qr.make();
+    const moduleCount = qr.getModuleCount();
+    const cellSize = 6;
+    const canvas = canvasRef.current;
+    canvas.width = moduleCount * cellSize;
+    canvas.height = moduleCount * cellSize;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < moduleCount; r++) {
+      for (let c = 0; c < moduleCount; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+  }, [loaded, ssid, password, security, hidden]);
+
+  function download() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const a = document.createElement('a');
+    a.download = 'wifi-qr.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label>
+        SSID
+        <input value={ssid} onChange={e => setSsid(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, width: "100%" }} />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <label style={{ flex: "1 1 200px" }}>
+          Security
+          <select value={security} onChange={e => setSecurity(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, width: "100%" }}>
+            <option>WPA</option>
+            <option>WEP</option>
+            <option>nopass</option>
+          </select>
+        </label>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+          <input type="checkbox" checked={hidden} onChange={e => setHidden(e.target.checked)} style={{ cursor: "pointer" }} />
+          Hidden network
+        </label>
+      </div>
+      <label>
+        Password
+        <input type="text" value={password} onChange={e => setPassword(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, width: "100%" }} />
+      </label>
+      <div style={{ fontSize: 13, color: "#666", wordBreak: "break-all" }}>{qrString}</div>
+      <div style={{ textAlign: "center" }}>
+        {!loaded ? (
+          <div style={{ color: "#666", fontSize: 14 }}>Loading QR library...</div>
+        ) : (
+          <canvas ref={canvasRef} style={{ display: "block", margin: "0 auto", borderRadius: 8, border: "1px solid rgba(127,127,127,.25)" }} />
+        )}
+      </div>
+      <button type="button" onClick={download} disabled={!loaded} style={{ font: "inherit", background: "#0d6efd", color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer" }}>
+        Download PNG
+      </button>
+    </div>
+  );
+};

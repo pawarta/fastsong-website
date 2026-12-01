@@ -1,1 +1,138 @@
+---
+title: "Room RT60 Estimator (Sabine)"
+sidebarTitle: "RT60 Sabine"
+description: "Estimate the reverberation time RT60 of a room using the Sabine equation from room volume and total absorption."
+keywords:
+  - "RT60"
+  - "reverb time"
+  - "Sabine"
+  - "room acoustics"
+  - "absorption"
+---
 
+{/* repo sync */}
+
+This tool calculates the RT60 reverberation time for a room using the classic Sabine equation. Provide the total room volume and the total absorption to get an estimate of the time it takes for sound to decay by 60 dB.
+
+## Try it
+
+<Rt60Sabine />
+
+<Card title="Open on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/rt60-sabine">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+## Formula
+
+RT60 = 0.161 x V / A
+
+- V is the room volume in cubic meters.
+- A is the total absorption in metric sabins, calculated as the sum of each surface area multiplied by its absorption coefficient.
+
+## How to use
+
+<Steps>
+  <Step title="Enter room volume">
+    Input the total volume of the room in cubic meters.
+  </Step>
+  <Step title="Enter total absorption">
+    Input the total absorption in metric sabins. This is the sum of all surface areas multiplied by their respective absorption coefficients.
+  </Step>
+  <Step title="Read the result">
+    The tool computes the estimated RT60 value in seconds using the Sabine equation.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What does RT60 mean?">
+    RT60 is the time it takes for the sound pressure level in a room to decay by 60 dB after the sound source has stopped.
+  </Accordion>
+
+  <Accordion title="How do I find the total absorption?">
+    Multiply each surface area by its absorption coefficient, then add all of those values together to get the total absorption in metric sabins.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Room Mode Calculator" href="/tools/room-mode">
+    Calculate room modes for acoustic analysis.
+  </Card>
+
+  <Card title="Wavelength Calculator" href="/tools/wavelength">
+    Compute wavelength from frequency and vice versa.
+  </Card>
+</CardGroup>
+
+export const Rt60Sabine = () => {
+  const [volume, setVolume] = useState("");
+  const [absorption, setAbsorption] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const volNum = parseFloat(volume);
+  const absNum = parseFloat(absorption);
+  const valid = !isNaN(volNum) && !isNaN(absNum) && absNum > 0 && volNum >= 0;
+  const rt60 = valid ? ((0.161 * volNum) / absNum).toFixed(2) : null;
+
+  const handleCopy = async () => {
+    if (rt60 === null) return;
+    try {
+      await navigator.clipboard.writeText(String(rt60));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span>Room volume (m³)</span>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          value={volume}
+          onChange={(e) => setVolume(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span>Total absorption (metric sabins)</span>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          value={absorption}
+          onChange={(e) => setAbsorption(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div>
+        <strong>RT60 (seconds):</strong>{" "}
+        {valid ? (
+          <span>{rt60} s</span>
+        ) : (
+          <span style={{ opacity: 0.7 }}>—</span>
+        )}
+      </div>
+      {valid && (
+        <div style={{ fontSize: 14, opacity: 0.85 }}>
+          RT60 = 0.161 × {volNum} / {absNum} ≈ {rt60} s
+        </div>
+      )}
+      <div style={{ display: "flex", gap: 8 }}>
+        <button
+          type="button"
+          disabled={!valid}
+          onClick={handleCopy}
+          style={{ font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 12px", cursor: valid ? "pointer" : "not-allowed", opacity: valid ? 1 : 0.5 }}
+        >
+          {copied ? "Copied" : "Copy result"}
+        </button>
+      </div>
+    </div>
+  );
+};
