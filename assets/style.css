@@ -1,0 +1,6 @@
+.prose-fs p,.prose-fs li{font-family:Merriweather,serif;line-height:1.9;margin:0 0 1.2rem}body{font-family:'Plus Jakarta Sans',sans-serif}
+.prose-fs h2{font-size:1.5rem;font-weight:800;margin:2rem 0 .8rem}.prose-fs h3{font-size:1.15rem;font-weight:700;margin:1.4rem 0 .5rem}
+.prose-fs blockquote{border-left:4px solid #8b7bff;padding:.4rem 1rem;margin:1.5rem 0;font-family:Merriweather,serif;font-style:italic}
+.skiptranslate iframe,.goog-te-banner-frame{display:none!important}body{top:0!important}#google_translate_element{display:none}
+.slide{transition:opacity .6s}.bar{animation:eq 1s infinite alternate}@keyframes eq{to{height:30%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

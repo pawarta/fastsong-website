@@ -1,1 +1,1 @@
-
+tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','sans-serif'],serif:['Merriweather','serif']},colors:{brand:'#8b7bff'}}}}
