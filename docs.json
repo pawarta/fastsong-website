@@ -144,6 +144,17 @@
                   "categories/overview",
                   "categories/instruments"
                 ]
+              },
+              {
+                "group": "Articles",
+                "pages": [
+                  {
+                    "group": "Music News",
+                    "pages": [
+                      "articles/music-news/latest-music-news-headlines"
+                    ]
+                  }
+                ]
               }
             ]
           },
