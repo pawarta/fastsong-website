@@ -1,6 +1,6 @@
 ---
 title: "Tempo Delay Calculator"
-description: "Calculate delay times in milliseconds from BPM with the FASTSONG Tempo Delay Calculator. Sync echoes, reverbs, and effects to your track tempo."
+description: "Calculate delay times in milliseconds from BPM with the FASTSONG Tempo Delay Calculator. Sync echoes, reverbs, and other time-based effects to your track tempo."
 keywords:
   - "tempo delay calculator"
   - "delay time BPM"
@@ -13,6 +13,10 @@ keywords:
 {/* repo sync */}
 
 The Tempo Delay Calculator converts beats per minute into milliseconds so you can synchronize delay, reverb pre-delay, and other time-based effects to the tempo of your track. Instead of guessing knob positions, you get precise values that keep your mix tight and rhythmic.
+
+## Try it
+
+<TempoDelayCalculator />
 
 <Card title="Open Tempo Delay Calculator" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/tempo-delay-calculator.html">
   Use the full tool on the FASTSONG website.
@@ -103,3 +107,77 @@ For example, at 120 BPM a quarter note equals 500 ms. From there, divide or mult
     Change playback speed without affecting pitch.
   </Card>
 </CardGroup>
+
+export const TempoDelayCalculator = () => {
+  const [bpm, setBpm] = React.useState(120);
+
+  const notes = [
+    { label: "1/1", denom: 1 },
+    { label: "1/2", denom: 2 },
+    { label: "1/4", denom: 4 },
+    { label: "1/8", denom: 8 },
+    { label: "1/16", denom: 16 },
+    { label: "1/32", denom: 32 },
+  ];
+
+  const straightMs = (denom) => (60000 / bpm) * (4 / denom);
+  const dottedMs = (denom) => straightMs(denom) * 1.5;
+  const tripletMs = (denom) => (straightMs(denom) * 2) / 3;
+  const toHz = (ms) => (ms > 0 ? (1000 / ms).toFixed(2) : "0.00");
+
+  const inputStyle = { font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 4 }}>
+        <span>BPM ({bpm})</span>
+        <input
+          style={inputStyle}
+          type="range"
+          min={40}
+          max={240}
+          value={bpm}
+          onChange={(e) => setBpm(Number(e.target.value))}
+        />
+        <input
+          style={{ ...inputStyle, marginTop: 4 }}
+          type="number"
+          min={40}
+          max={240}
+          value={bpm}
+          onChange={(e) => setBpm(Number(e.target.value))}
+        />
+      </label>
+
+      <div style={{ overflow: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+          <thead>
+            <tr style={{ borderBottom: "1px solid rgba(127,127,127,.25)" }}>
+              <th style={{ textAlign: "left", padding: "8px 10px" }}>Note</th>
+              <th style={{ textAlign: "right", padding: "8px 10px" }}>Straight (ms)</th>
+              <th style={{ textAlign: "right", padding: "8px 10px" }}>Dotted (ms)</th>
+              <th style={{ textAlign: "right", padding: "8px 10px" }}>Triplet (ms)</th>
+              <th style={{ textAlign: "right", padding: "8px 10px" }}>Hz</th>
+            </tr>
+          </thead>
+          <tbody>
+            {notes.map((n) => {
+              const s = straightMs(n.denom);
+              const d = dottedMs(n.denom);
+              const t = tripletMs(n.denom);
+              return (
+                <tr key={n.label} style={{ borderBottom: "1px solid rgba(127,127,127,.15)" }}>
+                  <td style={{ padding: "8px 10px" }}>{n.label}</td>
+                  <td style={{ textAlign: "right", padding: "8px 10px" }}>{Math.round(s)}</td>
+                  <td style={{ textAlign: "right", padding: "8px 10px" }}>{Math.round(d)}</td>
+                  <td style={{ textAlign: "right", padding: "8px 10px" }}>{Math.round(t)}</td>
+                  <td style={{ textAlign: "right", padding: "8px 10px" }}>{toHz(s)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};

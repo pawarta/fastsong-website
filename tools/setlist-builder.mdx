@@ -14,6 +14,10 @@ keywords:
 
 The Setlist Builder helps musicians and bands arrange songs for rehearsals, gigs, and studio sessions. You can add titles, reorder tracks, estimate durations, and review transitions so your set flows well from start to finish.
 
+## Try it
+
+<SetlistBuilder />
+
 <Card title="Open Setlist Builder" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/setlist-builder.html">
   Use the full tool on the FASTSONG website.
 </Card>
@@ -83,3 +87,109 @@ The Setlist Builder helps musicians and bands arrange songs for rehearsals, gigs
     Analyze lyrics for songs you are preparing.
   </Card>
 </CardGroup>
+
+export const SetlistBuilder = () => {
+  const [title, setTitle] = React.useState("");
+  const [duration, setDuration] = React.useState("");
+  const [songs, setSongs] = React.useState([]);
+  const [copied, setCopied] = React.useState(false);
+
+  const parseSeconds = (mmss) => {
+    const parts = mmss.trim().split(":").map((n) => parseInt(n || "0", 10));
+    if (parts.length === 1) return isNaN(parts[0]) ? 0 : parts[0] * 60;
+    const m = isNaN(parts[0]) ? 0 : parts[0];
+    const s = isNaN(parts[1]) ? 0 : parts[1];
+    return m * 60 + s;
+  };
+
+  const formatDuration = (totalSec) => {
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  };
+
+  const addSong = () => {
+    const t = title.trim();
+    const d = duration.trim();
+    if (!t) return;
+    setSongs((prev) => [...prev, { title: t, seconds: parseSeconds(d) }]);
+    setTitle("");
+    setDuration("");
+  };
+
+  const moveUp = (i) => {
+    if (i === 0) return;
+    setSongs((prev) => {
+      const next = [...prev];
+      [next[i - 1], next[i]] = [next[i], next[i - 1]];
+      return next;
+    });
+  };
+
+  const moveDown = (i) => {
+    setSongs((prev) => {
+      if (i >= prev.length - 1) return prev;
+      const next = [...prev];
+      [next[i], next[i + 1]] = [next[i + 1], next[i]];
+      return next;
+    });
+  };
+
+  const remove = (i) => {
+    setSongs((prev) => prev.filter((_, idx) => idx !== i));
+  };
+
+  const totalSeconds = songs.reduce((sum, s) => sum + s.seconds, 0);
+
+  const copySetlist = async () => {
+    const lines = songs.map((s, i) => `${i + 1}. ${s.title} (${formatDuration(s.seconds)})`);
+    lines.push("");
+    lines.push(`Total: ${formatDuration(totalSeconds)}`);
+    await navigator.clipboard.writeText(lines.join("\n"));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const inputStyle = { font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 };
+  const btnStyle = { type: "button", font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 12px", cursor: "pointer" };
+  const rowBtn = { ...btnStyle, padding: "6px 10px" };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 140px auto", gap: 8, alignItems: "end" }}>
+        <label style={{ display: "grid", gap: 4 }}>
+          <span>Song title</span>
+          <input style={inputStyle} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter song title" />
+        </label>
+        <label style={{ display: "grid", gap: 4 }}>
+          <span>Duration (mm:ss)</span>
+          <input style={inputStyle} value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g. 3:45" />
+        </label>
+        <button type="button" style={btnStyle} onClick={addSong}>Add</button>
+      </div>
+
+      {songs.length === 0 && <div style={{ color: "rgba(127,127,127,.8)" }}>No songs yet. Add songs above to build your setlist.</div>}
+
+      {songs.map((s, i) => (
+        <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 80px auto", gap: 8, alignItems: "center" }}>
+          <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.title}</div>
+          <div style={{ textAlign: "right" }}>{formatDuration(s.seconds)}</div>
+          <div style={{ display: "flex", gap: 4 }}>
+            <button type="button" style={rowBtn} onClick={() => moveUp(i)} disabled={i === 0}>Up</button>
+            <button type="button" style={rowBtn} onClick={() => moveDown(i)} disabled={i === songs.length - 1}>Down</button>
+            <button type="button" style={{ ...rowBtn, background: "#dc3545" }} onClick={() => remove(i)}>Remove</button>
+          </div>
+        </div>
+      ))}
+
+      {songs.length > 0 && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <strong>Total: {formatDuration(totalSeconds)}</strong>
+          <button type="button" style={btnStyle} onClick={copySetlist}>{copied ? "Copied" : "Copy setlist"}</button>
+        </div>
+      )}
+    </div>
+  );
+};

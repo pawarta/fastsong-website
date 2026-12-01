@@ -13,6 +13,10 @@ keywords:
 
 The HTTP Header Checker lets you inspect the response headers returned by any public URL. Headers control caching, security policies, content types, and server behavior. Reviewing them helps you verify that security headers are present, redirects are configured correctly, and server responses match your expectations.
 
+## Try it
+
+<HttpHeaderHelper />
+
 <Card title="Open HTTP Header Checker" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/http-header-checker.html">
   Use the full tool on the FASTSONG website.
 </Card>
@@ -84,3 +88,85 @@ The HTTP Header Checker lets you inspect the response headers returned by any pu
     Build SEO and social meta tags for your pages.
   </Card>
 </CardGroup>
+
+export const HttpHeaderHelper = () => {
+  const [url, setUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const normalize = (raw) => {
+    let s = raw.trim();
+    if (!s) return "";
+    s = s.replace(/^https?:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
+    return s;
+  };
+
+  const isValid = (s) => /^[a-z0-9][a-z0-9\-\.]+\.[a-z]+$/.test(s);
+
+  const domain = normalize(url);
+  const valid = isValid(domain);
+  const fullUrl = url.trim() || `https://${domain}`;
+
+  const copy = (text) => {
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span>URL to inspect</span>
+        <input
+          type="text"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://example.com"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+
+      <p style={{ margin: 0 }}>Live lookups run on the FASTSONG website or the services below.</p>
+
+      {valid && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <div style={{ display: "grid", gap: 6 }}>
+            <strong>Copyable CLI command</strong>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <code style={{ flex: 1, padding: 8, borderRadius: 8, background: "rgba(127,127,127,.12)", wordBreak: "break-all" }}>
+                curl -sI {fullUrl}
+              </code>
+              <button type="button" onClick={() => copy(`curl -sI ${fullUrl}`)} style={{ font: "inherit", background: "#0d6efd", color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer" }}>
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <a href={`https://securityheaders.com/?q=${encodeURIComponent(fullUrl)}&followRedirects=on`} target="_blank" rel="noopener" style={{ color: "#0d6efd", textDecoration: "none" }}>
+              securityheaders.com
+            </a>
+            <a href="https://fastsong.eu.org/tools/http-header-checker.html" target="_blank" rel="noopener" style={{ color: "#0d6efd", textDecoration: "none" }}>
+              FASTSONG HTTP Header Checker
+            </a>
+          </div>
+
+          <div>
+            <strong>Common security headers reference</strong>
+            <ul style={{ margin: "8px 0 0 0", paddingLeft: 20, lineHeight: 1.7 }}>
+              <li><code>Strict-Transport-Security</code> - Enforces HTTPS connections and prevents downgrade attacks.</li>
+              <li><code>Content-Security-Policy</code> - Controls which resources the browser is allowed to load.</li>
+              <li><code>X-Content-Type-Options</code> - Prevents MIME type sniffing that could lead to security issues.</li>
+              <li><code>X-Frame-Options</code> - Protects against clickjacking by controlling frame embedding.</li>
+              <li><code>Referrer-Policy</code> - Limits how much referrer information is shared with other sites.</li>
+              <li><code>Permissions-Policy</code> - Restricts access to browser features such as camera, microphone, and geolocation.</li>
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {!valid && domain && (
+        <p style={{ color: "#dc3545", margin: 0 }}>Please enter a valid domain or URL.</p>
+      )}
+    </div>
+  );
+};

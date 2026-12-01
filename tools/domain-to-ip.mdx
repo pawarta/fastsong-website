@@ -13,6 +13,12 @@ keywords:
 
 A Domain to IP tool translates a human-readable domain name into its numeric IPv4 address. This is one of the simplest networking diagnostics you can run, and it is often the first step when troubleshooting connectivity, verifying DNS propagation, or checking server locations.
 
+## Try it
+
+Enter a domain to get lookup links. Live resolution requires an active DNS server; use the links below or the full FASTSONG tool.
+
+<DomainToIpHelper />
+
 <Card title="Open Domain to IP" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/domain-to-ip.html">
   Use the full tool on the FASTSONG website.
 </Card>
@@ -90,3 +96,65 @@ A Domain to IP tool translates a human-readable domain name into its numeric IPv
     Inspect server response headers.
   </Card>
 </CardGroup>
+
+export const DomainToIpHelper = () => {
+  const [raw, setRaw] = React.useState("");
+  const [copied, setCopied] = React.useState(false);
+
+  const domain = React.useMemo(() => {
+    let d = raw.trim().toLowerCase();
+    try {
+      if (d.includes("://")) {
+        const url = new URL(d);
+        d = url.hostname;
+      }
+      d = d.replace(/^www\./, "").replace(/\/.*$/, "");
+    } catch {}
+    return d;
+  }, [raw]);
+
+  const isValid = React.useMemo(() => {
+    return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain);
+  }, [domain]);
+
+  const handleCopy = (text) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6 }}>
+        <span>Domain</span>
+        <input
+          type="text"
+          value={raw}
+          onChange={(e) => setRaw(e.target.value)}
+          placeholder="example.com"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <button type="button" onClick={() => handleCopy(`dig +short A ${domain}`)} disabled={!isValid} style={{ font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 12px", opacity: isValid ? 1 : 0.5 }}>
+          Copy: dig +short A {domain || "..."}
+        </button>
+        <button type="button" onClick={() => handleCopy(`dig +short AAAA ${domain}`)} disabled={!isValid} style={{ font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 12px", opacity: isValid ? 1 : 0.5 }}>
+          Copy: dig +short AAAA {domain || "..."}
+        </button>
+        <button type="button" onClick={() => handleCopy(`nslookup ${domain}`)} disabled={!isValid} style={{ font: "inherit", color: "#fff", background: "#0d6efd", border: "none", borderRadius: 8, padding: "8px 12px", opacity: isValid ? 1 : 0.5 }}>
+          Copy: nslookup {domain || "..."}
+        </button>
+        {copied && <span style={{ fontSize: 12, color: "inherit" }}>Copied</span>}
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: "inherit", opacity: 0.8 }}>Live lookups run on the FASTSONG website or the services below.</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <a href="https://fastsong.eu.org/tools/domain-to-ip.html" target="_blank" rel="noopener" style={{ color: "#0d6efd" }}>FASTSONG tool</a>
+        {isValid && (
+          <a href={`https://dns.google/query?name=${encodeURIComponent(domain)}&type=A`} target="_blank" rel="noopener" style={{ color: "#0d6efd" }}>Google DNS</a>
+        )}
+      </div>
+    </div>
+  );
+};
