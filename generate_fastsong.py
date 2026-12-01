@@ -1657,3 +1657,71 @@ def generate_all() -> None:
 
 if __name__ == "__main__":
     generate_all()
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).parent
+DIST_DIR = ROOT_DIR / "dist"
+
+
+def run_step(script_name: str):
+    """Menjalankan skrip Python lain secara berurutan jika file-nya tersedia."""
+    script_path = ROOT_DIR / script_name
+    if not script_path.exists():
+        print(f"[SKIP] {script_name} tidak ditemukan.")
+        return
+
+    print(f"[RUN] Menjalankan {script_name}...")
+    result = subprocess.run([sys.executable, str(script_path)], cwd=ROOT_DIR)
+    if result.returncode != 0:
+        raise RuntimeError(f"Gagal menjalankan {script_name} (exit code {result.returncode})")
+
+
+def sync_article_folders():
+    """
+    Menyinkronkan folder 'article' dan 'articles' di dalam dist/
+    serta menyalin artikel mentah dari root jika ada.
+    """
+    dist_article = DIST_DIR / "article"
+    dist_articles = DIST_DIR / "articles"
+    root_articles = ROOT_DIR / "articles"
+
+    # 1. Jika ada file HTML di root/articles/, salin ke dist/articles/
+    if root_articles.exists() and root_articles.is_dir():
+        shutil.copytree(root_articles, dist_articles, dirs_exist_ok=True)
+
+    # 2. Sinkronisasi dua arah antara dist/article/ dan dist/articles/
+    if dist_article.exists() and not dist_articles.exists():
+        shutil.copytree(dist_article, dist_articles, dirs_exist_ok=True)
+        print("[SYNC] Menyalin dist/article/ -> dist/articles/")
+    elif dist_articles.exists() and not dist_article.exists():
+        shutil.copytree(dist_articles, dist_article, dirs_exist_ok=True)
+        print("[SYNC] Menyalin dist/articles/ -> dist/article/")
+    elif dist_article.exists() and dist_articles.exists():
+        shutil.copytree(dist_article, dist_articles, dirs_exist_ok=True)
+        shutil.copytree(dist_articles, dist_article, dirs_exist_ok=True)
+        print("[SYNC] Sinkronisasi dua arah dist/article/ <-> dist/articles/ selesai.")
+
+
+def main():
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Urutan eksekusi pipeline FASTSONG:
+    # 1. Generate 51 konten artikel
+    run_step("auto_article_api.py")
+    # 2. Bangun halaman beranda, kategori, tools, sitemap & robots.txt
+    run_step("build_site.py")
+    # 3. Bangun endpoint JSON API
+    run_step("build_articles_json.py")
+    # 4. Parse dokumentasi MDX (index.mdx & docs.json)
+    run_step("build_mdx_docs.py")
+
+    # 5. Pastikan folder article/ dan articles/ identik agar bebas 404
+    sync_article_folders()
+    print("[DONE] Seluruh proses build FASTSONG selesai!")
+
+
+if __name__ == "__main__":
+    main()
