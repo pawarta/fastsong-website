@@ -1,0 +1,230 @@
+---
+title: "Frequency to Note Finder"
+sidebarTitle: "Hz to Note"
+description: "The FASTSONG Frequency to Note Finder converts any frequency in hertz to its nearest musical note, octave, and cent offset using A4 = 440 Hz as default."
+keywords:
+  - "frequency to note"
+  - "pitch detector"
+  - "hz to note"
+  - "note from frequency"
+  - "A4 440"
+  - "music theory"
+  - "pitch to note name"
+---
+
+{/* repo sync */}
+
+The FASTSONG Frequency to Note Finder converts any frequency in hertz to its nearest musical note name (with accidentals), octave number, and cent deviation from the target pitch. It defaults to A4 = 440 Hz and works entirely in your browser.
+
+## Try it
+
+<HzToNote />
+
+<Card title="Open Frequency to Note Finder on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/hz-to-note">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The tool calculates the distance in semitones from A4 using:
+
+```text
+semitones_from_A4 = 12 × log2(frequency / reference_A4)
+```
+
+Then splits the result into the closest MIDI note number:
+
+```text
+MIDI = round(69 + semitones_from_A4)
+cents = (semitones_from_A4 - (MIDI - 69)) × 100
+```
+
+The MIDI number is mapped to a note name (C, C#, D, D#, E, F, F#, G, G#, A, A#, B) and the octave is derived from the MIDI number with:
+
+```text
+octave = floor((MIDI - 12) / 12)
+```
+
+## How to use
+
+<Steps>
+  <Step title="Enter frequency">
+    Type the frequency in hertz. The field defaults to 440 Hz, the pitch of A4.
+  </Step>
+  <Step title="Adjust reference (optional)">
+    Change the reference A4 if you are working in a different tuning standard, such as 432 Hz.
+  </Step>
+  <Step title="Click Calculate">
+    Press the **Calculate** button to display the nearest note name, octave, and cent offset.
+  </Step>
+  <Step title="Play the pitch (optional)">
+    Click **Play** to hear the frequency so you can compare it by ear.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does the result show cents?">
+    Cents represent how far the input frequency is from the nearest equal-tempered pitch. One cent is one hundredth of a semitone, so values near zero mean the pitch is almost exactly on the note.
+  </Accordion>
+
+  <Accordion title="Can I use a reference other than 440 Hz?">
+    Yes. Many orchestras tune to A = 432 Hz or 442 Hz. You can change the reference field and recalculate.
+  </Accordion>
+
+  <Accordion title="What if the frequency is below 20 Hz or above 20 000 Hz?">
+    The tool still computes a note, but those frequencies are generally outside the audible range of most humans.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Note to Frequency Calculator" icon="wave-square" href="/tools/note-frequency-calculator">
+    Convert MIDI numbers or note names to Hz.
+  </Card>
+
+  <Card title="Cents Difference Calculator" icon="arrows-left-right" href="/tools/cents-difference">
+    Measure how far apart two pitches are in cents.
+  </Card>
+
+  <Card title="Detune Frequency Calculator" icon="sliders" href="/tools/detune-hz">
+    Apply cents of detune to any frequency.
+  </Card>
+
+  <Card title="Tuner" icon="triangle-exclamation" href="/tools/tuner">
+    Get live pitch feedback using your microphone.
+  </Card>
+</CardGroup>
+
+export const HzToNote = () => {
+  const [freq, setFreq] = useState(440);
+  const [ref, setRef] = useState(440);
+  const [note, setNote] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const oscRef = useRef(null);
+  const gainRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+  const compute = (f, r) => {
+    if (!f || f <= 0 || !r || r <= 0) return null;
+    const semitones = 12 * Math.log2(f / r);
+    const midi = Math.round(69 + semitones);
+    const cents = Math.round((semitones - (midi - 69)) * 100);
+    const noteName = noteNames[((midi % 12) + 12) % 12];
+    const octave = Math.floor((midi - 12) / 12);
+    return { noteName, octave, cents, midi };
+  };
+
+  const playTone = () => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    if (oscRef.current) {
+      try { oscRef.current.stop(); } catch (e) {}
+    }
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = Number(freq) || 0;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    oscRef.current = osc;
+    gainRef.current = gain;
+    setPlaying(true);
+  };
+
+  const stopTone = () => {
+    if (oscRef.current && gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      try { oscRef.current.stop(now + 0.12); } catch (e) {}
+    }
+    oscRef.current = null;
+    gainRef.current = null;
+    setPlaying(false);
+  };
+
+  useEffect(() => {
+    setNote(compute(Number(freq) || 0, Number(ref) || 0));
+  }, [freq, ref]);
+
+  useEffect(() => {
+    return () => {
+      if (oscRef.current) {
+        try { oscRef.current.stop(); } catch (e) {}
+      }
+      if (ctxRef.current) {
+        try { ctxRef.current.close(); } catch (e) {}
+      }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freq}
+          onChange={(e) => setFreq(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Reference A4 (Hz)
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={ref}
+          onChange={(e) => setRef(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setNote(compute(Number(freq) || 0, Number(ref) || 0))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Calculate
+        </button>
+        <button
+          type="button"
+          onClick={playTone}
+          disabled={playing}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: playing ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: playing ? "not-allowed" : "pointer" }}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          onClick={stopTone}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      {note && (
+        <div style={{ fontSize: 18, fontWeight: 700, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <span>Nearest note:</span>
+          <span>{note.noteName}{note.octave}</span>
+          <span style={{ fontWeight: 400, opacity: 0.8 }}>({note.cents >= 0 ? "+" : ""}{note.cents} cents)</span>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -15,6 +15,10 @@ keywords:
 
 The FASTSONG Playlist Generator helps you assemble playlists that fit a specific mood, genre mix, or activity. By choosing parameters like energy level, tempo range, and preferred styles, you can generate a curated list of tracks instead of browsing endlessly.
 
+## Try it
+
+<PlaylistGenerator />
+
 ## How to use
 
 <Steps>
@@ -90,3 +94,65 @@ The FASTSONG Playlist Generator helps you assemble playlists that fit a specific
 <Card title="Open Playlist Generator" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/playlist-generator.html">
   Use the full tool on the FASTSONG website.
 </Card>
+
+export const PlaylistGenerator = () => {
+  const [mood, setMood] = useState("focus");
+  const [length, setLength] = useState(10);
+  const [mix, setMix] = useState([]);
+  const [generated, setGenerated] = useState([]);
+
+  const SOURCES = {
+    "focus": ["Ambient", "Instrumental", "Piano", "Classical", "Nature sounds",
+              "Chillhop", "Lo-fi", "Acoustic", "Strings", "Study beats",
+              "Minimal", "Drone", "Meditation", "Electro-acoustic", "Acoustic jazz"],
+    "workout": ["Electronic", "EDM", "Techno", "House", "Drum & Bass",
+                "Rock", "Hip Hop", "Pop", "Trap", "Hardstyle",
+                "Synthwave", "Industrial", "Metal", "Funk", "Workout beats"],
+    "relax": ["Ambient", "New Age", "Acoustic", "Jazz", "Soft Pop",
+              "Chillout", "Downtempo", "Lounge", "Folk", "Classical",
+              "Meditation", "Binaural", "Nature sounds", "Drone", "Lo-fi"],
+    "party": ["Pop", "Dance", "Hip Hop", "House", "Disco",
+              "Funk", "Electronic", "R&B", "Latin", "Reggaeton",
+              "Top 40", "Remix", "Club", "Synth-pop", "Afrobeats"],
+  };
+
+  const generate = () => {
+    const pool = SOURCES[mood] || SOURCES["focus"];
+    const out = [];
+    for (let i = 0; i < length; i++) {
+      const source = pool[Math.floor(Math.random() * pool.length)];
+      out.push((i + 1) + ". " + source + " track");
+    }
+    setGenerated(out);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Mood / activity
+        <select value={mood} onChange={(e) => setMood(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: "6px 8px" }}>
+          <option value="focus">Focus / study</option>
+          <option value="workout">Workout</option>
+          <option value="relax">Relax</option>
+          <option value="party">Party</option>
+        </select>
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Number of tracks
+        <input type="number" min={3} max={50} value={length} onChange={(e) => setLength(Number(e.target.value))} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: "6px 8px", width: 100 }} />
+      </label>
+      <div>
+        <button type="button" onClick={generate} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>Generate playlist</button>
+      </div>
+      {generated.length > 0 && (
+        <div style={{ display: "grid", gap: 6 }}>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>Playlist plan</div>
+          {generated.map((t, i) => (
+            <div key={i} style={{ padding: "4px 8px", borderRadius: 6, background: "rgba(127,127,127,.08)", fontSize: 13 }}>{t}</div>
+          ))}
+          <div style={{ fontSize: 12, opacity: 0.6 }}>This widget plans a playlist using FASTSONG categories. It does not generate real track data. Use the full tool on the FASTSONG website for real audio.</div>
+        </div>
+      )}
+    </div>
+  );
+};

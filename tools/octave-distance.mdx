@@ -1,0 +1,219 @@
+---
+title: "Octave Distance Calculator"
+sidebarTitle: "Octave Distance"
+description: "The FASTSONG Octave Distance Calculator counts how many octaves separate two frequencies, or tells you the frequency multiplier needed to bridge the gap."
+keywords:
+  - "octave distance"
+  - "octaves between notes"
+  - "frequency octaves"
+  - "pitch range"
+  - "music theory"
+---
+
+{/* repo sync */}
+
+The FASTSONG Octave Distance Calculator counts how many octaves separate two frequencies. It returns both the exact octave distance and the overall frequency multiplier, so you can map one pitch onto another or calculate pitch ranges across multiple octaves.
+
+## Try it
+
+<OctaveDistance />
+
+<Card title="Open Octave Distance Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/octave-distance">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The octave distance between two frequencies is:
+
+```text
+octaves = log2(frequency_B / frequency_A)
+```
+
+The overall frequency multiplier is:
+
+```text
+multiplier = 2^octaves
+```
+
+For example, 220 Hz to 880 Hz spans 2 octaves, with a multiplier of 4.
+
+## How to use
+
+<Steps>
+  <Step title="Enter both frequencies">
+    Type frequency A and frequency B in hertz. The defaults are 220 Hz and 880 Hz.
+  </Step>
+  <Step title="Click Calculate">
+    The tool shows the octave distance and frequency multiplier.
+  </Step>
+  <Step title="Play the pitches (optional)">
+    Click **Play A** or **Play B** to hear each frequency.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can the result be a fraction?">
+    Yes. If frequency B is not an exact octave multiple of A, the result is a decimal showing the fractional octave distance.
+  </Accordion>
+
+  <Accordion title="What if frequency A is higher than B?">
+    You will get a negative octave distance, indicating that B is below A.
+  </Accordion>
+
+  <Accordion title="How is this useful in music production?">
+    It helps when transposing samples, designing sub-octave synth patches, or calculating pitch-shift ranges in samplers.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Interval Frequency Ratio" icon="wave-square" href="/tools/interval-ratio">
+    Get the ratio for a semitone interval.
+  </Card>
+
+  <Card title="Cents to Frequency Ratio" icon="right-left" href="/tools/cents-to-ratio">
+    Convert cents to a multiplier ratio.
+  </Card>
+
+  <Card title="Cents Difference Calculator" icon="arrows-left-right" href="/tools/cents-difference">
+    Measure pitch differences in cents.
+  </Card>
+
+  <Card title="Frequency to Note Finder" icon="magnifying-glass" href="/tools/hz-to-note">
+    Identify note names from frequencies.
+  </Card>
+</CardGroup>
+
+export const OctaveDistance = () => {
+  const [freqA, setFreqA] = useState(220);
+  const [freqB, setFreqB] = useState(880);
+  const [result, setResult] = useState(null);
+  const [active, setActive] = useState(null);
+  const oscRef = useRef(null);
+  const gainRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const compute = (a, b) => {
+    if (!a || a <= 0 || !b || b <= 0) return null;
+    const oct = Math.log2(b / a);
+    return { octaves: oct, multiplier: Math.pow(2, oct) };
+  };
+
+  const playTone = (freq) => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    stopTone();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = Number(freq) || 0;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    oscRef.current = osc;
+    gainRef.current = gain;
+    setActive(Number(freq));
+  };
+
+  const stopTone = () => {
+    if (oscRef.current && gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      try { oscRef.current.stop(now + 0.12); } catch (e) {}
+    }
+    oscRef.current = null;
+    gainRef.current = null;
+    setActive(null);
+  };
+
+  useEffect(() => {
+    setResult(compute(Number(freqA) || 0, Number(freqB) || 0));
+  }, [freqA, freqB]);
+
+  useEffect(() => {
+    return () => {
+      if (oscRef.current) {
+        try { oscRef.current.stop(); } catch (e) {}
+      }
+      if (ctxRef.current) {
+        try { ctxRef.current.close(); } catch (e) {}
+      }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency A (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freqA}
+          onChange={(e) => setFreqA(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency B (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freqB}
+          onChange={(e) => setFreqB(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setResult(compute(Number(freqA) || 0, Number(freqB) || 0))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Calculate
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(freqA)}
+          disabled={active === Number(freqA)}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === Number(freqA) ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === Number(freqA) ? "not-allowed" : "pointer" }}
+        >
+          Play A
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(freqB)}
+          disabled={active === Number(freqB)}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === Number(freqB) ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === Number(freqB) ? "not-allowed" : "pointer" }}
+        >
+          Play B
+        </button>
+        <button
+          type="button"
+          onClick={stopTone}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      {result !== null && (
+        <div style={{ fontSize: 18, fontWeight: 700, display: "grid", gap: 4 }}>
+          <div>Octaves: {result.octaves.toFixed(4)}</div>
+          <div>Multiplier: {result.multiplier.toFixed(4)}</div>
+        </div>
+      )}
+    </div>
+  );
+};

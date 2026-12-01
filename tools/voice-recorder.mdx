@@ -19,6 +19,10 @@ A voice recorder captures audio from your microphone and saves it as a file. It 
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<VoiceRecorder />
+
 ## How to use
 
 <Steps>
@@ -76,3 +80,129 @@ A voice recorder captures audio from your microphone and saves it as a file. It 
   <Card title="Audio Speed Changer" icon="gauge" href="/tools/audio-speed-changer">
   </Card>
 </CardGroup>
+
+export const VoiceRecorder = () => {
+  const [recording, setRecording] = useState(false);
+  const [time, setTime] = useState(0);
+  const [chunks, setChunks] = useState([]);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const mediaRecorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const timerRef = useRef(null);
+
+  const start = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/ogg";
+      const recorder = new MediaRecorder(stream, { mimeType: mime });
+      const localChunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) localChunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(localChunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        setAudioUrl(url);
+        setChunks(localChunks);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+      recorder.start();
+      mediaRecorderRef.current = recorder;
+      setRecording(true);
+      setTime(0);
+      setAudioUrl(null);
+      timerRef.current = setInterval(() => setTime((t) => t + 1), 1000);
+    } catch (err) {
+      alert("Microphone access denied or unavailable.");
+    }
+  };
+
+  const stop = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+    setRecording(false);
+    if (timerRef.current) clearInterval(timerRef.current);
+  };
+
+  const formatTime = (s) => {
+    const m = Math.floor(s / 60).toString().padStart(2, "0");
+    const sec = (s % 60).toString().padStart(2, "0");
+    return `${m}:${sec}`;
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ textAlign: "center", fontSize: 36, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {formatTime(time)}
+      </div>
+      <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+        <button
+          type="button"
+          onClick={start}
+          disabled={recording}
+          style={{
+            padding: "10px 24px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: recording ? "rgba(127,127,127,.12)" : "#0d6efd",
+            color: recording ? "inherit" : "#fff",
+            font: "inherit",
+            cursor: recording ? "not-allowed" : "pointer",
+          }}
+        >
+          Record
+        </button>
+        <button
+          type="button"
+          onClick={stop}
+          disabled={!recording}
+          style={{
+            padding: "10px 24px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: !recording ? "rgba(127,127,127,.12)" : "rgba(255,0,0,.15)",
+            color: "inherit",
+            font: "inherit",
+            cursor: !recording ? "not-allowed" : "pointer",
+          }}
+        >
+          Stop
+        </button>
+      </div>
+      {audioUrl && (
+        <div style={{ display: "grid", gap: 8 }}>
+          <audio controls src={audioUrl} style={{ width: "100%" }} />
+          <a
+            download="recording.webm"
+            href={audioUrl}
+            style={{
+              padding: "8px 16px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: "#0d6efd",
+              color: "#fff",
+              font: "inherit",
+              textDecoration: "none",
+              display: "inline-block",
+              textAlign: "center",
+            }}
+          >
+            Download Recording
+          </a>
+        </div>
+      )}
+      <div style={{ fontSize: 13, opacity: 0.8, textAlign: "center" }}>
+        {recording ? "Recording..." : audioUrl ? "Recording finished." : "Press Record to start."}
+      </div>
+    </div>
+  );
+};

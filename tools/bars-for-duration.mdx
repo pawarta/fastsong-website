@@ -1,0 +1,129 @@
+---
+title: "Bars for a Duration"
+sidebarTitle: "Bars for Duration"
+description: "Calculate how many bars fit into a given number of seconds at a specific tempo."
+keywords:
+  - "bars for duration"
+  - "BPM"
+  - "track planning"
+  - "music calculator"
+  - "arrangement tool"
+---
+
+{/* repo sync */}
+
+Plan how many bars fit into a track of a given length. Enter the total seconds, the BPM, and the beats per bar to get the number of bars.
+
+## Try it
+
+<BarsForDuration />
+
+<Card title="Open Bars for a Duration on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/bars-for-duration">
+  Use the full version with additional features.
+</Card>
+
+## Formula
+
+```text
+bars = seconds / ((60 / BPM) * beatsPerBar)
+```
+
+## How to use
+
+<Steps>
+  <Step title="Enter duration in seconds">
+    Type the total length of your track or section in seconds.
+  </Step>
+  <Step title="Enter BPM">
+    Set the tempo in beats per minute.
+  </Step>
+  <Step title="Enter beats per bar">
+    Use 4 for common time, or the value that matches your time signature.
+  </Step>
+  <Step title="Read the result">
+    The number of bars updates automatically.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What if the result is not a whole number?">
+    The result is shown with one decimal place. A fraction of a bar means the track ends partway through a measure.
+  </Accordion>
+
+  <Accordion title="Can I use minutes instead of seconds?">
+    Convert minutes to seconds first by multiplying by 60, then enter the value.
+  </Accordion>
+
+  <Accordion title="Is this useful for looping sections?">
+    Yes. It helps you find exact bar boundaries when cutting or looping audio.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Bar Length Calculator" icon="ruler" href="/tools/bar-length">
+    Calculate how long one bar lasts.
+  </Card>
+
+  <Card title="Beats to Seconds" icon="stopwatch" href="/tools/beats-to-seconds">
+    Convert any number of beats into time.
+  </Card>
+
+  <Card title="Loop Length Calculator" icon="rotate" href="/tools/loop-length">
+    Find loop length in seconds and samples.
+  </Card>
+
+  <Card title="Metronome" icon="timer" href="/tools/metronome">
+    Practice with a steady click track.
+  </Card>
+</CardGroup>
+
+export const BarsForDuration = () => {
+  const [seconds, setSeconds] = useState(180);
+  const [bpm, setBpm] = useState(120);
+  const [beats, setBeats] = useState(4);
+  const barLength = (60 / bpm) * beats;
+  const result = seconds / barLength;
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12, maxWidth: 480 }}>
+      <div style={{ fontSize: 28, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {result.toFixed(1)} <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.7 }}>bars</span>
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Seconds
+        <input
+          type="number"
+          min={0.001}
+          step={1}
+          value={seconds}
+          onChange={(e) => setSeconds(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        BPM
+        <input
+          type="number"
+          min={1}
+          value={bpm}
+          onChange={(e) => setBpm(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Beats per bar
+        <input
+          type="number"
+          min={1}
+          value={beats}
+          onChange={(e) => setBeats(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+    </div>
+  );
+};

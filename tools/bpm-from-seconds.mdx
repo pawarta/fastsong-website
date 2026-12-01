@@ -1,0 +1,105 @@
+---
+title: "BPM from Beat Time"
+sidebarTitle: "BPM from Beat Time"
+description: "Find the tempo in BPM from the time it takes to play 8 beats."
+keywords:
+  - "BPM from beat time"
+  - "tempo finder"
+  - "BPM calculator"
+  - "music calculator"
+  - "timing tool"
+---
+
+{/* repo sync */}
+
+Find the tempo of a track by measuring how long 8 beats take. Enter the time in seconds and the calculator returns the BPM.
+
+## Try it
+
+<BpmFromSeconds />
+
+<Card title="Open BPM from Beat Time on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/bpm-from-seconds">
+  Use the full version with additional features.
+</Card>
+
+## Formula
+
+```text
+BPM = 480 / secondsFor8Beats
+```
+
+Eight beats at 60 BPM take 8 seconds, so the constant is 8 beats \* 60 seconds = 480.
+
+## How to use
+
+<Steps>
+  <Step title="Measure 8 beats">
+    Use a stopwatch or DAW to time exactly 8 beats of the track.
+  </Step>
+  <Step title="Enter the time">
+    Type the measured time in seconds.
+  </Step>
+  <Step title="Read the BPM">
+    The tempo updates automatically.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why 8 beats instead of 4?">
+    Timing 8 beats reduces rounding error and gives a more accurate average tempo, especially for tracks with slight tempo variation.
+  </Accordion>
+
+  <Accordion title="Can I use 4 beats instead?">
+    You can, but divide the result by 2 or use the BPM Tap Tempo tool for a more direct method.
+  </Accordion>
+
+  <Accordion title="What if the result seems wrong?">
+    Make sure you timed exactly 8 beats and entered the value in seconds, not minutes.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Beats to Seconds" icon="stopwatch" href="/tools/beats-to-seconds">
+    Convert beats into time.
+  </Card>
+
+  <Card title="Bar Length Calculator" icon="ruler" href="/tools/bar-length">
+    Calculate how long one bar lasts.
+  </Card>
+
+  <Card title="Tempo Delay Calculator" icon="gauge-high" href="/tools/tempo-delay-calculator">
+    Convert BPM to delay times.
+  </Card>
+
+  <Card title="Metronome" icon="timer" href="/tools/metronome">
+    Practice with a steady click track.
+  </Card>
+</CardGroup>
+
+export const BpmFromSeconds = () => {
+  const [seconds, setSeconds] = useState(4);
+  const result = 480 / seconds;
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12, maxWidth: 480 }}>
+      <div style={{ fontSize: 28, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {Number.isFinite(result) ? result.toFixed(1) : "--"} <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.7 }}>BPM</span>
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Seconds for 8 beats
+        <input
+          type="number"
+          min={0.001}
+          step={0.1}
+          value={seconds}
+          onChange={(e) => setSeconds(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+    </div>
+  );
+};

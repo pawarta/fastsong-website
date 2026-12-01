@@ -19,6 +19,14 @@ A vocal remover attempts to separate the voice from the background music in a mi
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<VocalRemover />
+
+<Note>
+  This widget uses a simple center-channel cancellation method (L - R) for stereo files. It works best when vocals are centered and panned equally in both channels. It is not a full machine-learning stem separator.
+</Note>
+
 ## How to use
 
 <Steps>
@@ -76,3 +84,123 @@ A vocal remover attempts to separate the voice from the background music in a mi
   <Card title="Audio Pitch Shifter" icon="arrows-up-down" href="/tools/audio-pitch-shifter">
   </Card>
 </CardGroup>
+
+export const encodeWav = (audioBuffer) => {
+  const numOfChan = audioBuffer.numberOfChannels;
+  const length = audioBuffer.length * numOfChan * 2 + 44;
+  const buffer = new ArrayBuffer(length);
+  const view = new DataView(buffer);
+  const writeString = (v, off, str) => {
+    for (let i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i));
+  };
+  writeString(view, 0, "RIFF");
+  view.setUint32(4, 36 + audioBuffer.length * numOfChan * 2, true);
+  writeString(view, 8, "WAVE");
+  writeString(view, 12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numOfChan, true);
+  view.setUint32(24, audioBuffer.sampleRate, true);
+  view.setUint32(28, audioBuffer.sampleRate * 2 * numOfChan, true);
+  view.setUint16(32, numOfChan * 2, true);
+  view.setUint16(34, 16, true);
+  writeString(view, 36, "data");
+  view.setUint32(40, audioBuffer.length * numOfChan * 2, true);
+  const interleaved = new Float32Array(audioBuffer.length * numOfChan);
+  for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
+    interleaved.set(audioBuffer.getChannelData(i), i * audioBuffer.length);
+  }
+  let off = 44;
+  for (let i = 0; i < interleaved.length; i++) {
+    let s = Math.max(-1, Math.min(1, interleaved[i]));
+    s = s < 0 ? s * 0x8000 : s * 0x7fff;
+    view.setInt16(off, s, true);
+    off += 2;
+  }
+  return new Blob([view], { type: "audio/wav" });
+};
+
+export const VocalRemover = () => {
+  const [file, setFile] = useState(null);
+  const [status, setStatus] = useState("Upload a stereo audio file to process.");
+  const [busy, setBusy] = useState(false);
+  const [hasProcessed, setHasProcessed] = useState(false);
+  const audioCtxRef = useRef(null);
+  const srcBufferRef = useRef(null);
+  const processedUrlRef = useRef(null);
+
+  const initCtx = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+  };
+
+  const handleFile = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    setHasProcessed(false);
+    setStatus("Decoding audio...");
+    initCtx();
+    const arrayBuffer = await f.arrayBuffer();
+    try {
+      srcBufferRef.current = await audioCtxRef.current.decodeAudioData(arrayBuffer);
+      setStatus(`Loaded: ${f.name} (${srcBufferRef.current.numberOfChannels} ch, ${srcBufferRef.current.duration.toFixed(2)} s)`);
+    } catch (err) {
+      setStatus("Could not decode audio. Try WAV or MP3.");
+    }
+  };
+
+  const process = async () => {
+    if (!srcBufferRef.current) return;
+    const src = srcBufferRef.current;
+    if (src.numberOfChannels < 2) {
+      setStatus("This method requires a stereo file.");
+      return;
+    }
+    setBusy(true);
+    setStatus("Removing vocals via L-R cancellation...");
+    const left = src.getChannelData(0);
+    const right = src.getChannelData(1);
+    const len = src.length;
+    const result = audioCtxRef.current.createBuffer(1, len, src.sampleRate);
+    const out = result.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      out[i] = (left[i] - right[i]) / 2;
+    }
+    const blob = encodeWav(result);
+    if (processedUrlRef.current) URL.revokeObjectURL(processedUrlRef.current);
+    processedUrlRef.current = URL.createObjectURL(blob);
+    setHasProcessed(true);
+    setStatus("Done. Preview or download the instrumental.");
+    setBusy(false);
+  };
+
+  const play = () => {
+    if (!processedUrlRef.current) return;
+    const a = new Audio(processedUrlRef.current);
+    a.play();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (processedUrlRef.current) URL.revokeObjectURL(processedUrlRef.current);
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Stereo audio file
+        <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" onClick={process} disabled={busy || !srcBufferRef.current} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: !busy && srcBufferRef.current ? "#0d6efd" : "rgba(127,127,127,.12)", color: !busy && srcBufferRef.current ? "#fff" : "inherit", font: "inherit", cursor: !busy && srcBufferRef.current ? "pointer" : "not-allowed" }}>Remove Vocals</button>
+        <button type="button" onClick={play} disabled={!hasProcessed} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: hasProcessed ? "rgba(127,127,127,.08)" : "rgba(127,127,127,.12)", color: "inherit", font: "inherit", cursor: hasProcessed ? "pointer" : "not-allowed" }}>Preview</button>
+        <a download={file ? `instrumental-${file.name.replace(/\.[^/.]+$/, "")}.wav` : "instrumental.wav"} href={processedUrlRef.current || "#"} onClick={(e) => { if (!processedUrlRef.current) e.preventDefault(); }} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: hasProcessed ? "#0d6efd" : "rgba(127,127,127,.12)", color: hasProcessed ? "#fff" : "inherit", font: "inherit", textDecoration: "none", display: "inline-block", cursor: hasProcessed ? "pointer" : "not-allowed" }}>Download WAV</a>
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>
+    </div>
+  );
+};

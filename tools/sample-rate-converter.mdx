@@ -15,22 +15,30 @@ keywords:
 
 A sample rate converter changes how many times per second an audio waveform is measured. Common rates include 44100 Hz, 48000 Hz, and 96000 Hz. Matching sample rates across files prevents clicks, pitch errors, and compatibility issues in projects and playback systems.
 
-<Card title="Open Sample Rate Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/sample-rate-converter.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<SampleRateConverter />
 
 ## How to use
 
 <Steps>
   <Step title="Upload the audio file">
+    Click **Choose file** and select any audio.
   </Step>
   <Step title="Select the target sample rate">
+    Pick 22050, 44100, 48000, or 96000 Hz.
   </Step>
   <Step title="Process the file">
+    The browser resamples using OfflineAudioContext.
   </Step>
   <Step title="Download the converted audio">
+    Export as WAV.
   </Step>
 </Steps>
+
+<Card title="Open Sample Rate Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/sample-rate-converter.html">
+  Use the full tool on the FASTSONG website.
+</Card>
 
 ## Use cases
 
@@ -76,3 +84,147 @@ A sample rate converter changes how many times per second an audio waveform is m
   <Card title="Equalizer Audio Generator" icon="sliders" href="/tools/equalizer-audio-generator">
   </Card>
 </CardGroup>
+
+export const SampleRateConverter = () => {
+  const [status, setStatus] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [targetRate, setTargetRate] = useState(44100);
+  const [originalRate, setOriginalRate] = useState(0);
+  const audioBufferRef = useRef(null);
+  const convertedRef = useRef(null);
+
+  const handleFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setFileName(file.name);
+    setStatus("Decoding...");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+      audioBufferRef.current = audioBuffer;
+      setOriginalRate(audioBuffer.sampleRate);
+      setStatus("Loaded: " + audioBuffer.duration.toFixed(2) + "s at " + audioBuffer.sampleRate + " Hz");
+    } catch (err) {
+      setStatus("Error decoding file.");
+    }
+  };
+
+  const convert = async () => {
+    const src = audioBufferRef.current;
+    if (!src) return;
+    setStatus("Resampling to " + targetRate + " Hz...");
+    const ch = src.numberOfChannels;
+    const ratio = targetRate / src.sampleRate;
+    const newLength = Math.floor(src.length * ratio);
+    const offline = new OfflineAudioContext(ch, newLength, targetRate);
+    const source = offline.createBufferSource();
+    source.buffer = src;
+    source.connect(offline.destination);
+    source.start();
+    const rendered = await offline.startRendering();
+    convertedRef.current = rendered;
+    setStatus("Resampled: " + rendered.duration.toFixed(2) + "s at " + rendered.sampleRate + " Hz");
+  };
+
+  const encodeWav = (buffer) => {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataLength = buffer.length * blockAlign;
+    const arrayBuffer = new ArrayBuffer(44 + dataLength);
+    const view = new DataView(arrayBuffer);
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataLength, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, dataLength, true);
+    for (let i = 0; i < buffer.length; i++) {
+      for (let channel = 0; channel < numChannels; channel++) {
+        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+        const s = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(44 + i * blockAlign + channel * bytesPerSample, s, true);
+      }
+    }
+    return new Blob([arrayBuffer], { type: "audio/wav" });
+  };
+
+  const download = () => {
+    const buf = convertedRef.current;
+    if (!buf) return;
+    const blob = encodeWav(buf);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (fileName.replace(/\.[^.]+$/, "") || "converted") + "_" + targetRate + ".wav";
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus("Downloaded resampled WAV.");
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio file
+        <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {status && <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>}
+      {originalRate > 0 && (
+        <>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            Target sample rate
+            <select
+              value={targetRate}
+              onChange={(e) => setTargetRate(Number(e.target.value))}
+              style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+            >
+              <option value={22050}>22050 Hz</option>
+              <option value={44100}>44100 Hz</option>
+              <option value={48000}>48000 Hz</option>
+              <option value={96000}>96000 Hz</option>
+            </select>
+          </label>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={convert}
+              style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+            >
+              Resample
+            </button>
+            <button
+              type="button"
+              onClick={download}
+              disabled={!convertedRef.current}
+              style={{
+                padding: "8px 16px",
+                borderRadius: 8,
+                border: "1px solid rgba(127,127,127,.35)",
+                background: convertedRef.current ? "#0d6efd" : "rgba(127,127,127,.12)",
+                color: convertedRef.current ? "#fff" : "inherit",
+                font: "inherit",
+                cursor: convertedRef.current ? "pointer" : "not-allowed",
+              }}
+            >
+              Download WAV
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

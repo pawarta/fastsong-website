@@ -10,15 +10,16 @@ keywords:
   - "decorative Arabic text"
   - "online calligraphy"
   - "Arabic design"
+sidebarTitle: "Arabic Calligraphy Tool"
 ---
 
 {/* repo sync */}
 
 The Arabic calligraphy tool turns plain Arabic text into decorative calligraphy styles inspired by classical and modern Islamic art. You can preview different visual treatments, adjust formatting, and copy the stylized output for use in graphic design, social media, invitations, and personal projects.
 
-<Card title="Open Arabic Calligraphy Tool" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/arabic-calligraphy-tool.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<ArabicCalligraphy />
 
 ## How to use
 
@@ -27,10 +28,13 @@ The Arabic calligraphy tool turns plain Arabic text into decorative calligraphy 
     Type or paste your Arabic text into the input field. You can use Quranic verses, names, phrases, or any Arabic content.
   </Step>
   <Step title="Choose a calligraphy style">
-    Select from available styles such as Thuluth, Diwani, Naskh, or modern decorative variants.
+    Select from available web fonts such as Amiri, Reem Kufi, Aref Ruqaa, and Lateef.
   </Step>
-  <Step title="Copy or screenshot the result">
-    Once you are happy with the preview, copy the text if the tool supports it, or take a screenshot for use in your design work.
+  <Step title="Adjust size and color">
+    Use the sliders to set the font size and pick text and background colors for your preview.
+  </Step>
+  <Step title="Download the image">
+    Save the canvas render as a PNG file for use in your design work.
   </Step>
 </Steps>
 
@@ -38,7 +42,7 @@ The Arabic calligraphy tool turns plain Arabic text into decorative calligraphy 
 
 - Multiple classical and modern Arabic calligraphy styles
 - Real-time preview as you type
-- Adjustable size and spacing options (where supported)
+- Adjustable size and spacing options
 - Right-to-left text support
 - Browser-based, no installation needed
 
@@ -62,11 +66,11 @@ The Arabic calligraphy tool turns plain Arabic text into decorative calligraphy 
 
 <AccordionGroup>
   <Accordion title="Does it support all Arabic fonts?">
-    The tool includes curated calligraphy-style fonts. It may not include every Arabic typeface available, but covers the most popular classical styles.
+    The tool includes curated calligraphy-style fonts loaded from Google Fonts. It covers popular classical and modern Arabic styles.
   </Accordion>
 
   <Accordion title="Can I download the calligraphy as an image?">
-    Some versions allow direct download. If not, a screenshot at high resolution gives excellent results for most use cases.
+    Yes, the widget lets you download your preview as a PNG image.
   </Accordion>
 
   <Accordion title="Is it suitable for Quranic text?">
@@ -93,3 +97,112 @@ The Arabic calligraphy tool turns plain Arabic text into decorative calligraphy 
     Extract text from calligraphy images using OCR.
   </Card>
 </CardGroup>
+
+<Card title="Open Arabic Calligraphy Tool" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/arabic-calligraphy-tool.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const ArabicCalligraphy = () => {
+  const [text, setText] = useState("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
+  const [font, setFont] = useState("Amiri");
+  const [size, setSize] = useState(48);
+  const [color, setColor] = useState("#0f172a");
+  const [bg, setBg] = useState("#f8fafc");
+  const canvasRef = useRef(null);
+  const [dataUrl, setDataUrl] = useState(null);
+
+  const fonts = [
+    { name: "Amiri", label: "Amiri (Naskh)" },
+    { name: "Reem Kufi", label: "Reem Kufi (Kufic)" },
+    { name: "Aref Ruqaa", label: "Aref Ruqaa (Ruqaa)" },
+    { name: "Lateef", label: "Lateef (Decorative)" },
+  ];
+
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.href = "https://fonts.googleapis.com/css2?family=Amiri&family=Reem+Kufi&family=Aref+Ruqaa&family=Lateef&display=swap";
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+    return () => { document.head.removeChild(link); };
+  }, []);
+
+  const draw = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = 800;
+    const h = 400;
+    canvas.width = w;
+    canvas.height = h;
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = color;
+    ctx.font = `${size}px "${font}"`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.direction = "rtl";
+    ctx.fillText(text, w / 2, h / 2);
+
+    setDataUrl(canvas.toDataURL("image/png"));
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(draw, 500);
+    return () => clearTimeout(timer);
+  }, [text, font, size, color, bg]);
+
+  const download = () => {
+    if (!dataUrl) return;
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "calligraphy.png";
+    a.click();
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Arabic text
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          dir="rtl"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, minHeight: 60, resize: "vertical" }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Font
+        <select value={font} onChange={(e) => setFont(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}>
+          {fonts.map((f) => (
+            <option key={f.name} value={f.name}>{f.label}</option>
+          ))}
+        </select>
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Size: {size}px
+        <input type="range" min={16} max={120} value={size} onChange={(e) => setSize(Number(e.target.value))} style={{ width: "100%" }} />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Text color
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ width: 48, height: 32, border: "none", background: "none", cursor: "pointer" }} />
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Background
+          <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} style={{ width: 48, height: 32, border: "none", background: "none", cursor: "pointer" }} />
+        </label>
+      </div>
+      <canvas ref={canvasRef} style={{ width: "100%", maxWidth: 600, height: "auto", borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", display: "block", margin: "0 auto" }} />
+      {dataUrl && (
+        <button type="button" onClick={download} style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>
+          Download PNG
+        </button>
+      )}
+      <div style={{ fontSize: 13, opacity: 0.8 }}>
+        The preview uses Google Fonts. Allow a moment for fonts to load before downloading.
+      </div>
+    </div>
+  );
+};

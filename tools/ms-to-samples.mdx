@@ -1,0 +1,115 @@
+---
+title: "Milliseconds to Samples"
+sidebarTitle: "MS to Samples"
+description: "Convert milliseconds to samples for any sample rate."
+keywords:
+  - "milliseconds to samples"
+  - "sample rate"
+  - "audio conversion"
+  - "music calculator"
+  - "DAW tool"
+---
+
+{/* repo sync */}
+
+Convert time in milliseconds to samples at any sample rate. Enter the milliseconds and sample rate to get the exact sample count.
+
+## Try it
+
+<MsToSamples />
+
+<Card title="Open Milliseconds to Samples on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/ms-to-samples">
+  Use the full version with additional features.
+</Card>
+
+## Formula
+
+```text
+samples = round(milliseconds / 1000 * sampleRate)
+```
+
+## How to use
+
+<Steps>
+  <Step title="Enter milliseconds">
+    Type the time in milliseconds you want to convert.
+  </Step>
+  <Step title="Enter sample rate">
+    Use 44100 or 48000 Hz, or any custom rate your project uses.
+  </Step>
+  <Step title="Read the result">
+    The sample count updates automatically.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why round the result?">
+    Samples are discrete whole units, so the result must be an integer.
+  </Accordion>
+
+  <Accordion title="Can I convert samples back to milliseconds?">
+    Yes. Divide the sample count by the sample rate and multiply by 1000.
+  </Accordion>
+
+  <Accordion title="Does the sample rate matter?">
+    Yes. The same time in milliseconds produces a different number of samples at different sample rates.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Loop Length Calculator" icon="rotate" href="/tools/loop-length">
+    Find loop length in seconds and samples.
+  </Card>
+
+  <Card title="Buffer Latency Calculator" icon="microphone" href="/tools/buffer-latency">
+    Check recording latency from buffer size.
+  </Card>
+
+  <Card title="Bar Length Calculator" icon="ruler" href="/tools/bar-length">
+    Calculate how long one bar lasts.
+  </Card>
+
+  <Card title="Metronome" icon="timer" href="/tools/metronome">
+    Practice with a steady click track.
+  </Card>
+</CardGroup>
+
+export const MsToSamples = () => {
+  const [ms, setMs] = useState(10);
+  const [sr, setSr] = useState(44100);
+  const samples = Math.round(ms / 1000 * sr);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12, maxWidth: 480 }}>
+      <div style={{ fontSize: 28, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {samples.toLocaleString()} <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.7 }}>samples</span>
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Milliseconds
+        <input
+          type="number"
+          min={0}
+          step={0.1}
+          value={ms}
+          onChange={(e) => setMs(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Sample rate (Hz)
+        <input
+          type="number"
+          min={1}
+          step={100}
+          value={sr}
+          onChange={(e) => setSr(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+    </div>
+  );
+};

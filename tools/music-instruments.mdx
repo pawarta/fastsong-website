@@ -14,24 +14,21 @@ keywords:
 
 The Music Instruments page gathers playable virtual instruments in one place. You can trigger piano keys, strum guitar chords, or tap drum pads using your mouse, touch screen, or keyboard. It is useful for quick experimentation, teaching demonstrations, and practice when a physical instrument is not available.
 
-<Card title="Open Music Instruments" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/music-instruments.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<MusicInstruments />
 
 ## How to use
 
 <Steps>
-  <Step title="Select an instrument">
-    Choose the instrument family you want to play from the available options.
+  <Step title="Select a timbre">
+    Pick an oscillator type to shape the synthesized sound.
   </Step>
-  <Step title="Choose interaction mode">
-    Use mouse clicks, touch taps, or mapped computer keyboard keys to trigger notes.
+  <Step title="Click the keyboard">
+    Use your mouse or touch to play notes on the on-screen piano keyboard.
   </Step>
   <Step title="Play and explore">
     Try scales, chords, and simple melodies to get a feel for the instrument layout.
-  </Step>
-  <Step title="Switch or layer">
-    Move between instruments to compare sounds, or combine with other FASTSONG audio tools.
   </Step>
 </Steps>
 
@@ -83,3 +80,108 @@ The Music Instruments page gathers playable virtual instruments in one place. Yo
     Sequence beats to accompany your playing.
   </Card>
 </CardGroup>
+
+<Card title="Open Music Instruments" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/music-instruments.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const MusicInstruments = () => {
+  const [wave, setWave] = useState("triangle");
+  const [active, setActive] = useState(new Set());
+  const audioCtxRef = useRef(null);
+
+  const KEYS = [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67];
+  const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const WHITE = [0, 2, 4, 5, 7, 9, 11];
+
+  const getCtx = () => {
+    if (!audioCtxRef.current) audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+    return audioCtxRef.current;
+  };
+
+  const play = (midi) => {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    osc.type = wave;
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime);
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+    osc.stop(ctx.currentTime + 0.45);
+    setActive((prev) => new Set(prev).add(midi));
+    setTimeout(() => {
+      setActive((prev) => {
+        const next = new Set(prev);
+        next.delete(midi);
+        return next;
+      });
+    }, 200);
+  };
+
+  const whiteKeys = KEYS.filter((m) => WHITE.includes(m % 12));
+  const whiteIndex = (midi) => whiteKeys.indexOf(midi);
+  const blackOffsets = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+        Timbre
+        <select value={wave} onChange={(e) => setWave(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: "6px 8px" }}>
+          {["sine", "triangle", "square", "sawtooth"].map((w) => (
+            <option key={w} value={w}>{w}</option>
+          ))}
+        </select>
+      </label>
+      <div style={{ position: "relative", height: 140, overflow: "auto" }}>
+        <svg width={whiteKeys.length * 48 + 4} height={140} style={{ display: "block" }}>
+          {whiteKeys.map((m, i) => (
+            <g key={"w" + m}>
+              <rect
+                x={i * 48 + 2}
+                y={2}
+                width={44}
+                height={136}
+                rx={4}
+                ry={4}
+                fill={active.has(m) ? "#0d6efd" : "#f5f5f5"}
+                stroke="rgba(127,127,127,.35)"
+                onMouseDown={() => play(m)}
+                style={{ cursor: "pointer" }}
+              />
+              <text x={i * 48 + 24} y={120} textAnchor="middle" fontSize={11} fill="#888">{NOTE_NAMES[m % 12]}</text>
+            </g>
+          ))}
+          {KEYS.filter((m) => !WHITE.includes(m % 12)).map((m) => {
+            const prev = m - 1;
+            const wi = whiteKeys.indexOf(prev);
+            const offset = blackOffsets[m % 12];
+            const x = (wi + (offset > 3 ? 1 : 0)) * 48 + (offset > 3 ? 0 : 48) - 14;
+            return (
+              <g key={"b" + m}>
+                <rect
+                  x={x}
+                  y={2}
+                  width={28}
+                  height={80}
+                  rx={3}
+                  ry={3}
+                  fill={active.has(m) ? "#0a58ca" : "#1a1a1a"}
+                  stroke="rgba(127,127,127,.35)"
+                  onMouseDown={() => play(m)}
+                  style={{ cursor: "pointer" }}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <div style={{ fontSize: 12, opacity: 0.6 }}>Click keys to play. Sound is synthesized via the Web Audio API; timbre shapes change the oscillator waveform.</div>
+    </div>
+  );
+};

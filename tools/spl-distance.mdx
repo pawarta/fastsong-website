@@ -1,0 +1,179 @@
+---
+title: "SPL Distance Calculator"
+sidebarTitle: "SPL Distance"
+description: "Estimate how sound pressure level drops with distance from a point source in free field conditions."
+keywords:
+  - "SPL distance"
+  - "sound level drop"
+  - "inverse square law"
+  - "acoustics"
+  - "dB distance"
+---
+
+{/* repo sync */}
+
+Estimate how loud a sound is at a given distance from the source. In free field conditions, sound pressure level drops by about 6 dB each time the distance doubles from a point source (inverse square law). Indoors, the reverberant field limits how far the level falls.
+
+## Try it
+
+<SplDistance />
+
+<Card title="Open SPL Distance Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/spl-distance">
+</Card>
+
+## Formula
+
+For a **point source** in free field:
+
+**SPL₂ = SPL₁ − 20 × log₁₀(d₂ / d₁)**
+
+Where SPL₁ is the level at distance d₁, and SPL₂ is the level at distance d₂. Each doubling of distance loses approximately 6 dB.
+
+## How to use
+
+<Steps>
+  <Step title="Enter the reference SPL">
+    Type the known sound level at a reference distance, such as 100 dB at 1 meter.
+  </Step>
+  <Step title="Enter the reference distance">
+    Set the distance where the reference SPL was measured, typically 1 meter.
+  </Step>
+  <Step title="Enter the target distance">
+    Type the distance where you want to estimate the SPL. The result updates instantly.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why 6 dB per doubling and not 3 dB?">
+    Sound intensity follows the inverse square law, so intensity halves at double the distance (approximately 3 dB). But SPL measures pressure, and pressure depends on the square root of intensity, so it drops by 6 dB per doubling.
+  </Accordion>
+
+  <Accordion title="Does this work indoors?">
+    Only approximately. In rooms, reflections build a reverberant field that stops the level falling much beyond a certain distance (the critical distance). For precise indoor estimates, use a room acoustics model or measurement.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Add Decibel Levels" icon="plus" href="/tools/add-db">
+    Sum multiple decibel values together.
+  </Card>
+
+  <Card title="dB to Ratio" icon="right-left" href="/tools/db-to-ratio">
+    Convert between decibels and linear ratios.
+  </Card>
+
+  <Card title="Room Mode" icon="house" href="/tools/room-mode">
+    Calculate resonant frequencies in a room.
+  </Card>
+
+  <Card title="RT60 Sabine" icon="clock" href="/tools/rt60-sabine">
+    Estimate reverb time from room volume and absorption.
+  </Card>
+</CardGroup>
+
+export const SplDistance = () => {
+  const [spl1, setSpl1] = useState(100);
+  const [d1, setD1] = useState(1);
+  const [d2, setD2] = useState(8);
+
+  const spl2 = spl1 - 20 * Math.log10(d2 / d1);
+  const drop = spl1 - spl2;
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        SPL at reference distance (dB)
+        <input
+          type="number"
+          step={0.1}
+          value={spl1}
+          onChange={(e) => setSpl1(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Reference distance (m)
+        <input
+          type="number"
+          step={0.1}
+          min={0.01}
+          value={d1}
+          onChange={(e) => setD1(parseFloat(e.target.value) || 0.1)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Target distance (m)
+        <input
+          type="number"
+          step={0.1}
+          min={0.01}
+          value={d2}
+          onChange={(e) => setD2(parseFloat(e.target.value) || 0.1)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div
+        style={{
+          border: "1px solid rgba(127,127,127,.2)",
+          borderRadius: 8,
+          padding: 12,
+          marginTop: 4,
+        }}
+      >
+        <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+          SPL at {d2} m
+        </div>
+        <div
+          style={{
+            fontSize: 28,
+            fontWeight: 700,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {spl2.toFixed(2)} dB
+        </div>
+        <div style={{ fontSize: 13, opacity: 0.75, marginTop: 4 }}>
+          Drop: {drop.toFixed(2)} dB | Formula: {spl1} - 20 log₁₀({d2}/{d1}) = {spl2.toFixed(2)} dB
+        </div>
+      </div>
+    </div>
+  );
+};

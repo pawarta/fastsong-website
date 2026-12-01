@@ -18,6 +18,10 @@ The Markdown previewer shows you how your Markdown document will look when rende
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<MarkdownPreviewer />
+
 ## How to use
 
 <Steps>
@@ -67,6 +71,63 @@ The Markdown previewer shows you how your Markdown document will look when rende
     The tool does not store sessions on a server. Copy your Markdown source if you want to keep it.
   </Accordion>
 </AccordionGroup>
+
+export const MarkdownPreviewer = () => {
+  const [md, setMd] = useState("# Hello World\n\nType your **Markdown** here to see a live preview.\n\n- Item one\n- Item two\n\n```js\nconst x = 1;\n```");
+  const [html, setHtml] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const previewRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.marked && window.DOMPurify) {
+      setLoaded(true);
+      return;
+    }
+    const loadScript = (src) =>
+      new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        document.head.appendChild(s);
+      });
+    Promise.all([
+      loadScript("https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"),
+      loadScript("https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"),
+    ]).then(() => setLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    if (!loaded || !window.marked || !window.DOMPurify) return;
+    const raw = window.marked.parse(md, { breaks: true });
+    setHtml(window.DOMPurify.sanitize(raw));
+  }, [md, loaded]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      {!loaded && <div style={{ fontSize: 14 }}>Loading libraries...</div>}
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Markdown
+          <textarea
+            value={md}
+            onChange={(e) => setMd(e.target.value)}
+            rows={12}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+          />
+        </label>
+        <div>
+          <div style={{ fontSize: 14, marginBottom: 6 }}>Preview</div>
+          <div
+            ref={previewRef}
+            style={{ border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 12, minHeight: 200, overflow: "auto", background: "rgba(127,127,127,.04)" }}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 ## Related tools
 

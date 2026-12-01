@@ -10,15 +10,16 @@ keywords:
   - "online OCR"
   - "photo to text"
   - "document scanner"
+sidebarTitle: "Image to Text Converter"
 ---
 
 {/* repo sync */}
 
 The image to text converter lets you extract editable text from images, screenshots, scanned documents, and photos. Optical Character Recognition (OCR) reads the characters inside an image and turns them into plain text you can copy, edit, or save.
 
-<Card title="Open Image to Text Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/image-to-text-converter.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<ImageToText />
 
 ## How to use
 
@@ -26,11 +27,11 @@ The image to text converter lets you extract editable text from images, screensh
   <Step title="Upload your image">
     Drag and drop an image file or click to browse. Supported formats usually include PNG, JPG, WEBP, and BMP.
   </Step>
-  <Step title="Start OCR">
-    The tool processes the image and detects text regions automatically. Some converters let you pick a language for better accuracy.
+  <Step title="Review the preview">
+    Check that the uploaded image is clear and the text is readable.
   </Step>
   <Step title="Copy the result">
-    Once recognition finishes, the extracted text appears in a text area. Copy it to your clipboard or download it as a text file.
+    If your browser supports the experimental TextDetector API, extracted text appears automatically. Otherwise, use the full FASTSONG tool for OCR.
   </Step>
 </Steps>
 
@@ -67,7 +68,7 @@ The image to text converter lets you extract editable text from images, screensh
   </Accordion>
 
   <Accordion title="Is my uploaded image stored on a server?">
-    Many browser-based OCR tools process images locally or delete them after conversion. Check the tool's privacy policy for specific handling.
+    This preview widget processes images locally in your browser. The full FASTSONG tool may process server-side.
   </Accordion>
 
   <Accordion title="What file size limit should I expect?">
@@ -94,3 +95,96 @@ The image to text converter lets you extract editable text from images, screensh
     Convert spoken words into written text instead of images.
   </Card>
 </CardGroup>
+
+<Card title="Open Image to Text Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/image-to-text-converter.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const ImageToText = () => {
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [text, setText] = useState("");
+  const [status, setStatus] = useState("");
+
+  const onFileChange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    const url = URL.createObjectURL(f);
+    setPreview(url);
+    setText("");
+    setStatus("Image uploaded. Checking for built-in text detection...");
+
+    if (typeof window !== "undefined" && "TextDetector" in window) {
+      const detector = new window.TextDetector();
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          const results = await detector.detect(img);
+          const extracted = results.map((r) => r.rawValue).join("\n");
+          if (extracted) {
+            setText(extracted);
+            setStatus("Text detected using your browser's built-in TextDetector API.");
+          } else {
+            setStatus("No text detected in the image. Try the full FASTSONG tool for better OCR results.");
+          }
+        } catch (err) {
+          setStatus("Text detection failed. Use the full FASTSONG tool for OCR.");
+        }
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    } else {
+      setStatus("Your browser does not support the built-in TextDetector API. Use the full FASTSONG tool for OCR.");
+    }
+  };
+
+  const copyText = () => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setStatus("Text copied to clipboard.");
+  };
+
+  const downloadText = () => {
+    if (!text) return;
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "extracted.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Upload image
+        <input type="file" accept="image/*" onChange={onFileChange} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {preview && (
+        <div style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 8, padding: 8 }}>
+          <img src={preview} alt="Preview" style={{ maxWidth: "100%", borderRadius: 6 }} />
+        </div>
+      )}
+      <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>
+      {text && (
+        <>
+          <textarea
+            readOnly
+            value={text}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, minHeight: 100, resize: "vertical" }}
+          />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" onClick={copyText} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>
+              Copy text
+            </button>
+            <button type="button" onClick={downloadText} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>
+              Download .txt
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

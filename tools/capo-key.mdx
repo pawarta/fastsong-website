@@ -1,0 +1,143 @@
+---
+title: "Capo Key Finder"
+sidebarTitle: "Capo Key"
+description: "Find the actual sounding key when you place a capo on a guitar fret. Useful for accompanying singers and reading chord charts."
+keywords:
+  - "capo key"
+  - "capo transposition"
+  - "guitar capo"
+  - "sounding key"
+  - "chord shapes"
+  - "songwriting"
+---
+
+{/* repo sync */}
+
+The FASTSONG Capo Key Finder shows the actual key that sounds when you play chord shapes in one key while a capo is placed on a particular fret. This helps guitarists accompany vocalists, read chord charts, and avoid difficult barre chords.
+
+## Try it
+
+<CapoKey />
+
+<Card title="Open Capo Key Finder on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/capo-key">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The sounding key is found by transposing the chord shape key up by the number of capo frets:
+
+```text
+sounding_key_index = (chord_shape_key_index + capo_fret) mod 12
+```
+
+Each fret on the guitar raises the pitch by one semitone. Placing a capo on fret 2 and playing C-shaped chords produces the sound of D major.
+
+## How to use
+
+<Steps>
+  <Step title="Enter the chord shape key">
+    Type the key of the chord shapes you know, using sharps. For example, C or G#.
+  </Step>
+  <Step title="Enter the capo fret">
+    Type the fret number where the capo is placed, from 0 (no capo) up to 12.
+  </Step>
+  <Step title="Read the sounding key">
+    The result shows the actual key you are playing in.
+  </Step>
+</Steps>
+
+## Tips
+
+<Tip>
+  A common trick is to place a capo on fret 2 and play C-shaped chords when the song is in D. This avoids the F#m barre chord and keeps open-string resonance.
+</Tip>
+
+- Capo fret 0 means no capo; the sounding key equals the chord shape key
+- Higher capo positions reduce bass resonance and can change tone quality
+- Not all songs suit capo transposition if they rely on low open string drones
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does the capo change the chord shapes I play?">
+    No. You play the same finger positions, but the capo shortens the strings at that fret, raising every pitch by the same number of semitones.
+  </Accordion>
+
+  <Accordion title="Can I use this for ukulele or other fretted instruments?">
+    Yes. The same math applies to any equal-temperament fretted instrument where each fret raises pitch by one semitone.
+  </Accordion>
+
+  <Accordion title="What is the highest practical capo position?">
+    Most guitarists find capos above fret 7 impractical because the fret spacing becomes small and tone quality degrades. The tool accepts values up to 12 for theoretical reference.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Key Transposer" icon="arrows-left-right" href="/tools/transpose-key">
+    Move any key up or down by semitones.
+  </Card>
+
+  <Card title="Chord Notes Finder" icon="music" href="/tools/chord-notes">
+    Find the notes that make up a chord.
+  </Card>
+
+  <Card title="Scale Finder" icon="scale-balanced" href="/tools/scale-finder">
+    Find the notes of major and minor scales.
+  </Card>
+
+  <Card title="Fret Position Calculator" icon="ruler" href="/tools/fret-position">
+    Calculate the distance to any fret on a guitar.
+  </Card>
+</CardGroup>
+
+export const CapoKey = () => {
+  const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const [shapeKey, setShapeKey] = useState("C");
+  const [capoFret, setCapoFret] = useState(2);
+
+  const result = useMemo(() => {
+    const idx = noteNames.indexOf(shapeKey);
+    if (idx === -1) return "—";
+    const cf = Math.max(0, Math.min(12, Math.round(Number(capoFret) || 0)));
+    const newIdx = (idx + cf) % 12;
+    return noteNames[newIdx];
+  }, [shapeKey, capoFret]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Chord shape key
+        <select
+          value={shapeKey}
+          onChange={(e) => setShapeKey(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "rgba(127,127,127,.08)", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        >
+          {noteNames.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </select>
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Capo fret
+        <input
+          type="number"
+          min={0}
+          max={12}
+          step={1}
+          value={capoFret}
+          onChange={(e) => setCapoFret(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {result}
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.7 }}>
+        Capo on fret {capoFret} with {shapeKey} shapes sounds in {result}
+      </div>
+    </div>
+  );
+};

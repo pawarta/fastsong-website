@@ -558,6 +558,72 @@
                     ]
                   }
                 ]
+              },
+              {
+                "item": "Music calculators",
+                "icon": "calculator",
+                "description": "Audio, tempo, pitch, and acoustics calculators",
+                "groups": [
+                  {
+                    "group": "Tempo & timing",
+                    "pages": [
+                      "tools/bar-length",
+                      "tools/bars-for-duration",
+                      "tools/beats-to-seconds",
+                      "tools/bpm-from-seconds",
+                      "tools/delay-time",
+                      "tools/lfo-rate",
+                      "tools/loop-length",
+                      "tools/ms-to-samples",
+                      "tools/buffer-latency"
+                    ]
+                  },
+                  {
+                    "group": "Pitch & theory",
+                    "pages": [
+                      "tools/hz-to-note",
+                      "tools/midi-to-note-name",
+                      "tools/cents-difference",
+                      "tools/cents-to-ratio",
+                      "tools/detune-hz",
+                      "tools/interval-ratio",
+                      "tools/octave-distance",
+                      "tools/harmonic-series",
+                      "tools/beat-frequency",
+                      "tools/speed-to-pitch",
+                      "tools/chord-notes",
+                      "tools/transpose-key",
+                      "tools/capo-key",
+                      "tools/fret-position"
+                    ]
+                  },
+                  {
+                    "group": "Level & dynamics",
+                    "pages": [
+                      "tools/add-db",
+                      "tools/db-to-ratio",
+                      "tools/compressor-output",
+                      "tools/pan-law",
+                      "tools/spl-distance",
+                      "tools/eq-bandwidth"
+                    ]
+                  },
+                  {
+                    "group": "Digital audio & acoustics",
+                    "pages": [
+                      "tools/bit-depth-range",
+                      "tools/nyquist",
+                      "tools/pcm-bitrate",
+                      "tools/wav-size",
+                      "tools/mp3-size",
+                      "tools/wavelength",
+                      "tools/speaker-delay",
+                      "tools/comb-filter",
+                      "tools/room-mode",
+                      "tools/rt60-sabine"
+                    ]
+                  }
+                ]
               }
             ]
           },

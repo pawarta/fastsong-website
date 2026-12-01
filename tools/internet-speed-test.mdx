@@ -10,24 +10,25 @@ keywords:
   - "network speed"
   - "bandwidth test"
   - "online speed test"
+sidebarTitle: "Internet Speed Test"
 ---
 
 {/* repo sync */}
 
 The internet speed test measures your current connection performance by testing download speed, upload speed, and ping latency. It helps you understand whether your network is delivering the bandwidth you expect and can identify issues before video calls, streaming, or large downloads.
 
-<Card title="Open Internet Speed Test" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/internet-speed-test.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<SpeedTestHelper />
 
 ## How to use
 
 <Steps>
-  <Step title="Start the test">
-    Click the start or run button. The tool connects to a nearby server automatically.
+  <Step title="Review connection info">
+    The widget displays your network type and estimated speed if your browser supports the Network Information API.
   </Step>
-  <Step title="Wait for measurements">
-    The test runs in three phases: ping, download, and upload. Each takes a few seconds.
+  <Step title="Run the full test">
+    For accurate download and upload measurements, use the full tool on the FASTSONG website.
   </Step>
   <Step title="Review your results">
     View your download speed, upload speed, and ping time. Compare them to your internet plan if needed.
@@ -93,3 +94,44 @@ The internet speed test measures your current connection performance by testing 
     Convert data sizes between bytes, kilobytes, megabytes, and gigabytes.
   </Card>
 </CardGroup>
+
+<Card title="Open Internet Speed Test" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/internet-speed-test.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const SpeedTestHelper = () => {
+  const [info, setInfo] = useState(null);
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && navigator.connection) {
+      const conn = navigator.connection;
+      setInfo({
+        effectiveType: conn.effectiveType || "unknown",
+        downlink: conn.downlink || null,
+        rtt: conn.rtt || null,
+        saveData: conn.saveData || false,
+      });
+    }
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ fontSize: 14, fontWeight: 600 }}>Connection info</div>
+      {info ? (
+        <div style={{ display: "grid", gap: 8, fontSize: 14 }}>
+          <div><strong>Effective type:</strong> {info.effectiveType.toUpperCase()}</div>
+          {info.downlink !== null && <div><strong>Estimated downlink:</strong> {info.downlink} Mbps</div>}
+          {info.rtt !== null && <div><strong>Estimated RTT:</strong> {info.rtt} ms</div>}
+          {info.saveData && <div><strong>Data saver:</strong> On</div>}
+        </div>
+      ) : (
+        <div style={{ fontSize: 14, opacity: 0.7 }}>
+          Your browser does not expose network information. Use the full FASTSONG speed test for detailed measurements.
+        </div>
+      )}
+      <div style={{ fontSize: 13, opacity: 0.8 }}>
+        For accurate download and upload speed tests, use the full tool linked above.
+      </div>
+    </div>
+  );
+};

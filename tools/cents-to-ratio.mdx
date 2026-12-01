@@ -1,0 +1,126 @@
+---
+title: "Cents to Frequency Ratio"
+sidebarTitle: "Cents to Ratio"
+description: "The FASTSONG Cents to Frequency Ratio tool converts a cent interval into a frequency multiplier ratio, so you can scale any pitch by that amount."
+keywords:
+  - "cents to ratio"
+  - "frequency ratio"
+  - "pitch multiplier"
+  - "cents conversion"
+  - "music theory"
+---
+
+{/* repo sync */}
+
+The FASTSONG Cents to Frequency Ratio tool converts a musical interval measured in cents into a frequency multiplier. Multiply any base frequency by this ratio to obtain the pitch raised or lowered by exactly that many cents.
+
+## Try it
+
+<CentsToRatio />
+
+<Card title="Open Cents to Frequency Ratio on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/cents-to-ratio">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The ratio for a given number of cents is:
+
+```text
+ratio = 2^(cents / 1200)
+```
+
+For example, 1200 cents gives a ratio of 2.000 (one octave), and 100 cents gives approximately 1.05946 (one semitone).
+
+## How to use
+
+<Steps>
+  <Step title="Enter cents">
+    Type the interval in cents. The default is 50 cents.
+  </Step>
+  <Step title="Click Calculate">
+    The tool shows the exact frequency ratio.
+  </Step>
+  <Step title="Apply the ratio">
+    Multiply any base frequency by this ratio to shift it by the entered cents.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is a frequency ratio?">
+    A frequency ratio is the factor by which you multiply a frequency to reach another pitch. A ratio of 2 means one octave up; 0.5 means one octave down.
+  </Accordion>
+
+  <Accordion title="How many cents are in an octave?">
+    One octave is exactly 1200 cents, which corresponds to a ratio of 2.
+  </Accordion>
+
+  <Accordion title="Can I use negative cents?">
+    Yes. Negative cents produce a ratio smaller than 1, representing a downward pitch shift.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Cents Difference Calculator" icon="arrows-left-right" href="/tools/cents-difference">
+    Measure the interval between two frequencies.
+  </Card>
+
+  <Card title="Detune Frequency Calculator" icon="sliders" href="/tools/detune-hz">
+    Apply cents to a base frequency directly.
+  </Card>
+
+  <Card title="Interval Frequency Ratio" icon="wave-square" href="/tools/interval-ratio">
+    Get the ratio for a semitone interval.
+  </Card>
+
+  <Card title="Octave Distance Calculator" icon="layer-group" href="/tools/octave-distance">
+    Count octaves between two frequencies.
+  </Card>
+</CardGroup>
+
+export const CentsToRatio = () => {
+  const [cents, setCents] = useState(50);
+  const [ratio, setRatio] = useState(null);
+
+  const compute = (c) => {
+    if (c === "") return null;
+    return Math.pow(2, Number(c) / 1200);
+  };
+
+  useEffect(() => {
+    setRatio(compute(cents));
+  }, [cents]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Cents
+        <input
+          type="number"
+          step={0.01}
+          value={cents}
+          onChange={(e) => setCents(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setRatio(compute(Number(cents)))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Calculate
+        </button>
+      </div>
+      {ratio !== null && (
+        <div style={{ fontSize: 18, fontWeight: 700 }}>
+          Ratio: {ratio.toFixed(6)}
+        </div>
+      )}
+    </div>
+  );
+};

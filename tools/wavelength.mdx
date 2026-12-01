@@ -1,0 +1,216 @@
+---
+title: "Sound Wavelength Calculator"
+sidebarTitle: "Wavelength"
+description: "Calculate the wavelength of a sound in air from its frequency and temperature."
+keywords:
+  - "sound wavelength"
+  - "acoustics"
+  - "frequency wavelength"
+  - "speed of sound"
+  - "audio calculator"
+---
+
+{/* repo sync */}
+
+Calculate the wavelength of a sound in air. Wavelength depends on frequency and the speed of sound, which varies with air temperature. At 20 °C the speed of sound is about 343 meters per second.
+
+## Try it
+
+<WavelengthCalc />
+
+<Card title="Open Sound Wavelength Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/wavelength">
+</Card>
+
+## Formula
+
+- **Speed of sound** = 331.3 + 0.606 × temperature (in °C) [m/s]
+- **Wavelength** = speed of sound / frequency [m]
+
+## How to use
+
+<Steps>
+  <Step title="Enter frequency">
+    Type the frequency in Hz.
+  </Step>
+  <Step title="Set air temperature">
+    Adjust the temperature to match your environment.
+  </Step>
+  <Step title="Read the wavelength">
+    The wavelength and speed of sound update instantly.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How does temperature affect wavelength?">
+    Warmer air is less dense, so sound travels faster. A 1000 Hz tone has a wavelength of about 34.3 cm at 20 °C but about 35.2 cm at 30 °C.
+  </Accordion>
+
+  <Accordion title="What is the wavelength of 20 Hz?">
+    At 20 °C, a 20 Hz tone has a wavelength of about 17.15 meters. This is why low frequencies are difficult to control in small rooms.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Room Mode" icon="house" href="/tools/room-mode">
+    Calculate resonant frequencies in a room.
+  </Card>
+
+  <Card title="Speaker Delay" icon="clock" href="/tools/speaker-delay">
+    Time-align speakers from distance.
+  </Card>
+
+  <Card title="Comb Filter" icon="filter" href="/tools/comb-filter">
+    Find notch frequencies from delay times.
+  </Card>
+
+  <Card title="RT60 Sabine" icon="arrows-spin" href="/tools/rt60-sabine">
+    Estimate reverb time from room absorption.
+  </Card>
+</CardGroup>
+
+export const WavelengthCalc = () => {
+  const [freq, setFreq] = useState(1000);
+  const [temp, setTemp] = useState(20);
+
+  const speed = 331.3 + 0.606 * temp;
+  const wavelength = speed / freq;
+
+  const presets = [
+    { label: "100 Hz", value: 100 },
+    { label: "1 kHz", value: 1000 },
+    { label: "10 kHz", value: 10000 },
+    { label: "20 Hz", value: 20 },
+  ];
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency (Hz)
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={freq}
+          onChange={(e) => setFreq(parseFloat(e.target.value) || 1)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {presets.map((p) => (
+          <button
+            key={p.value}
+            type="button"
+            onClick={() => setFreq(p.value)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: freq === p.value ? "#0d6efd" : "transparent",
+              color: freq === p.value ? "#fff" : "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Air temperature (°C)
+        <input
+          type="number"
+          step={1}
+          value={temp}
+          onChange={(e) => setTemp(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 12,
+          marginTop: 4,
+        }}
+      >
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            Speed of sound
+          </div>
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {speed.toFixed(1)} m/s
+          </div>
+        </div>
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            Wavelength
+          </div>
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {wavelength >= 1
+              ? wavelength.toFixed(2) + " m"
+              : (wavelength * 100).toFixed(1) + " cm"}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 13, opacity: 0.75 }}>
+        Formula: wavelength = {speed.toFixed(1)} / {freq} ={" "}
+        {wavelength.toFixed(3)} m
+      </div>
+    </div>
+  );
+};

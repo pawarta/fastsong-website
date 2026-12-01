@@ -19,6 +19,10 @@ Speech-to-text tools convert recorded or live speech into written text. They are
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<SpeechToText />
+
 ## How to use
 
 <Steps>
@@ -80,3 +84,99 @@ Speech-to-text tools convert recorded or live speech into written text. They are
   <Card title="Audio Metadata Editor" icon="tags" href="/tools/audio-metadata-editor">
   </Card>
 </CardGroup>
+
+export const SpeechToText = () => {
+  const [lang, setLang] = useState("en-US");
+  const [listening, setListening] = useState(false);
+  const [text, setText] = useState("");
+  const [interim, setInterim] = useState("");
+  const [status, setStatus] = useState("");
+  const recognitionRef = useRef(null);
+
+  const langs = [
+    { code: "en-US", name: "English (US)" },
+    { code: "id-ID", name: "Indonesian" },
+    { code: "ar-SA", name: "Arabic" },
+    { code: "ja-JP", name: "Japanese" },
+    { code: "ru-RU", name: "Russian" },
+  ];
+
+  const start = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setStatus("Speech recognition is not supported in this browser.");
+      return;
+    }
+    const rec = new SpeechRecognition();
+    rec.lang = lang;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onstart = () => {
+      setListening(true);
+      setStatus("Listening...");
+    };
+    rec.onend = () => {
+      setListening(false);
+      setStatus("Stopped listening.");
+    };
+    rec.onresult = (e) => {
+      let final = "";
+      let temp = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) final += e.results[i][0].transcript;
+        else temp += e.results[i][0].transcript;
+      }
+      if (final) setText((prev) => prev + final);
+      setInterim(temp);
+    };
+    rec.onerror = (e) => {
+      setStatus(`Error: ${e.error}`);
+      setListening(false);
+    };
+    recognitionRef.current = rec;
+    rec.start();
+  };
+
+  const stop = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Copied to clipboard.");
+    } catch (err) {
+      setStatus("Could not copy.");
+    }
+  };
+
+  const clear = () => {
+    setText("");
+    setInterim("");
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Language
+        <select value={lang} onChange={(e) => setLang(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}>
+          {langs.map((l) => (
+            <option key={l.code} value={l.code}>{l.name}</option>
+          ))}
+        </select>
+      </label>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" onClick={start} disabled={listening} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: !listening ? "#0d6efd" : "rgba(127,127,127,.12)", color: !listening ? "#fff" : "inherit", font: "inherit", cursor: !listening ? "pointer" : "not-allowed" }}>Start</button>
+        <button type="button" onClick={stop} disabled={!listening} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: listening ? "rgba(255,0,0,.15)" : "rgba(127,127,127,.12)", color: "inherit", font: "inherit", cursor: listening ? "pointer" : "not-allowed" }}>Stop</button>
+        <button type="button" onClick={copy} disabled={!text} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: text ? "rgba(127,127,127,.08)" : "rgba(127,127,127,.12)", color: "inherit", font: "inherit", cursor: text ? "pointer" : "not-allowed" }}>Copy</button>
+        <button type="button" onClick={clear} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>Clear</button>
+      </div>
+      <div style={{ minHeight: 80, border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, fontSize: 14, whiteSpace: "pre-wrap", color: "inherit" }}>
+        {text}{interim && <span style={{ opacity: 0.6 }}> {interim}</span>}
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.8 }}>{status || "Press Start and speak into your microphone."}</div>
+    </div>
+  );
+};

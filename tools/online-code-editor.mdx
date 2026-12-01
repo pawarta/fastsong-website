@@ -19,6 +19,10 @@ The online code editor lets you write HTML, CSS, and JavaScript directly in your
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<OnlineCodeEditor />
+
 ## How to use
 
 <Steps>
@@ -69,6 +73,78 @@ The online code editor lets you write HTML, CSS, and JavaScript directly in your
     You can copy the code from each pane and paste it into your own files. The editor does not store sessions on a server.
   </Accordion>
 </AccordionGroup>
+
+export const OnlineCodeEditor = () => {
+  const [html, setHtml] = useState("<h1>Hello World</h1>\n<p>Edit the panels to see live changes.</p>");
+  const [css, setCss] = useState("body { font-family: sans-serif; padding: 20px; }\nh1 { color: #0d6efd; }");
+  const [js, setJs] = useState("console.log(\"Hello from the preview\");");
+  const [srcDoc, setSrcDoc] = useState("");
+
+  const run = () => {
+    const doc = [
+      "<!DOCTYPE html>",
+      "<html><head><style>",
+      css.replace(/<\/style>/gi, ""),
+      "</style></head><body>",
+      html,
+      "<script>",
+      js.replace(/<\/script>/gi, ""),
+      "</script></body></html>",
+    ].join("");
+    setSrcDoc(doc);
+  };
+
+  useEffect(() => {
+    run();
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          HTML
+          <textarea
+            value={html}
+            onChange={(e) => setHtml(e.target.value)}
+            rows={6}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+          />
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          CSS
+          <textarea
+            value={css}
+            onChange={(e) => setCss(e.target.value)}
+            rows={6}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+          />
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          JavaScript
+          <textarea
+            value={js}
+            onChange={(e) => setJs(e.target.value)}
+            rows={6}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+          />
+        </label>
+      </div>
+      <button
+        type="button"
+        onClick={run}
+        style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer", justifySelf: "start" }}
+      >
+        Run
+      </button>
+      <iframe
+        srcDoc={srcDoc}
+        sandbox="allow-scripts"
+        title="preview"
+        style={{ width: "100%", height: 360, border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, background: "#fff" }}
+      />
+    </div>
+  );
+};
 
 ## Related tools
 

@@ -1,0 +1,215 @@
+---
+title: "Detune Frequency Calculator"
+sidebarTitle: "Detune Hz"
+description: "The FASTSONG Detune Frequency Calculator applies a cent offset to any base frequency and outputs the new pitch, useful for synthesizer tuning and microtonal work."
+keywords:
+  - "detune calculator"
+  - "cents to hz"
+  - "frequency detune"
+  - "pitch shift"
+  - "synth tuning"
+  - "A4 440"
+---
+
+{/* repo sync */}
+
+The FASTSONG Detune Frequency Calculator shifts any base frequency by a given number of cents. This is especially useful when programming synthesizers, scripting pitch modulation, or exploring microtonal scales.
+
+## Try it
+
+<DetuneHz />
+
+<Card title="Open Detune Frequency Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/detune-hz">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The detuned frequency is calculated as:
+
+```text
+detuned = base × 2^(cents / 1200)
+```
+
+Positive cents raise the pitch; negative cents lower it.
+
+## How to use
+
+<Steps>
+  <Step title="Enter base frequency">
+    Type the starting frequency in hertz. The default is 440 Hz.
+  </Step>
+  <Step title="Enter cents">
+    Type the number of cents to detune. The default is 10 cents.
+  </Step>
+  <Step title="Click Calculate">
+    The tool displays the new frequency after the detune is applied.
+  </Step>
+  <Step title="Play the result (optional)">
+    Click **Play** to hear the detuned pitch, or **Play original** to compare with the base frequency.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What does 100 cents mean?">
+    100 cents equals one semitone in 12-tone equal temperament. 1200 cents equals one octave.
+  </Accordion>
+
+  <Accordion title="Can I detune downward?">
+    Yes. Use a negative cent value to lower the pitch.
+  </Accordion>
+
+  <Accordion title="Is this useful for sound design?">
+    Yes. Many synthesizers and samplers accept cent values for fine pitch adjustments.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Cents Difference Calculator" icon="arrows-left-right" href="/tools/cents-difference">
+    Measure the interval between two frequencies.
+  </Card>
+
+  <Card title="Cents to Frequency Ratio" icon="right-left" href="/tools/cents-to-ratio">
+    Convert cents to a multiplier ratio.
+  </Card>
+
+  <Card title="Frequency to Note Finder" icon="magnifying-glass" href="/tools/hz-to-note">
+    Find the note name for any frequency.
+  </Card>
+
+  <Card title="Note to Frequency Calculator" icon="wave-square" href="/tools/note-frequency-calculator">
+    Convert note names to Hz.
+  </Card>
+</CardGroup>
+
+export const DetuneHz = () => {
+  const [freq, setFreq] = useState(440);
+  const [cents, setCents] = useState(10);
+  const [result, setResult] = useState(null);
+  const [active, setActive] = useState(null);
+  const oscRef = useRef(null);
+  const gainRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const compute = (f, c) => {
+    if (!f || f <= 0 || c === "") return null;
+    return f * Math.pow(2, Number(c) / 1200);
+  };
+
+  const playTone = (targetFreq) => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    stopTone();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = Number(targetFreq) || 0;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    oscRef.current = osc;
+    gainRef.current = gain;
+    setActive(Number(targetFreq));
+  };
+
+  const stopTone = () => {
+    if (oscRef.current && gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      try { oscRef.current.stop(now + 0.12); } catch (e) {}
+    }
+    oscRef.current = null;
+    gainRef.current = null;
+    setActive(null);
+  };
+
+  useEffect(() => {
+    setResult(compute(Number(freq) || 0, cents));
+  }, [freq, cents]);
+
+  useEffect(() => {
+    return () => {
+      if (oscRef.current) {
+        try { oscRef.current.stop(); } catch (e) {}
+      }
+      if (ctxRef.current) {
+        try { ctxRef.current.close(); } catch (e) {}
+      }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freq}
+          onChange={(e) => setFreq(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Cents
+        <input
+          type="number"
+          step={0.01}
+          value={cents}
+          onChange={(e) => setCents(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setResult(compute(Number(freq) || 0, cents))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Calculate
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(result !== null ? result : freq)}
+          disabled={active === (result !== null ? result : Number(freq))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === (result !== null ? result : Number(freq)) ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === (result !== null ? result : Number(freq)) ? "not-allowed" : "pointer" }}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(freq)}
+          disabled={active === Number(freq)}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === Number(freq) ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === Number(freq) ? "not-allowed" : "pointer" }}
+        >
+          Play original
+        </button>
+        <button
+          type="button"
+          onClick={stopTone}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      {result !== null && (
+        <div style={{ fontSize: 18, fontWeight: 700, display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <span>Detuned frequency:</span>
+          <span>{result.toFixed(3)} Hz</span>
+        </div>
+      )}
+    </div>
+  );
+};

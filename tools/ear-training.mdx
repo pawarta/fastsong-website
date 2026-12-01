@@ -14,9 +14,9 @@ keywords:
 
 Ear Training sharpens your ability to identify musical elements by sound alone. The FASTSONG Ear Training tool presents audio exercises for intervals, chord qualities, and simple progressions, giving you immediate feedback to reinforce what you hear.
 
-<Card title="Open Ear Training" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/ear-training.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<EarTraining />
 
 ## How to use
 
@@ -83,3 +83,120 @@ Ear Training sharpens your ability to identify musical elements by sound alone. 
     Study scales that underpin the intervals you hear.
   </Card>
 </CardGroup>
+
+<Card title="Open Ear Training" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/ear-training.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const EarTraining = () => {
+  const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const INTERVAL_NAMES = ["Unison", "m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "Octave"];
+
+  const [mode, setMode] = useState("interval");
+  const [question, setQuestion] = useState(null);
+  const [feedback, setFeedback] = useState("");
+  const [score, setScore] = useState({ correct: 0, total: 0 });
+  const audioCtxRef = useRef(null);
+
+  const getCtx = () => {
+    if (!audioCtxRef.current) audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+    return audioCtxRef.current;
+  };
+
+  const playTone = (ctx, freq, t, dur) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.stop(t + dur + 0.02);
+  };
+
+  const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  const newQuestion = () => {
+    setFeedback("");
+    if (mode === "interval") {
+      const root = 48 + Math.floor(Math.random() * 24);
+      const interval = 1 + Math.floor(Math.random() * 12);
+      setQuestion({ mode: "interval", root, interval, second: root + interval });
+    } else if (mode === "chord") {
+      const qualities = ["major", "minor", "diminished", "augmented"];
+      const quality = qualities[Math.floor(Math.random() * qualities.length)];
+      const root = 48 + Math.floor(Math.random() * 24);
+      let notes;
+      if (quality === "major") notes = [root, root + 4, root + 7];
+      if (quality === "minor") notes = [root, root + 3, root + 7];
+      if (quality === "diminished") notes = [root, root + 3, root + 6];
+      if (quality === "augmented") notes = [root, root + 4, root + 8];
+      setQuestion({ mode: "chord", root, quality, notes });
+    }
+  };
+
+  const playQuestion = () => {
+    if (!question) return;
+    const ctx = getCtx();
+    if (question.mode === "interval") {
+      const t = ctx.currentTime + 0.05;
+      playTone(ctx, midiToFreq(question.root), t, 0.5);
+      playTone(ctx, midiToFreq(question.second), t + 0.6, 0.5);
+    } else if (question.mode === "chord") {
+      const t = ctx.currentTime + 0.05;
+      question.notes.forEach((n, i) => playTone(ctx, midiToFreq(n), t + i * 0.04, 0.7));
+    }
+  };
+
+  useEffect(() => {
+    newQuestion();
+  }, [mode]);
+
+  const options = mode === "interval"
+    ? INTERVAL_NAMES.slice(1)
+    : ["Major", "Minor", "Diminished", "Augmented"];
+
+  const checkAnswer = (label) => {
+    if (!question) return;
+    let correct = false;
+    if (question.mode === "interval") {
+      correct = INTERVAL_NAMES[question.interval] === label;
+    } else if (question.mode === "chord") {
+      correct = question.quality.toLowerCase() === label.toLowerCase();
+    }
+    setFeedback((correct ? "Correct!" : "Incorrect. The answer was " + (question.mode === "interval" ? INTERVAL_NAMES[question.interval] : question.quality) + "."));
+    setScore((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        {["interval", "chord"].map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => setMode(m)}
+            style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: mode === m ? "#0d6efd" : "rgba(127,127,127,.08)", color: mode === m ? "#fff" : "inherit", font: "inherit", cursor: "pointer" }}
+          >
+            {m === "interval" ? "Interval" : "Chord"}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <button type="button" onClick={playQuestion} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>Play</button>
+        <button type="button" onClick={newQuestion} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>Next</button>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {options.map((opt) => (
+          <button key={opt} type="button" onClick={() => checkAnswer(opt)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>{opt}</button>
+        ))}
+      </div>
+      <div style={{ minHeight: 24, fontSize: 14, opacity: 0.9 }}>{feedback}</div>
+      <div style={{ fontSize: 14, opacity: 0.7 }}>Score: {score.correct} / {score.total}</div>
+    </div>
+  );
+};

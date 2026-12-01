@@ -14,9 +14,9 @@ keywords:
 
 The Interval Trainer focuses specifically on recognizing the distance between two pitches. You hear an interval and select its name from a list. Over time, this builds the aural foundation needed for transcription, improvisation, and sight-singing.
 
-<Card title="Open Interval Trainer" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/interval-trainer.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<IntervalTrainer />
 
 ## How to use
 
@@ -83,3 +83,127 @@ The Interval Trainer focuses specifically on recognizing the distance between tw
     Connect intervals to keys and scales after training.
   </Card>
 </CardGroup>
+
+<Card title="Open Interval Trainer" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/interval-trainer.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const IntervalTrainer = () => {
+  const INTERVALS = [
+    { semitones: 1, name: "Minor 2nd" },
+    { semitones: 2, name: "Major 2nd" },
+    { semitones: 3, name: "Minor 3rd" },
+    { semitones: 4, name: "Major 3rd" },
+    { semitones: 5, name: "Perfect 4th" },
+    { semitones: 6, name: "Tritone" },
+    { semitones: 7, name: "Perfect 5th" },
+    { semitones: 8, name: "Minor 6th" },
+    { semitones: 9, name: "Major 6th" },
+    { semitones: 10, name: "Minor 7th" },
+    { semitones: 11, name: "Major 7th" },
+    { semitones: 12, name: "Octave" },
+  ];
+
+  const [mode, setMode] = useState("melodic");
+  const [active, setActive] = useState(new Set(INTERVALS.map((_, i) => i)));
+  const [question, setQuestion] = useState(null);
+  const [feedback, setFeedback] = useState("");
+  const [score, setScore] = useState({ correct: 0, total: 0 });
+  const audioCtxRef = useRef(null);
+
+  const getCtx = () => {
+    if (!audioCtxRef.current) audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+    return audioCtxRef.current;
+  };
+
+  const playTone = (ctx, freq, t, dur) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.stop(t + dur + 0.02);
+  };
+
+  const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  const nextQuestion = () => {
+    const pool = INTERVALS.filter((_, i) => active.has(i));
+    if (pool.length === 0) return;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    const root = 48 + Math.floor(Math.random() * 24);
+    const second = root + item.semitones;
+    setQuestion({ root, second, name: item.name });
+    setFeedback("");
+  };
+
+  const play = () => {
+    if (!question) return;
+    const ctx = getCtx();
+    const t = ctx.currentTime + 0.05;
+    if (mode === "melodic") {
+      playTone(ctx, midiToFreq(question.root), t, 0.5);
+      playTone(ctx, midiToFreq(question.second), t + 0.6, 0.5);
+    } else {
+      playTone(ctx, midiToFreq(question.root), t, 0.8);
+      playTone(ctx, midiToFreq(question.second), t, 0.8);
+    }
+  };
+
+  const check = (name) => {
+    if (!question) return;
+    const correct = question.name === name;
+    setFeedback((correct ? "Correct!" : "Incorrect. It was " + question.name + "."));
+    setScore((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
+  };
+
+  const toggleInterval = (i) => {
+    setActive((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    nextQuestion();
+  }, [active]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {["melodic", "harmonic"].map((m) => (
+          <button key={m} type="button" onClick={() => setMode(m)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: mode === m ? "#0d6efd" : "rgba(127,127,127,.08)", color: mode === m ? "#fff" : "inherit", font: "inherit", cursor: "pointer", fontSize: 13 }}>
+            {m === "melodic" ? "Melodic" : "Harmonic"}
+          </button>
+        ))}
+      </div>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Active intervals</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {INTERVALS.map((int, i) => (
+            <button key={i} type="button" onClick={() => toggleInterval(i)} style={{ padding: "4px 8px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active.has(i) ? "#0d6efd" : "rgba(127,127,127,.08)", color: active.has(i) ? "#fff" : "inherit", font: "inherit", cursor: "pointer", fontSize: 12 }}>{int.name}</button>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <button type="button" onClick={play} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>Play</button>
+        <button type="button" onClick={nextQuestion} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>Next</button>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {INTERVALS.map((int) => (
+          <button key={int.name} type="button" onClick={() => check(int.name)} style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer", fontSize: 12 }}>{int.name}</button>
+        ))}
+      </div>
+      <div style={{ minHeight: 24, fontSize: 14, opacity: 0.9 }}>{feedback}</div>
+      <div style={{ fontSize: 14, opacity: 0.7 }}>Score: {score.correct} / {score.total}</div>
+    </div>
+  );
+};

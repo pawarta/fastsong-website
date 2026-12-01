@@ -20,6 +20,10 @@ An equalizer lets you boost or cut specific frequency ranges so every instrument
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<EqualizerAudioGenerator />
+
 ## How to use
 
 <Steps>
@@ -77,3 +81,223 @@ An equalizer lets you boost or cut specific frequency ranges so every instrument
   <Card title="Volume Booster" icon="volume-high" href="/tools/volume-booster">
   </Card>
 </CardGroup>
+
+export const EqualizerAudioGenerator = () => {
+  const [source, setSource] = useState("oscillator");
+  const [playing, setPlaying] = useState(false);
+  const [file, setFile] = useState(null);
+  const audioCtxRef = useRef(null);
+  const nodesRef = useRef({});
+  const srcBufferRef = useRef(null);
+
+  const bandConfigs = [
+    { f: 100, g: 0, label: "100 Hz" },
+    { f: 400, g: 0, label: "400 Hz" },
+    { f: 1000, g: 0, label: "1 kHz" },
+    { f: 4000, g: 0, label: "4 kHz" },
+    { f: 10000, g: 0, label: "10 kHz" },
+  ];
+  const [gains, setGains] = useState([0, 0, 0, 0, 0]);
+
+  const initCtx = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+  };
+
+  const stopAll = () => {
+    const n = nodesRef.current;
+    if (n.source) { try { n.source.stop(); } catch (e) {} n.source = null; }
+    if (n.fileSource) { try { n.fileSource.stop(); } catch (e) {} n.fileSource = null; }
+    setPlaying(false);
+  };
+
+  const buildChain = (inputNode) => {
+    const ctx = audioCtxRef.current;
+    const prev = nodesRef.current.filters || [];
+    prev.forEach((f) => { try { f.disconnect(); } catch (e) {} });
+    const filters = [];
+    let current = inputNode;
+    for (let i = 0; i < bandConfigs.length; i++) {
+      const f = ctx.createBiquadFilter();
+      f.type = "peaking";
+      f.frequency.value = bandConfigs[i].f;
+      f.gain.value = gains[i];
+      f.Q.value = 1.4;
+      current.connect(f);
+      current = f;
+      filters.push(f);
+    }
+    current.connect(ctx.destination);
+    nodesRef.current.filters = filters;
+  };
+
+  const updateGains = () => {
+    const filters = nodesRef.current.filters || [];
+    filters.forEach((f, i) => { if (f) f.gain.value = gains[i]; });
+  };
+
+  const startOscillator = () => {
+    initCtx();
+    stopAll();
+    const ctx = audioCtxRef.current;
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.value = 220;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.15;
+    osc.connect(gain);
+    osc.start();
+    nodesRef.current.source = osc;
+    nodesRef.current.gain = gain;
+    buildChain(gain);
+    setPlaying(true);
+  };
+
+  const startNoise = () => {
+    initCtx();
+    stopAll();
+    const ctx = audioCtxRef.current;
+    const bufferSize = 2 * ctx.sampleRate;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+    const noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = noiseBuffer;
+    noiseSource.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.15;
+    noiseSource.connect(gain);
+    noiseSource.start();
+    nodesRef.current.source = noiseSource;
+    nodesRef.current.gain = gain;
+    buildChain(gain);
+    setPlaying(true);
+  };
+
+  const startFile = () => {
+    if (!srcBufferRef.current) return;
+    initCtx();
+    stopAll();
+    const ctx = audioCtxRef.current;
+    const s = ctx.createBufferSource();
+    s.buffer = srcBufferRef.current;
+    s.loop = true;
+    s.start();
+    nodesRef.current.fileSource = s;
+    buildChain(s);
+    setPlaying(true);
+  };
+
+  const togglePlay = () => {
+    if (playing) {
+      stopAll();
+      return;
+    }
+    if (source === "oscillator") startOscillator();
+    else if (source === "noise") startNoise();
+    else if (source === "file") startFile();
+  };
+
+  const handleFile = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    initCtx();
+    const ab = await f.arrayBuffer();
+    try {
+      srcBufferRef.current = await audioCtxRef.current.decodeAudioData(ab);
+      setSource("file");
+      setStatus(`Loaded ${f.name}`);
+    } catch (err) {
+      setStatus("Could not decode audio.");
+    }
+  };
+
+  const [status, setStatus] = useState("Select a source and adjust the EQ bands.");
+
+  useEffect(() => {
+    updateGains();
+  }, [gains]);
+
+  useEffect(() => {
+    return () => {
+      stopAll();
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {[
+          { key: "oscillator", label: "Oscillator" },
+          { key: "noise", label: "Noise" },
+          { key: "file", label: "File" },
+        ].map((opt) => (
+          <button
+            key={opt.key}
+            type="button"
+            onClick={() => { setSource(opt.key); if (playing) togglePlay(); }}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: source === opt.key ? "#0d6efd" : "transparent",
+              color: source === opt.key ? "#fff" : "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+      {source === "file" && (
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Audio file
+          <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+        </label>
+      )}
+      <div style={{ display: "grid", gap: 10 }}>
+        {bandConfigs.map((b, i) => (
+          <label key={b.label} style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            {b.label}: {gains[i] > 0 ? "+" : ""}{gains[i]} dB
+            <input
+              type="range"
+              min={-18}
+              max={18}
+              step={1}
+              value={gains[i]}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                setGains((prev) => {
+                  const next = [...prev];
+                  next[i] = val;
+                  return next;
+                });
+              }}
+              style={{ font: "inherit", color: "inherit" }}
+            />
+          </label>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={togglePlay}
+        style={{
+          padding: "8px 16px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.35)",
+          background: playing ? "rgba(127,127,127,.12)" : "#0d6efd",
+          color: playing ? "inherit" : "#fff",
+          font: "inherit",
+          cursor: "pointer",
+        }}
+      >
+        {playing ? "Stop" : "Play"}
+      </button>
+      <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>
+    </div>
+  );
+};

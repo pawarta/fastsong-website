@@ -1,0 +1,212 @@
+---
+title: "Cents Difference Calculator"
+sidebarTitle: "Cents Difference"
+description: "The FASTSONG Cents Difference Calculator measures how far apart two frequencies are in cents, the standard musical unit for very small pitch intervals."
+keywords:
+  - "cents difference"
+  - "pitch interval"
+  - "cents calculator"
+  - "frequency comparison"
+  - "music theory"
+  - "A4 440"
+---
+
+{/* repo sync */}
+
+The FASTSONG Cents Difference Calculator measures how far apart two frequencies are in cents. Cents are the standard unit for very small pitch intervals; 100 cents equals one semitone and 1200 cents equals one octave.
+
+## Try it
+
+<CentsDifference />
+
+<Card title="Open Cents Difference Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/cents-difference">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The difference in cents between two frequencies is:
+
+```text
+cents = 1200 × log2(frequency_B / frequency_A)
+```
+
+A positive result means frequency B is higher than frequency A. A negative result means it is lower. One cent is approximately a 0.06% change in frequency.
+
+## How to use
+
+<Steps>
+  <Step title="Enter both frequencies">
+    Type frequency A and frequency B in hertz. The defaults are 440 Hz and 446 Hz.
+  </Step>
+  <Step title="Click Calculate">
+    The tool shows the interval in cents between the two pitches.
+  </Step>
+  <Step title="Play either pitch (optional)">
+    Click **Play A** or **Play B** to hear each frequency for comparison.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How small is one cent?">
+    One cent is about 0.06% of a frequency, far smaller than what most people can reliably detect by ear. Differences of 5-10 cents are often noticeable.
+  </Accordion>
+
+  <Accordion title="Can cents be negative?">
+    Yes. A negative value means the second frequency is lower than the first.
+  </Accordion>
+
+  <Accordion title="Is this tool accurate for tuning?">
+    The calculation itself is precise, but for critical tuning work you should confirm with your ears and a calibrated tuner.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Cents to Frequency Ratio" icon="right-left" href="/tools/cents-to-ratio">
+    Convert cents to a frequency ratio.
+  </Card>
+
+  <Card title="Detune Frequency Calculator" icon="sliders" href="/tools/detune-hz">
+    Apply cents of detune to a base frequency.
+  </Card>
+
+  <Card title="Frequency to Note Finder" icon="magnifying-glass" href="/tools/hz-to-note">
+    Find the note name for any frequency.
+  </Card>
+
+  <Card title="Tuner" icon="triangle-exclamation" href="/tools/tuner">
+    Get live pitch feedback using your microphone.
+  </Card>
+</CardGroup>
+
+export const CentsDifference = () => {
+  const [freqA, setFreqA] = useState(440);
+  const [freqB, setFreqB] = useState(446);
+  const [cents, setCents] = useState(null);
+  const [active, setActive] = useState(null);
+  const oscRef = useRef(null);
+  const gainRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const compute = (a, b) => {
+    if (!a || a <= 0 || !b || b <= 0) return null;
+    return 1200 * Math.log2(b / a);
+  };
+
+  const playTone = (freq) => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    stopTone();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = Number(freq) || 0;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    oscRef.current = osc;
+    gainRef.current = gain;
+    setActive(Number(freq));
+  };
+
+  const stopTone = () => {
+    if (oscRef.current && gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      try { oscRef.current.stop(now + 0.12); } catch (e) {}
+    }
+    oscRef.current = null;
+    gainRef.current = null;
+    setActive(null);
+  };
+
+  useEffect(() => {
+    setCents(compute(Number(freqA) || 0, Number(freqB) || 0));
+  }, [freqA, freqB]);
+
+  useEffect(() => {
+    return () => {
+      if (oscRef.current) {
+        try { oscRef.current.stop(); } catch (e) {}
+      }
+      if (ctxRef.current) {
+        try { ctxRef.current.close(); } catch (e) {}
+      }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency A (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freqA}
+          onChange={(e) => setFreqA(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency B (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freqB}
+          onChange={(e) => setFreqB(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setCents(compute(Number(freqA) || 0, Number(freqB) || 0))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Calculate
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(freqA)}
+          disabled={active === Number(freqA)}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === Number(freqA) ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === Number(freqA) ? "not-allowed" : "pointer" }}
+        >
+          Play A
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(freqB)}
+          disabled={active === Number(freqB)}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === Number(freqB) ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === Number(freqB) ? "not-allowed" : "pointer" }}
+        >
+          Play B
+        </button>
+        <button
+          type="button"
+          onClick={stopTone}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      {cents !== null && (
+        <div style={{ fontSize: 18, fontWeight: 700 }}>
+          Difference: {cents > 0 ? "+" : ""}{cents.toFixed(3)} cents
+        </div>
+      )}
+    </div>
+  );
+};

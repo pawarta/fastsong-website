@@ -19,6 +19,14 @@ An audio speed changer adjusts playback tempo while preserving the original pitc
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<AudioSpeedChanger />
+
+<Note>
+  This widget changes speed by resampling through the Web Audio API, which means the pitch changes along with the tempo. A true time-stretcher that preserves pitch requires a more complex algorithm and is available on the FASTSONG website.
+</Note>
+
 ## How to use
 
 <Steps>
@@ -76,3 +84,189 @@ An audio speed changer adjusts playback tempo while preserving the original pitc
   <Card title="Metronome" icon="clock" href="/tools/metronome">
   </Card>
 </CardGroup>
+
+export const AudioSpeedChanger = () => {
+  const [speed, setSpeed] = useState(100);
+  const [file, setFile] = useState(null);
+  const [status, setStatus] = useState("Select an audio file to begin.");
+  const [busy, setBusy] = useState(false);
+  const [hasProcessed, setHasProcessed] = useState(false);
+  const audioCtxRef = useRef(null);
+  const srcBufferRef = useRef(null);
+  const processedUrlRef = useRef(null);
+
+  const initCtx = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtxRef.current.state === "suspended") {
+      audioCtxRef.current.resume();
+    }
+  };
+
+  const encodeWav = (audioBuffer) => {
+    const numOfChan = audioBuffer.numberOfChannels;
+    const length = audioBuffer.length * numOfChan * 2 + 44;
+    const buffer = new ArrayBuffer(length);
+    const view = new DataView(buffer);
+    const writeString = (view, offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(view, 0, "RIFF");
+    view.setUint32(4, 36 + audioBuffer.length * numOfChan * 2, true);
+    writeString(view, 8, "WAVE");
+    writeString(view, 12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numOfChan, true);
+    view.setUint32(24, audioBuffer.sampleRate, true);
+    view.setUint32(28, audioBuffer.sampleRate * 2 * numOfChan, true);
+    view.setUint16(32, numOfChan * 2, true);
+    view.setUint16(34, 16, true);
+    writeString(view, 36, "data");
+    view.setUint32(40, audioBuffer.length * numOfChan * 2, true);
+    const data = new Float32Array(audioBuffer.length * numOfChan);
+    for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
+      data.set(audioBuffer.getChannelData(i), i * audioBuffer.length);
+    }
+    let offset = 44;
+    for (let i = 0; i < data.length; i++) {
+      let s = Math.max(-1, Math.min(1, data[i]));
+      s = s < 0 ? s * 0x8000 : s * 0x7fff;
+      view.setInt16(offset, s, true);
+      offset += 2;
+    }
+    return new Blob([view], { type: "audio/wav" });
+  };
+
+  const handleFile = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    setHasProcessed(false);
+    setStatus("Decoding audio...");
+    initCtx();
+    const arrayBuffer = await f.arrayBuffer();
+    try {
+      srcBufferRef.current = await audioCtxRef.current.decodeAudioData(arrayBuffer);
+      setStatus(`Loaded: ${f.name} (${srcBufferRef.current.duration.toFixed(2)} s)`);
+    } catch (err) {
+      setStatus("Could not decode audio. Try WAV or MP3.");
+    }
+  };
+
+  const process = async () => {
+    if (!srcBufferRef.current) return;
+    setBusy(true);
+    setStatus("Processing speed change...");
+    const src = srcBufferRef.current;
+    const rate = Math.max(25, Math.min(400, speed)) / 100;
+    const offline = new OfflineAudioContext(src.numberOfChannels, Math.ceil(src.length / rate), src.sampleRate);
+    const source = offline.createBufferSource();
+    source.buffer = src;
+    source.playbackRate.value = rate;
+    source.connect(offline.destination);
+    source.start();
+    const rendered = await offline.startRendering();
+    const blob = encodeWav(rendered);
+    if (processedUrlRef.current) URL.revokeObjectURL(processedUrlRef.current);
+    processedUrlRef.current = URL.createObjectURL(blob);
+    setHasProcessed(true);
+    setStatus(`Done. Duration ${rendered.duration.toFixed(2)} s at ${Math.round(rate * 100)}% speed.`);
+    setBusy(false);
+  };
+
+  const play = () => {
+    if (!processedUrlRef.current) return;
+    const a = new Audio(processedUrlRef.current);
+    a.play();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (processedUrlRef.current) URL.revokeObjectURL(processedUrlRef.current);
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio file
+        <input
+          type="file"
+          accept="audio/*"
+          onChange={handleFile}
+          style={{ font: "inherit", color: "inherit" }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Speed: {speed}%
+        <input
+          type="range"
+          min={25}
+          max={400}
+          value={speed}
+          onChange={(e) => setSpeed(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit" }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={process}
+          disabled={busy || !srcBufferRef.current}
+          style={{
+            padding: "8px 16px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: !busy && srcBufferRef.current ? "#0d6efd" : "rgba(127,127,127,.12)",
+            color: !busy && srcBufferRef.current ? "#fff" : "inherit",
+            font: "inherit",
+            cursor: !busy && srcBufferRef.current ? "pointer" : "not-allowed",
+          }}
+        >
+          Process
+        </button>
+        <button
+          type="button"
+          onClick={play}
+          disabled={!hasProcessed}
+          style={{
+            padding: "8px 16px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: hasProcessed ? "rgba(127,127,127,.08)" : "rgba(127,127,127,.12)",
+            color: "inherit",
+            font: "inherit",
+            cursor: hasProcessed ? "pointer" : "not-allowed",
+          }}
+        >
+          Preview
+        </button>
+        <a
+          download={file ? `speed-${speed}-${file.name.replace(/\\.[^/.]+$/, "")}.wav` : "output.wav"}
+          href={processedUrlRef.current || "#"}
+          onClick={(e) => {
+            if (!processedUrlRef.current) e.preventDefault();
+          }}
+          style={{
+            padding: "8px 16px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: hasProcessed ? "#0d6efd" : "rgba(127,127,127,.12)",
+            color: hasProcessed ? "#fff" : "inherit",
+            font: "inherit",
+            textDecoration: "none",
+            display: "inline-block",
+            cursor: hasProcessed ? "pointer" : "not-allowed",
+          }}
+        >
+          Download WAV
+        </a>
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>
+    </div>
+  );
+};

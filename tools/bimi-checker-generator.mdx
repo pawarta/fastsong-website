@@ -15,9 +15,9 @@ keywords:
 
 BIMI (Brand Indicators for Message Identification) allows your brand logo to appear next to authenticated emails in supporting email clients. A BIMI Checker verifies whether a domain already has a BIMI DNS record, while a BIMI Generator helps create the correct TXT record syntax you need to publish.
 
-<Card title={"Open BIMI Checker & Generator"} icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/bimi-checker-generator.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<BimiGenerator />
 
 ## How to use
 
@@ -95,3 +95,139 @@ BIMI (Brand Indicators for Message Identification) allows your brand logo to app
     Audit overall site SEO and structure.
   </Card>
 </CardGroup>
+
+<Card title={"Open BIMI Checker & Generator"} icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/bimi-checker-generator.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const BimiGenerator = () => {
+  const [domain, setDomain] = useState("");
+  const [selector, setSelector] = useState("default");
+  const [svgUrl, setSvgUrl] = useState("");
+  const [vmcUrl, setVmcUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  const normalizeDomain = (d) => {
+    let s = d.trim().toLowerCase();
+    s = s.replace(/^https?:\/\//, "");
+    s = s.replace(/\/.*$/, "");
+    s = s.replace(/^www\./, "");
+    return s;
+  };
+  const host = (() => {
+    const d = normalizeDomain(domain);
+    if (!d) return "";
+    return `${selector}._bimi.${d}`;
+  })();
+  const record = (() => {
+    const d = normalizeDomain(domain);
+    if (!d) return "";
+    let parts = [`v=BIMI1`, `l=${svgUrl.trim()}`];
+    const vmc = vmcUrl.trim();
+    if (vmc) parts.push(`a=${vmc}`);
+    return parts.join("; ");
+  })();
+  const hints = [];
+  if (domain.trim()) {
+    const d = normalizeDomain(domain);
+    if (!d || d.includes(" ") || !d.includes(".")) hints.push("Enter a valid domain like example.com");
+  }
+  if (svgUrl.trim()) {
+    if (!svgUrl.trim().startsWith("https://")) hints.push("Logo URL should use HTTPS");
+    if (!svgUrl.trim().endsWith(".svg")) hints.push("Logo should be an SVG file (.svg)");
+  }
+  if (vmcUrl.trim()) {
+    if (!vmcUrl.trim().startsWith("https://")) hints.push("VMC URL should use HTTPS");
+  }
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(record);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Domain
+        <input
+          type="text"
+          value={domain}
+          onChange={(e) => setDomain(e.target.value)}
+          placeholder="example.com"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Selector
+        <input
+          type="text"
+          value={selector}
+          onChange={(e) => setSelector(e.target.value)}
+          placeholder="default"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Logo SVG URL (HTTPS)
+        <input
+          type="text"
+          value={svgUrl}
+          onChange={(e) => setSvgUrl(e.target.value)}
+          placeholder="https://example.com/logo.svg"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        VMC URL (optional)
+        <input
+          type="text"
+          value={vmcUrl}
+          onChange={(e) => setVmcUrl(e.target.value)}
+          placeholder="https://example.com/vmc.pem"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      {record && (
+        <div style={{ display: "grid", gap: 8 }}>
+          <div style={{ fontSize: 14, opacity: 0.8 }}>
+            Host: <code style={{ fontSize: 13 }}>{host}</code>
+          </div>
+          <div style={{ background: "rgba(127,127,127,.08)", borderRadius: 8, padding: 12, fontFamily: "monospace", fontSize: 13, wordBreak: "break-all", whiteSpace: "pre-wrap" }}>
+            {record}
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={copy}
+              style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+            >
+              {copied ? "Copied!" : "Copy record"}
+            </button>
+            <a
+              href={`https://dns.google/query?name=${encodeURIComponent(host)}&type=TXT`}
+              target="_blank"
+              rel="noreferrer"
+              style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", textDecoration: "none", display: "inline-block" }}
+            >
+              Check DNS
+            </a>
+          </div>
+        </div>
+      )}
+      {hints.length > 0 && (
+        <div style={{ fontSize: 14, opacity: 0.85 }}>
+          {hints.map((h, i) => (
+            <div key={i} style={{ marginTop: i ? 4 : 0 }}>
+              - {h}
+            </div>
+          ))}
+        </div>
+      )}
+      <Note>
+        DNS TXT record lookup requires a server. Use "Check DNS" to query Google Public DNS, or publish the record to your DNS provider first.
+      </Note>
+    </div>
+  );
+};

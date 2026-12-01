@@ -1,0 +1,170 @@
+---
+title: "Bit Depth Dynamic Range"
+sidebarTitle: "Bit Depth Range"
+description: "Calculate the theoretical dynamic range and quantization noise floor for any bit depth in digital audio."
+keywords:
+  - "bit depth"
+  - "dynamic range"
+  - "quantization"
+  - "dB"
+  - "digital audio"
+---
+
+{/* repo sync */}
+
+Calculate the theoretical dynamic range of a digital audio format from its bit depth. For integer formats, each additional bit adds about 6.02 dB of range. 32-bit float has a very large theoretical range with 24 bits of mantissa precision.
+
+## Try it
+
+<BitDepthRange />
+
+<Card title="Open Bit Depth Dynamic Range on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/bit-depth-range">
+</Card>
+
+## Formula
+
+For integer PCM:
+
+- **Dynamic range** = 6.02 × bits + 1.76 dB
+- **Levels** = 2^bits (for full-scale sine wave vs quantization noise)
+
+For 32-bit float, the theoretical range is very large, but the precision is 24 bits.
+
+## How to use
+
+<Steps>
+  <Step title="Enter bit depth">
+    Type a bit depth such as 16, 24, or 32.
+  </Step>
+  <Step title="Read the range">
+    The theoretical dynamic range appears instantly.
+  </Step>
+  <Step title="Compare formats">
+    16-bit gives about 96 dB. 24-bit gives about 144 dB. 32-bit float gives very wide range at 24-bit precision.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is this the real-world dynamic range?">
+    No. This is the theoretical maximum for an ideal converter with a full-scale sine wave. Real converters and systems add noise that reduces the effective range.
+  </Accordion>
+
+  <Accordion title="Why does 32-bit float show a huge range?">
+    Floating-point uses exponent scaling, so the theoretical range is hundreds of dB. But the precision is determined by the 24-bit mantissa. 32-bit float is useful for preventing clipping during processing.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="PCM Bitrate" icon="gauge-high" href="/tools/pcm-bitrate">
+    Calculate uncompressed audio bitrate.
+  </Card>
+
+  <Card title="WAV File Size" icon="file-waveform" href="/tools/wav-size">
+    Estimate uncompressed audio file size.
+  </Card>
+
+  <Card title="Nyquist Frequency" icon="waveform" href="/tools/nyquist">
+    Find the highest representable frequency for a sample rate.
+  </Card>
+
+  <Card title="MP3 File Size" icon="file-audio" href="/tools/mp3-size">
+    Estimate compressed audio file size.
+  </Card>
+</CardGroup>
+
+export const BitDepthRange = () => {
+  const [bits, setBits] = useState(24);
+
+  const range = 6.02 * bits + 1.76;
+  const levels = Math.pow(2, bits);
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Bit depth
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={bits}
+          onChange={(e) => setBits(parseInt(e.target.value, 10) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 12,
+          marginTop: 4,
+        }}
+      >
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            Dynamic range
+          </div>
+          <div
+            style={{
+              fontSize: 22,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {range.toFixed(2)} dB
+          </div>
+        </div>
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            Quantization levels
+          </div>
+          <div
+            style={{
+              fontSize: 22,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {levels.toLocaleString()}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 13, opacity: 0.75 }}>
+        Formula: range = 6.02 × {bits} + 1.76 = {range.toFixed(2)} dB
+      </div>
+    </div>
+  );
+};

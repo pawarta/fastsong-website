@@ -19,6 +19,10 @@ The invisible character tool gives you easy access to special blank characters t
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<InvisibleCharacter />
+
 ## How to use
 
 <Steps>
@@ -75,6 +79,62 @@ The invisible character tool gives you easy access to special blank characters t
     Yes. They can break code, confuse search engines, or trigger spam filters if used in large numbers. Use them sparingly and intentionally.
   </Accordion>
 </AccordionGroup>
+
+export const InvisibleCharacter = () => {
+  const [testText, setTestText] = useState("");
+  const [copiedIndex, setCopiedIndex] = useState(-1);
+
+  const chars = [
+    { name: "Hangul Filler", code: "U+3164", char: "\u3164", desc: "A wide invisible character often used for blank usernames." },
+    { name: "Zero Width Space", code: "U+200B", char: "\u200B", desc: "Invisible, zero-width separator for breaking words." },
+    { name: "Braille Blank", code: "U+2800", char: "\u2800", desc: "A blank Braille pattern that looks like a space." },
+    { name: "Non-Breaking Space", code: "U+00A0", char: "\u00A0", desc: "A space that prevents line breaks." },
+  ];
+
+  const copy = async (char, index) => {
+    try {
+      await navigator.clipboard.writeText(char);
+      setCopiedIndex(index);
+      setTimeout(() => setCopiedIndex(-1), 1500);
+    } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "grid", gap: 8 }}>
+        {chars.map((c, i) => (
+          <div key={c.code} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.15)", background: "rgba(127,127,127,.04)" }}>
+            <div style={{ fontSize: 24, minWidth: 32, textAlign: "center", fontFamily: "monospace" }}>{c.char}</div>
+            <div style={{ flex: 1, minWidth: 120 }}>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>{c.name}</div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>{c.code} - {c.desc}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => copy(c.char, i)}
+              style={{ padding: "6px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: copiedIndex === i ? "#0d6efd" : "rgba(127,127,127,.08)", color: copiedIndex === i ? "#fff" : "inherit", font: "inherit", cursor: "pointer" }}
+            >
+              {copiedIndex === i ? "Copied!" : "Copy"}
+            </button>
+          </div>
+        ))}
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Test paste field (paste here to verify)
+        <textarea
+          value={testText}
+          onChange={(e) => setTestText(e.target.value)}
+          placeholder="Paste invisible characters here to test..."
+          rows={3}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+        />
+        <div style={{ fontSize: 12, opacity: 0.7 }}>
+          Length: {testText.length} characters
+        </div>
+      </label>
+    </div>
+  );
+};
 
 ## Related tools
 

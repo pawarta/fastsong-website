@@ -15,14 +15,15 @@ keywords:
 
 MP3 is one of the most widely used audio formats because it compresses files to a fraction of their original size while keeping acceptable quality. An MP3 converter takes your source audio and outputs a smaller, more portable MP3 file.
 
-<Card title="Open MP3 Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/mp3-converter.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<Mp3Converter />
 
 ## How to use
 
 <Steps>
   <Step title="Upload the source audio">
+    Click **Choose file** and select any audio your browser can play.
   </Step>
   <Step title="Choose MP3 as the output format">
   </Step>
@@ -31,6 +32,10 @@ MP3 is one of the most widely used audio formats because it compresses files to 
   <Step title="Download the MP3 file">
   </Step>
 </Steps>
+
+<Card title="Open MP3 Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/mp3-converter.html">
+  Use the full tool on the FASTSONG website.
+</Card>
 
 ## Use cases
 
@@ -76,3 +81,116 @@ MP3 is one of the most widely used audio formats because it compresses files to 
   <Card title="Audio Metadata Editor" icon="tags" href="/tools/audio-metadata-editor">
   </Card>
 </CardGroup>
+
+export const Mp3Converter = () => {
+  const [status, setStatus] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [bitrate, setBitrate] = useState(192);
+  const [ lameLoaded, setLameLoaded ] = useState(false);
+  const audioBufferRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.lamejs) {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js";
+      script.onload = () => setLameLoaded(true);
+      script.onerror = () => setStatus("Failed to load encoder library.");
+      document.head.appendChild(script);
+    } else if (typeof window !== "undefined" && window.lamejs) {
+      setLameLoaded(true);
+    }
+  }, []);
+
+  const handleFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setFileName(file.name);
+    setStatus("Decoding...");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+      audioBufferRef.current = audioBuffer;
+      setStatus("Loaded: " + audioBuffer.duration.toFixed(2) + "s, " + audioBuffer.sampleRate + " Hz");
+    } catch (err) {
+      setStatus("Error decoding file.");
+    }
+  };
+
+  const exportMp3 = () => {
+    const buffer = audioBufferRef.current;
+    if (!buffer || !lameLoaded || !window.lamejs) return;
+    setStatus("Encoding MP3...");
+    try {
+      const channels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const left = buffer.getChannelData(0);
+      const right = channels > 1 ? buffer.getChannelData(1) : left;
+      const samples = new Int16Array(left.length);
+      for (let i = 0; i < left.length; i++) {
+        const l = Math.max(-1, Math.min(1, left[i]));
+        const r = Math.max(-1, Math.min(1, right[i]));
+        samples[i] = ((l + r) / 2) * 0x7FFF;
+      }
+      const mp3encoder = new window.lamejs.Mp3Encoder(1, sampleRate, bitrate);
+      const blockSize = 1152;
+      const mp3Data = [];
+      for (let i = 0; i < samples.length; i += blockSize) {
+        const block = samples.subarray(i, i + blockSize);
+        const mp3buf = mp3encoder.encodeBuffer(block);
+        if (mp3buf.length > 0) mp3Data.push(mp3buf);
+      }
+      const endBuf = mp3encoder.flush();
+      if (endBuf.length > 0) mp3Data.push(endBuf);
+      const blob = new Blob(mp3Data, { type: "audio/mp3" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (fileName.replace(/\.[^.]+$/, "") || "converted") + ".mp3";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Downloaded MP3 at " + bitrate + " kbps.");
+    } catch (err) {
+      setStatus("Encoding failed.");
+    }
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio file
+        <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {status && <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>}
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Bitrate (kbps)
+        <select
+          value={bitrate}
+          onChange={(e) => setBitrate(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        >
+          <option value={128}>128</option>
+          <option value={192}>192</option>
+          <option value={256}>256</option>
+          <option value={320}>320</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        onClick={exportMp3}
+        disabled={!audioBufferRef.current || !lameLoaded}
+        style={{
+          padding: "10px 18px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.35)",
+          background: audioBufferRef.current && lameLoaded ? "#0d6efd" : "rgba(127,127,127,.12)",
+          color: audioBufferRef.current && lameLoaded ? "#fff" : "inherit",
+          font: "inherit",
+          cursor: audioBufferRef.current && lameLoaded ? "pointer" : "not-allowed",
+        }}
+      >
+        Download MP3
+      </button>
+    </div>
+  );
+};

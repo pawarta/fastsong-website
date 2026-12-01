@@ -7,15 +7,16 @@ keywords:
   - "image dimensions"
   - "online image editor"
   - "photo scaling tool"
+sidebarTitle: "Image resizer"
 ---
 
 {/* repo sync */}
 
 The FASTSONG image resizer lets you adjust the width and height of your images so they fit exact requirements for websites, profiles, documents, or social platforms. Upload your image, enter the target size, and download the result.
 
-<Card title="Open image resizer" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/image-resizer.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<ImageResizer />
 
 ## How to use
 
@@ -24,7 +25,10 @@ The FASTSONG image resizer lets you adjust the width and height of your images s
     Select a JPG, PNG, or other supported image file from your device.
   </Step>
   <Step title="Set the dimensions">
-    Enter the desired width and height in pixels. Some tools let you lock the aspect ratio to avoid stretching.
+    Enter the desired width and height in pixels. Lock the aspect ratio to avoid stretching, or set by percentage.
+  </Step>
+  <Step title="Choose output format">
+    Pick JPEG or PNG for the resized image.
   </Step>
   <Step title="Download the resized image">
     Save the new file to your device. Check that the proportions match your intended use.
@@ -36,6 +40,7 @@ The FASTSONG image resizer lets you adjust the width and height of your images s
 - Common format support such as JPG and PNG
 - Pixel-perfect dimension control
 - Aspect ratio lock option
+- Percentage-based scaling
 - No account required
 
 ## Tips
@@ -48,15 +53,15 @@ The FASTSONG image resizer lets you adjust the width and height of your images s
 
 <AccordionGroup>
   <Accordion title="Will resizing change the file format?">
-    The output format usually matches the input, but some tools let you choose a different format on download.
+    You can choose the output format in the widget. The default matches the input.
   </Accordion>
 
   <Accordion title="Can I keep the original aspect ratio?">
-    Yes, most resizers offer an aspect ratio lock so the image does not stretch when you change one dimension.
+    Yes, the aspect ratio lock keeps the image from stretching when you change one dimension.
   </Accordion>
 
   <Accordion title="Is there a maximum image size?">
-    Very large files may hit browser or server limits. If that happens, try compressing first or splitting the task.
+    Very large files may hit browser memory limits. If that happens, try compressing first.
   </Accordion>
 </AccordionGroup>
 
@@ -79,3 +84,137 @@ The FASTSONG image resizer lets you adjust the width and height of your images s
     Generate QR codes from URLs or contact info.
   </Card>
 </CardGroup>
+
+<Card title="Open image resizer" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/image-resizer.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const ImageResizer = () => {
+  const [file, setFile] = useState(null);
+  const [img, setImg] = useState(null);
+  const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
+  const [lockRatio, setLockRatio] = useState(true);
+  const [percentage, setPercentage] = useState(100);
+  const [format, setFormat] = useState("image/jpeg");
+  const [resizedUrl, setResizedUrl] = useState(null);
+  const [origW, setOrigW] = useState(0);
+  const [origH, setOrigH] = useState(0);
+  const canvasRef = useRef(null);
+
+  const onFileChange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    const url = URL.createObjectURL(f);
+    const image = new Image();
+    image.onload = () => {
+      setImg(image);
+      setOrigW(image.width);
+      setOrigH(image.height);
+      setWidth(image.width);
+      setHeight(image.height);
+      setPercentage(100);
+      setResizedUrl(null);
+      URL.revokeObjectURL(url);
+    };
+    image.src = url;
+  };
+
+  const resize = () => {
+    if (!img || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL(format, 0.92);
+    setResizedUrl(dataUrl);
+  };
+
+  const download = () => {
+    if (!resizedUrl) return;
+    const a = document.createElement("a");
+    a.href = resizedUrl;
+    const ext = format === "image/png" ? "png" : "jpg";
+    a.download = "resized." + ext;
+    a.click();
+  };
+
+  const onWidthChange = (v) => {
+    const w = Math.max(1, Math.round(v));
+    setWidth(w);
+    if (lockRatio && origW) {
+      setHeight(Math.max(1, Math.round((w / origW) * origH)));
+    }
+  };
+
+  const onHeightChange = (v) => {
+    const h = Math.max(1, Math.round(v));
+    setHeight(h);
+    if (lockRatio && origH) {
+      setWidth(Math.max(1, Math.round((h / origH) * origW)));
+    }
+  };
+
+  const onPercentageChange = (v) => {
+    const p = Math.max(1, Math.min(200, Math.round(v)));
+    setPercentage(p);
+    setWidth(Math.max(1, Math.round((origW * p) / 100)));
+    setHeight(Math.max(1, Math.round((origH * p) / 100)));
+  };
+
+  useEffect(() => {
+    if (img) resize();
+  }, [width, height, format]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Upload image
+        <input type="file" accept="image/*" onChange={onFileChange} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {img && (
+        <>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            Percentage scale: {percentage}%
+            <input type="range" min={1} max={200} value={percentage} onChange={(e) => onPercentageChange(Number(e.target.value))} style={{ width: "100%" }} />
+          </label>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+            <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 100 }}>
+              Width (px)
+              <input type="number" min={1} value={width} onChange={(e) => onWidthChange(Number(e.target.value))} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }} />
+            </label>
+            <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 100 }}>
+              Height (px)
+              <input type="number" min={1} value={height} onChange={(e) => onHeightChange(Number(e.target.value))} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }} />
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
+              <input type="checkbox" checked={lockRatio} onChange={(e) => setLockRatio(e.target.checked)} />
+              Lock aspect ratio
+            </label>
+          </div>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            Output format
+            <select value={format} onChange={(e) => setFormat(e.target.value)} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG</option>
+            </select>
+          </label>
+          <canvas ref={canvasRef} style={{ display: "none" }} />
+          {resizedUrl && (
+            <>
+              <div style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 8, padding: 8 }}>
+                <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 6 }}>Preview ({width} x {height})</div>
+                <img src={resizedUrl} alt="Resized preview" style={{ maxWidth: "100%", borderRadius: 6 }} />
+              </div>
+              <button type="button" onClick={download} style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>
+                Download resized image
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+};

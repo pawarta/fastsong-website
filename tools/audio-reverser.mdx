@@ -15,20 +15,27 @@ keywords:
 
 An audio reverser plays a recording backwards. This simple effect has been used in music production, sound design, and creative projects for decades. Reversing audio changes the attack and decay of sounds, producing unusual textures and ambiences.
 
-<Card title="Open Audio Reverser" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/audio-reverser.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<AudioReverser />
 
 ## How to use
 
 <Steps>
   <Step title="Upload your audio file">
+    Click **Choose file** and select any audio.
   </Step>
   <Step title="Preview the reversed result">
+    Click **Play reversed** to hear the effect.
   </Step>
   <Step title="Download the reversed file">
+    Export as WAV.
   </Step>
 </Steps>
+
+<Card title="Open Audio Reverser" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/audio-reverser.html">
+  Use the full tool on the FASTSONG website.
+</Card>
 
 ## Use cases
 
@@ -74,3 +81,123 @@ An audio reverser plays a recording backwards. This simple effect has been used 
   <Card title="MP3 Converter" icon="file-audio" href="/tools/mp3-converter">
   </Card>
 </CardGroup>
+
+export const AudioReverser = () => {
+  const [status, setStatus] = useState("");
+  const [fileName, setFileName] = useState("");
+  const audioBufferRef = useRef(null);
+  const reversedRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const handleFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setFileName(file.name);
+    setStatus("Decoding...");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctxRef.current = ctx;
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+      audioBufferRef.current = audioBuffer;
+      const channels = audioBuffer.numberOfChannels;
+      const reversed = ctx.createBuffer(channels, audioBuffer.length, audioBuffer.sampleRate);
+      for (let c = 0; c < channels; c++) {
+        const src = audioBuffer.getChannelData(c);
+        const dst = reversed.getChannelData(c);
+        for (let i = 0; i < src.length; i++) {
+          dst[i] = src[src.length - 1 - i];
+        }
+      }
+      reversedRef.current = reversed;
+      setStatus("Loaded: " + audioBuffer.duration.toFixed(2) + "s. Ready to preview or download.");
+    } catch (err) {
+      setStatus("Error decoding file.");
+    }
+  };
+
+  const preview = () => {
+    if (!reversedRef.current || !ctxRef.current) return;
+    const src = ctxRef.current.createBufferSource();
+    src.buffer = reversedRef.current;
+    src.connect(ctxRef.current.destination);
+    src.start();
+  };
+
+  const encodeWav = (buffer) => {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataLength = buffer.length * blockAlign;
+    const arrayBuffer = new ArrayBuffer(44 + dataLength);
+    const view = new DataView(arrayBuffer);
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataLength, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, dataLength, true);
+    for (let i = 0; i < buffer.length; i++) {
+      for (let channel = 0; channel < numChannels; channel++) {
+        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+        const s = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(44 + i * blockAlign + channel * bytesPerSample, s, true);
+      }
+    }
+    return new Blob([arrayBuffer], { type: "audio/wav" });
+  };
+
+  const download = () => {
+    const buf = reversedRef.current;
+    if (!buf) return;
+    const blob = encodeWav(buf);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (fileName.replace(/\.[^.]+$/, "") || "reversed") + ".wav";
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus("Downloaded reversed WAV.");
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio file
+        <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {status && <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>}
+      {reversedRef.current && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            onClick={preview}
+            style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+          >
+            Play reversed
+          </button>
+          <button
+            type="button"
+            onClick={download}
+            style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+          >
+            Download WAV
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

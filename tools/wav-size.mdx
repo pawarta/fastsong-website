@@ -1,0 +1,229 @@
+---
+title: "WAV File Size Calculator"
+sidebarTitle: "WAV Size"
+description: "Estimate the size of an uncompressed WAV or AIFF file from duration, sample rate, bit depth, and channel count."
+keywords:
+  - "WAV file size"
+  - "uncompressed audio size"
+  - "AIFF size"
+  - "audio storage"
+  - "file size calculator"
+---
+
+{/* repo sync */}
+
+Estimate how large an uncompressed WAV or AIFF file will be. The size depends on sample rate, bit depth, channel count, and duration. Add approximately 44 bytes for a standard WAV header.
+
+## Try it
+
+<WavSize />
+
+<Card title="Open WAV File Size Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/wav-size">
+</Card>
+
+## Formula
+
+- **Bytes per second** = sample rate × bit depth / 8 × channels
+- **Total bytes** = bytes per second × duration in seconds
+- **MB** = total bytes / 1,048,576
+
+Example: 5 minutes of 48 kHz, 24-bit stereo = 48000 × 24 / 8 × 2 × 300 = 86,400,000 bytes.
+
+## How to use
+
+<Steps>
+  <Step title="Set sample rate and bit depth">
+    Enter the audio format parameters.
+  </Step>
+  <Step title="Set channels and duration">
+    Enter mono or stereo and the length in seconds.
+  </Step>
+  <Step title="Read the size">
+    The file size appears in bytes and megabytes.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Is the header included?">
+    The main calculation is for PCM data only. A standard WAV header is about 44 bytes plus any metadata chunks, which is usually negligible for longer files.
+  </Accordion>
+
+  <Accordion title="How much smaller is FLAC?">
+    Lossless FLAC typically compresses PCM audio by 40 to 60 percent, so a 100 MB WAV becomes roughly 40 to 60 MB in FLAC.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="PCM Bitrate" icon="gauge-high" href="/tools/pcm-bitrate">
+    Calculate uncompressed PCM bitrate.
+  </Card>
+
+  <Card title="MP3 File Size" icon="file-audio" href="/tools/mp3-size">
+    Estimate compressed MP3 file size.
+  </Card>
+
+  <Card title="Bit Depth Range" icon="sliders" href="/tools/bit-depth-range">
+    Calculate dynamic range from bit depth.
+  </Card>
+
+  <Card title="Nyquist Frequency" icon="waveform" href="/tools/nyquist">
+    Find the highest representable frequency.
+  </Card>
+</CardGroup>
+
+export const WavSize = () => {
+  const [rate, setRate] = useState(48000);
+  const [bits, setBits] = useState(24);
+  const [channels, setChannels] = useState(2);
+  const [seconds, setSeconds] = useState(300);
+
+  const bytes = rate * (bits / 8) * channels * seconds;
+  const mb = bytes / (1024 * 1024);
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Sample rate (Hz)
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={rate}
+          onChange={(e) => setRate(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Bit depth
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={bits}
+          onChange={(e) => setBits(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Channels
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={channels}
+          onChange={(e) => setChannels(parseFloat(e.target.value) || 1)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Duration (seconds)
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={seconds}
+          onChange={(e) => setSeconds(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 12,
+          marginTop: 4,
+        }}
+      >
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            File size
+          </div>
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {bytes.toLocaleString()} bytes
+          </div>
+        </div>
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            Size (MB)
+          </div>
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {mb.toFixed(2)} MB
+          </div>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 13, opacity: 0.75 }}>
+        Formula: {rate.toLocaleString()} × {bits}/8 × {channels} × {seconds} = {bytes.toLocaleString()} bytes
+      </div>
+    </div>
+  );
+};

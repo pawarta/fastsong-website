@@ -1,0 +1,141 @@
+---
+title: "Speed to Pitch Shift Calculator"
+sidebarTitle: "Speed to Pitch"
+description: "See how changing playback speed affects pitch in semitones and cents. Useful for sampling, time-stretching decisions, and tape emulation."
+keywords:
+  - "speed to pitch"
+  - "pitch shift"
+  - "playback speed"
+  - "semitones"
+  - "cents"
+  - "sample rate"
+  - "audio production"
+---
+
+{/* repo sync */}
+
+The FASTSONG Speed to Pitch Shift Calculator shows how much pitch changes when you alter playback speed. Unlike modern time-stretching algorithms, raw speed changes raise or lower both tempo and pitch together. This is useful for understanding sampling, tape Varispeed, and classic pitch-shifting effects.
+
+## Try it
+
+<SpeedToPitch />
+
+<Card title="Open Speed to Pitch Shift on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/speed-to-pitch">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The relationship between speed change and pitch change in semitones follows the same logarithmic rule as musical intervals:
+
+```text
+semitones = 12 × log2(new_speed / original_speed)
+```
+
+Where speed is a ratio (e.g., 1.5x = 150%). Positive semitones mean the pitch goes up; negative semitones mean it goes down.
+
+To convert semitones to cents:
+
+```text
+cents = semitones × 100
+```
+
+## How to use
+
+<Steps>
+  <Step title="Enter the speed percentage">
+    Type the playback speed as a percentage. 100% is the original speed, 50% is half speed, and 200% is double speed.
+  </Step>
+  <Step title="Read the pitch shift">
+    The result shows how many semitones and cents the pitch changes.
+  </Step>
+  <Step title="Compare settings">
+    Try different percentages to find the exact pitch shift needed for your sample or effect.
+  </Step>
+</Steps>
+
+## Tips
+
+<Tip>
+  A 2x speed increase raises pitch by exactly one octave (12 semitones). A 0.5x speed decrease lowers pitch by one octave.
+</Tip>
+
+- Use this calculator to match sampled loops that were recorded at different speeds
+- Tape machines often use Varispeed for subtle pitch effects; small percentage changes produce noticeable shifts
+- To reverse the calculation and find the speed needed for a target pitch shift, use the formula: speed = 2^(semitones / 12)
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does this work for modern time-stretching algorithms?">
+    No. Modern time-stretching keeps pitch constant while changing speed, or keeps speed constant while changing pitch. This calculator applies to raw speed changes where pitch and speed move together.
+  </Accordion>
+
+  <Accordion title="Why is the relationship logarithmic?">
+    Musical pitch is perceived logarithmically. Doubling the frequency raises the pitch by one octave regardless of the starting note. The log2 formula captures this behavior exactly.
+  </Accordion>
+
+  <Accordion title="Can negative speed values be used?">
+    Negative speed has no physical meaning for playback speed. The minimum meaningful value is slightly above 0%.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Audio Speed Changer" icon="gauge-high" href="/tools/audio-speed-changer">
+    Change playback speed online.
+  </Card>
+
+  <Card title="Audio Pitch Shifter" icon="sliders" href="/tools/audio-pitch-shifter">
+    Shift pitch without changing speed.
+  </Card>
+
+  <Card title="Cents to Ratio Calculator" icon="arrows-left-right" href="/tools/cents-to-ratio">
+    Convert cents to frequency ratios.
+  </Card>
+
+  <Card title="Note to Frequency Calculator" icon="wave-square" href="/tools/note-frequency-calculator">
+    Find frequencies for any musical note.
+  </Card>
+</CardGroup>
+
+export const SpeedToPitch = () => {
+  const [speedPct, setSpeedPct] = useState(100);
+
+  const { semitones, cents } = useMemo(() => {
+    const s = Number(speedPct) || 0;
+    if (s <= 0) return { semitones: "—", cents: "—" };
+    const ratio = s / 100;
+    const st = 12 * Math.log2(ratio);
+    return {
+      semitones: st.toFixed(2),
+      cents: (st * 100).toFixed(1),
+    };
+  }, [speedPct]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Playback speed (%)
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={speedPct}
+          onChange={(e) => setSpeedPct(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {typeof semitones === "number" ? (semitones >= 0 ? "+" : "") : ""}{semitones} semitones
+      </div>
+      <div style={{ fontSize: 16, fontWeight: 600, fontVariantNumeric: "tabular-nums", opacity: 0.9 }}>
+        {typeof cents === "number" ? (cents >= 0 ? "+" : "") : ""}{cents} cents
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.7 }}>
+        Calculated from {speedPct}% speed
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,122 @@
+---
+title: "Buffer Latency Calculator"
+sidebarTitle: "Buffer Latency"
+description: "Calculate audio buffer latency in milliseconds from buffer size and sample rate."
+keywords:
+  - "buffer latency"
+  - "recording latency"
+  - "sample rate"
+  - "audio buffer"
+  - "DAW tool"
+---
+
+{/* repo sync */}
+
+Check the recording latency caused by your audio buffer. Enter the buffer size and sample rate to see the one-way and round-trip latency in milliseconds.
+
+## Try it
+
+<BufferLatency />
+
+<Card title="Open Buffer Latency Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/buffer-latency">
+  Use the full version with additional features.
+</Card>
+
+## Formula
+
+```text
+oneWayMs    = (bufferSize / sampleRate) * 1000
+roundTripMs = oneWayMs * 2
+```
+
+## How to use
+
+<Steps>
+  <Step title="Enter buffer size">
+    Type your audio interface buffer size, commonly 128, 256, 512, or 1024.
+  </Step>
+  <Step title="Enter sample rate">
+    Use 44100, 48000, or your project sample rate in Hz.
+  </Step>
+  <Step title="Read the latency">
+    The one-way and round-trip latency updates automatically.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is round-trip latency?">
+    Round-trip is the time for audio to travel into the computer and back out again. It matters when monitoring through software.
+  </Accordion>
+
+  <Accordion title="How do I reduce latency?">
+    Use a smaller buffer size or a higher sample rate. Some interfaces also offer low-latency monitoring.
+  </Accordion>
+
+  <Accordion title="Does buffer size affect CPU usage?">
+    Yes. Smaller buffers reduce latency but increase CPU load because the computer processes audio more frequently.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="MS to Samples" icon="wave-square" href="/tools/ms-to-samples">
+    Convert milliseconds to samples.
+  </Card>
+
+  <Card title="Loop Length Calculator" icon="rotate" href="/tools/loop-length">
+    Find loop length in seconds and samples.
+  </Card>
+
+  <Card title="Bar Length Calculator" icon="ruler" href="/tools/bar-length">
+    Calculate how long one bar lasts.
+  </Card>
+
+  <Card title="Metronome" icon="timer" href="/tools/metronome">
+    Practice with a steady click track.
+  </Card>
+</CardGroup>
+
+export const BufferLatency = () => {
+  const [bufferSize, setBufferSize] = useState(256);
+  const [sr, setSr] = useState(48000);
+  const oneWay = (bufferSize / sr) * 1000;
+  const roundTrip = oneWay * 2;
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12, maxWidth: 480 }}>
+      <div style={{ display: "grid", gap: 4 }}>
+        <div style={{ fontSize: 20, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+          {oneWay.toFixed(2)} <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.7 }}>ms one way</span>
+        </div>
+        <div style={{ fontSize: 20, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+          {roundTrip.toFixed(2)} <span style={{ fontSize: 14, fontWeight: 400, opacity: 0.7 }}>ms round trip</span>
+        </div>
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Buffer size
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={bufferSize}
+          onChange={(e) => setBufferSize(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Sample rate (Hz)
+        <input
+          type="number"
+          min={1}
+          step={100}
+          value={sr}
+          onChange={(e) => setSr(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+    </div>
+  );
+};

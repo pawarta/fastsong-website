@@ -1,0 +1,152 @@
+---
+title: "Add Decibel Levels"
+sidebarTitle: "Add dB"
+description: "Add two or more decibel levels together using logarithmic energy summation for accurate SPL or signal level calculations."
+keywords:
+  - "add decibels"
+  - "sum dB"
+  - "sound level"
+  - "SPL"
+  - "audio calculator"
+---
+
+{/* repo sync */}
+
+Add two or more decibel levels together. Because decibels are logarithmic, two sources of the same level sum to about 3 dB higher, not double. This calculator uses energy summation for accurate results with uncorrelated sources.
+
+## Try it
+
+<AddDb />
+
+<Card title="Open Add Decibel Levels on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/add-db">
+</Card>
+
+## Formula
+
+For **N** uncorrelated sources with levels L₁, L₂, ... Lₙ:
+
+**Total = 10 × log₁₀(10^(L₁/10) + 10^(L₂/10) + ... + 10^(Lₙ/10))**
+
+Two equal uncorrelated levels sum to about +3.01 dB. Three equal levels add about +4.77 dB. Correlated in-phase signals add by amplitude (up to +6 dB), which is not what this calculator does.
+
+## How to use
+
+<Steps>
+  <Step title="Enter each decibel level">
+    Type one or more dB values separated by commas or spaces, such as 85, 82, 88.
+  </Step>
+  <Step title="Read the total">
+    The total appears instantly using energy summation. It shows the combined level for uncorrelated sources.
+  </Step>
+  <Step title="Compare related tools">
+    Use the dB to ratio converter or SPL distance calculator for related calculations.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why can't I just add dB like normal numbers?">
+    Decibels are logarithmic. Adding 80 dB + 80 dB does not equal 160 dB. Convert each to energy (10^(dB/10)), add the energies, then convert back to dB.
+  </Accordion>
+
+  <Accordion title="Does this work for correlated signals?">
+    No. Correlated signals in phase can add up to +6 dB, while out-of-phase signals can cancel. This calculator assumes uncorrelated sources like different machines or noise sources.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="dB to Ratio" icon="right-left" href="/tools/db-to-ratio">
+    Convert decibels to amplitude and power ratios.
+  </Card>
+
+  <Card title="SPL Distance" icon="bullseye" href="/tools/spl-distance">
+    Estimate sound level drop over distance.
+  </Card>
+
+  <Card title="Compressor Output" icon="sliders" href="/tools/compressor-output">
+    Find compressed output level from input and ratio.
+  </Card>
+
+  <Card title="Pan Law" icon="arrows-left-right" href="/tools/pan-law">
+    Left and right gains for any pan position.
+  </Card>
+</CardGroup>
+
+export const AddDb = () => {
+  const [input, setInput] = useState("85, 82");
+
+  const levels = useMemo(() => {
+    return input
+      .split(/[,\s]+/)
+      .map((s) => parseFloat(s))
+      .filter((n) => !isNaN(n));
+  }, [input]);
+
+  const total = useMemo(() => {
+    if (levels.length === 0) return null;
+    const sumEnergy = levels.reduce((sum, l) => sum + Math.pow(10, l / 10), 0);
+    return 10 * Math.log10(sumEnergy);
+  }, [levels]);
+
+  const max = levels.length > 0 ? Math.max(...levels) : 0;
+  const aboveMax = total !== null ? (total - max).toFixed(2) : null;
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Levels to add (dB)
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="e.g. 85, 82, 88"
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      {total !== null && (
+        <div
+          style={{
+            fontSize: 28,
+            fontWeight: 700,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {total.toFixed(2)} dB
+        </div>
+      )}
+
+      {levels.length > 0 && total !== null && (
+        <div style={{ fontSize: 13, opacity: 0.75 }}>
+          {levels.length} level{levels.length > 1 ? "s" : ""} | Above loudest: +{aboveMax} dB | Energy sum: 10 log₁₀(
+          {levels.map((l) => "10^(" + l + "/10)").join(" + ")})
+        </div>
+      )}
+
+      {levels.length === 0 && (
+        <div style={{ fontSize: 13, opacity: 0.7 }}>
+          Enter one or more dB values separated by commas or spaces.
+        </div>
+      )}
+    </div>
+  );
+};

@@ -15,6 +15,10 @@ keywords:
 
 The FASTSONG Genre Finder helps you determine the genre classification of a track based on its instrumentation, tempo, rhythm patterns, and production characteristics. This is useful for artists submitting music to libraries, playlist curators organizing collections, and listeners exploring new styles.
 
+## Try it
+
+<GenreFinder />
+
 ## How to use
 
 <Steps>
@@ -87,3 +91,89 @@ The FASTSONG Genre Finder helps you determine the genre classification of a trac
 <Card title="Open Genre Finder" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/genre-finder.html">
   Use the full tool on the FASTSONG website.
 </Card>
+
+export const GenreFinder = () => {
+  const [moods, setMoods] = useState([]);
+  const [tempos, setTempos] = useState([]);
+  const [instruments, setInstruments] = useState([]);
+
+  const GENRE_DB = [
+    { name: "Rock", moods: ["energetic", "aggressive"], tempos: ["fast", "medium"], instruments: ["electric guitar", "drums", "bass"] },
+    { name: "Pop", moods: ["happy", "melancholic", "energetic"], tempos: ["medium"], instruments: ["synth", "vocals", "drums"] },
+    { name: "Jazz", moods: ["relaxed", "sophisticated"], tempos: ["medium", "slow"], instruments: ["piano", "saxophone", "double bass"] },
+    { name: "Hip Hop", moods: ["confident", "mellow"], tempos: ["medium", "slow"], instruments: ["drum machine", "sampler", "bass"] },
+    { name: "Classical", moods: ["epic", "serene", "melancholic"], tempos: ["slow", "medium"], instruments: ["strings", "piano", "orchestra"] },
+    { name: "Electronic / EDM", moods: ["energetic", "euphoric"], tempos: ["fast"], instruments: ["synth", "drum machine"] },
+    { name: "Blues", moods: ["melancholic", "soulful"], tempos: ["slow", "medium"], instruments: ["electric guitar", "harmonica", "piano"] },
+    { name: "Reggae", moods: ["relaxed", "positive"], tempos: ["slow", "medium"], instruments: ["guitar", "bass", "organ"] },
+    { name: "Country", moods: ["nostalgic", "happy"], tempos: ["medium"], instruments: ["acoustic guitar", "fiddle", "banjo"] },
+    { name: "Metal", moods: ["aggressive", "intense"], tempos: ["fast", "very fast"], instruments: ["electric guitar", "drums", "bass"] },
+    { name: "Folk", moods: ["nostalgic", "serene"], tempos: ["slow", "medium"], instruments: ["acoustic guitar", "mandolin", "violin"] },
+    { name: "Funk", moods: ["energetic", "confident"], tempos: ["medium", "fast"], instruments: ["bass", "drums", "brass"] },
+    { name: "Ambient", moods: ["serene", "introspective"], tempos: ["slow", "very slow"], instruments: ["synth", "pads", "textures"] },
+    { name: "Punk", moods: ["aggressive", "rebellious"], tempos: ["fast", "very fast"], instruments: ["electric guitar", "drums", "bass"] },
+    { name: "R&B", moods: ["soulful", "romantic"], tempos: ["slow", "medium"], instruments: ["piano", "drums", "synth"] },
+  ];
+
+  const toggle = (arr, setArr, val) => {
+    if (arr.includes(val)) setArr(arr.filter((v) => v !== val));
+    else setArr([...arr, val]);
+  };
+
+  const scoreGenre = (g) => {
+    let s = 0;
+    moods.forEach((m) => { if (g.moods.includes(m)) s += 2; });
+    tempos.forEach((t) => { if (g.tempos.includes(t)) s += 2; });
+    instruments.forEach((i) => { if (g.instruments.includes(i)) s += 1; });
+    return s;
+  };
+
+  const results = GENRE_DB
+    .map((g) => ({ ...g, score: scoreGenre(g) }))
+    .filter((g) => g.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  const allMoods = ["happy", "melancholic", "energetic", "aggressive", "relaxed", "sophisticated", "confident", "mellow", "epic", "serene", "soulful", "nostalgic", "intense", "euphoric", "positive", "introspective", "rebellious", "romantic"];
+  const allTempos = ["very slow", "slow", "medium", "fast", "very fast"];
+  const allInstruments = ["electric guitar", "acoustic guitar", "piano", "synth", "drums", "bass", "vocals", "saxophone", "double bass", "strings", "orchestra", "drum machine", "sampler", "harmonica", "organ", "fiddle", "banjo", "mandolin", "violin", "brass", "pads", "textures"];
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ fontSize: 14, opacity: 0.7 }}>Select traits that match your track. The widget suggests genres from a curated table of well-known genre characteristics.</div>
+      <div style={{ fontSize: 13, fontWeight: 600 }}>Moods</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {allMoods.map((m) => (
+          <button key={m} type="button" onClick={() => toggle(moods, setMoods, m)} style={{ padding: "4px 8px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: moods.includes(m) ? "#0d6efd" : "rgba(127,127,127,.08)", color: moods.includes(m) ? "#fff" : "inherit", font: "inherit", cursor: "pointer", fontSize: 12 }}>{m}</button>
+        ))}
+      </div>
+      <div style={{ fontSize: 13, fontWeight: 600 }}>Tempo feel</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {allTempos.map((t) => (
+          <button key={t} type="button" onClick={() => toggle(tempos, setTempos, t)} style={{ padding: "4px 8px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: tempos.includes(t) ? "#0d6efd" : "rgba(127,127,127,.08)", color: tempos.includes(t) ? "#fff" : "inherit", font: "inherit", cursor: "pointer", fontSize: 12 }}>{t}</button>
+        ))}
+      </div>
+      <div style={{ fontSize: 13, fontWeight: 600 }}>Instruments</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {allInstruments.map((i) => (
+          <button key={i} type="button" onClick={() => toggle(instruments, setInstruments, i)} style={{ padding: "4px 8px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: instruments.includes(i) ? "#0d6efd" : "rgba(127,127,127,.08)", color: instruments.includes(i) ? "#fff" : "inherit", font: "inherit", cursor: "pointer", fontSize: 12 }}>{i}</button>
+        ))}
+      </div>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Top matches</div>
+        {results.length === 0 ? (
+          <div style={{ fontSize: 13, opacity: 0.6 }}>Select at least one trait to see genre suggestions.</div>
+        ) : (
+          <div style={{ display: "grid", gap: 6 }}>
+            {results.map((g) => (
+              <div key={g.name} style={{ padding: 8, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <strong style={{ fontSize: 14 }}>{g.name}</strong>
+                <span style={{ fontSize: 12, opacity: 0.6 }}>score {g.score}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

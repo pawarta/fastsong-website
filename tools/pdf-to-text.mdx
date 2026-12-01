@@ -7,15 +7,16 @@ keywords:
   - "extract text from PDF"
   - "document converter"
   - "online PDF tool"
+sidebarTitle: "PDF to text"
 ---
 
 {/* repo sync */}
 
 The FASTSONG PDF to text tool helps you pull readable text out of PDF documents so you can edit, search, or reuse the content. Upload a file and receive plain text output without installing software.
 
-<Card title="Open PDF to text" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/pdf-to-text.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<PdfToText />
 
 ## How to use
 
@@ -24,7 +25,7 @@ The FASTSONG PDF to text tool helps you pull readable text out of PDF documents 
     Click the upload area and select the PDF file you want to convert.
   </Step>
   <Step title="Wait for extraction">
-    The tool processes the document and extracts the text content. This may take a few moments for large files.
+    The widget processes the document in your browser and extracts the text content. This may take a few moments for large files.
   </Step>
   <Step title="Copy or download the text">
     Use the copy button or download the output as a text file for further editing.
@@ -37,6 +38,7 @@ The FASTSONG PDF to text tool helps you pull readable text out of PDF documents 
 - Simple upload and output flow
 - Copy-to-clipboard and download options
 - No account required
+- Browser-based processing
 
 ## Tips
 
@@ -52,11 +54,11 @@ The FASTSONG PDF to text tool helps you pull readable text out of PDF documents 
   </Accordion>
 
   <Accordion title="Is there a file size limit?">
-    Large PDFs may take longer or hit server limits. Try splitting very large documents if needed.
+    Large PDFs may take longer or hit browser memory limits. Try splitting very large documents if needed.
   </Accordion>
 
   <Accordion title="Is the uploaded file stored permanently?">
-    Files are typically processed temporarily and not retained long-term. Avoid uploading sensitive documents if you have privacy concerns.
+    Processing happens entirely in your browser. No files are uploaded to any server.
   </Accordion>
 </AccordionGroup>
 
@@ -79,3 +81,111 @@ The FASTSONG PDF to text tool helps you pull readable text out of PDF documents 
     Count words and characters in a block of text.
   </Card>
 </CardGroup>
+
+<Card title="Open PDF to text" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/pdf-to-text.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const PdfToText = () => {
+  const [file, setFile] = useState(null);
+  const [text, setText] = useState("");
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.pdfjsLib) return;
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    };
+    document.head.appendChild(script);
+  }, []);
+
+  const onFileChange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    setText("");
+    setStatus("");
+  };
+
+  const extract = async () => {
+    if (!file) return;
+    if (!window.pdfjsLib) {
+      setStatus("PDF library is still loading. Please wait a moment and try again.");
+      return;
+    }
+    setLoading(true);
+    setStatus("Extracting text...");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((item) => item.str).join(" ");
+        fullText += "--- Page " + i + " ---\n" + pageText + "\n\n";
+      }
+      setText(fullText.trim());
+      setStatus("Extraction complete.");
+    } catch (err) {
+      setStatus("Error reading PDF: " + err.message);
+    }
+    setLoading(false);
+  };
+
+  const copyText = () => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setStatus("Text copied to clipboard.");
+  };
+
+  const downloadText = () => {
+    if (!text) return;
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file ? file.name.replace(/\.pdf$/i, ".txt") : "extracted.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Upload PDF
+        <input type="file" accept=".pdf,application/pdf" onChange={onFileChange} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {file && (
+        <div style={{ fontSize: 14 }}>Selected: <strong>{file.name}</strong> ({(file.size / 1024).toFixed(1)} KB)</div>
+      )}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" onClick={extract} disabled={!file || loading} style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: !file || loading ? "rgba(127,127,127,.12)" : "#0d6efd", color: !file || loading ? "inherit" : "#fff", font: "inherit", cursor: !file || loading ? "not-allowed" : "pointer" }}>
+          {loading ? "Extracting..." : "Extract text"}
+        </button>
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>
+      {text && (
+        <>
+          <textarea
+            readOnly
+            value={text}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, minHeight: 160, resize: "vertical" }}
+          />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" onClick={copyText} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>
+              Copy text
+            </button>
+            <button type="button" onClick={downloadText} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>
+              Download .txt
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

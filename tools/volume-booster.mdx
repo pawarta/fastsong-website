@@ -15,22 +15,30 @@ keywords:
 
 A volume booster raises the overall loudness of an audio file. It is helpful for quiet recordings, phone ringtones, and media that plays too softly on certain devices. Careful adjustment avoids clipping and distortion.
 
-<Card title="Open Volume Booster" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/volume-booster.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<VolumeBooster />
 
 ## How to use
 
 <Steps>
   <Step title="Upload the quiet audio file">
+    Click **Choose file** and select any audio.
   </Step>
   <Step title="Set the desired increase">
+    Adjust the gain slider. Positive values make it louder.
   </Step>
   <Step title="Preview the result">
+    Click **Play boosted** to hear before exporting.
   </Step>
   <Step title="Download the louder file">
+    Export as WAV.
   </Step>
 </Steps>
+
+<Card title="Open Volume Booster" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/volume-booster.html">
+  Use the full tool on the FASTSONG website.
+</Card>
 
 ## Use cases
 
@@ -76,3 +84,161 @@ A volume booster raises the overall loudness of an audio file. It is helpful for
   <Card title="MP3 Converter" icon="file-audio" href="/tools/mp3-converter">
   </Card>
 </CardGroup>
+
+export const VolumeBooster = () => {
+  const [status, setStatus] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [gainDb, setGainDb] = useState(6);
+  const [clipping, setClipping] = useState(false);
+  const audioBufferRef = useRef(null);
+  const boostedRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const handleFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setFileName(file.name);
+    setStatus("Decoding...");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctxRef.current = ctx;
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+      audioBufferRef.current = audioBuffer;
+      setStatus("Loaded: " + audioBuffer.duration.toFixed(2) + "s");
+      process(gainDb, audioBuffer);
+    } catch (err) {
+      setStatus("Error decoding file.");
+    }
+  };
+
+  const process = (db, src) => {
+    src = src || audioBufferRef.current;
+    if (!src) return;
+    const gain = Math.pow(10, db / 20);
+    const channels = src.numberOfChannels;
+    const len = src.length;
+    const out = new AudioContext().createBuffer(channels, len, src.sampleRate);
+    let clip = false;
+    for (let c = 0; c < channels; c++) {
+      const s = src.getChannelData(c);
+      const d = out.getChannelData(c);
+      for (let i = 0; i < len; i++) {
+        const v = s[i] * gain;
+        if (v > 1 || v < -1) clip = true;
+        d[i] = Math.max(-1, Math.min(1, v));
+      }
+    }
+    boostedRef.current = out;
+    setClipping(clip);
+  };
+
+  const preview = () => {
+    const buf = boostedRef.current;
+    if (!buf || !ctxRef.current) return;
+    const src = ctxRef.current.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctxRef.current.destination);
+    src.start();
+  };
+
+  const encodeWav = (buffer) => {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataLength = buffer.length * blockAlign;
+    const arrayBuffer = new ArrayBuffer(44 + dataLength);
+    const view = new DataView(arrayBuffer);
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataLength, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, dataLength, true);
+    for (let i = 0; i < buffer.length; i++) {
+      for (let channel = 0; channel < numChannels; channel++) {
+        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+        const s = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(44 + i * blockAlign + channel * bytesPerSample, s, true);
+      }
+    }
+    return new Blob([arrayBuffer], { type: "audio/wav" });
+  };
+
+  const download = () => {
+    const buf = boostedRef.current;
+    if (!buf) return;
+    const blob = encodeWav(buf);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (fileName.replace(/\.[^.]+$/, "") || "boosted") + ".wav";
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus("Downloaded boosted WAV.");
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio file
+        <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {status && <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>}
+      {audioBufferRef.current && (
+        <>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            Gain: {gainDb > 0 ? "+" + gainDb : gainDb} dB
+            <input
+              type="range"
+              min={-12}
+              max={24}
+              step={1}
+              value={gainDb}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setGainDb(v);
+                process(v);
+              }}
+              style={{ width: "100%" }}
+            />
+          </label>
+          {clipping && (
+            <div style={{ color: "#dc3545", fontSize: 13 }}>
+              Warning: clipping detected. Lower the gain to avoid distortion.
+            </div>
+          )}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={preview}
+              style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+            >
+              Play boosted
+            </button>
+            <button
+              type="button"
+              onClick={download}
+              style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+            >
+              Download WAV
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

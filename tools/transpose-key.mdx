@@ -1,0 +1,141 @@
+---
+title: "Key Transposer"
+sidebarTitle: "Transpose Key"
+description: "Transpose any musical key up or down by semitones. Useful for adapting songs to a singer's range or matching different instruments."
+keywords:
+  - "transpose key"
+  - "key transposer"
+  - "semitones"
+  - "modulation"
+  - "music theory"
+  - "songwriting"
+---
+
+{/* repo sync */}
+
+The FASTSONG Key Transposer moves any musical key up or down by a given number of semitones. This is essential when adapting a song to a vocalist's range, matching another instrument's tuning, or creating modulations in an arrangement.
+
+## Try it
+
+<TransposeKey />
+
+<Card title="Open Key Transposer on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/transpose-key">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+Transposition uses cyclic modulo arithmetic on the 12-note chromatic scale:
+
+```text
+new_index = (original_index + semitones) mod 12
+```
+
+The result wraps around after B to return to C. Positive semitones shift up; negative semitones shift down.
+
+## How to use
+
+<Steps>
+  <Step title="Enter the original key">
+    Type a note name using sharps, such as C, C#, D, D#, E, F, F#, G, G#, A, A#, or B.
+  </Step>
+  <Step title="Enter the number of semitones">
+    Type a positive number to transpose up or a negative number to transpose down. For example, +2 moves up a whole step, -3 moves down a minor third.
+  </Step>
+  <Step title="Read the new key">
+    The transposed key appears instantly.
+  </Step>
+</Steps>
+
+## Tips
+
+<Tip>
+  When transposing for a vocalist, try small shifts first. Moving by 1 or 2 semitones often solves range problems without changing the character of the song.
+</Tip>
+
+- Moving up by 12 semitones returns the same key name (one octave higher)
+- Guitarists often use a capo instead of transposing chord shapes; see the Capo Key Finder
+- In digital audio workstations, MIDI transposition can be applied non-destructively
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What if the result uses flats instead of sharps?">
+    This widget outputs note names with sharps. The enharmonic equivalent using flats can be substituted depending on the musical context. For example, D# is enharmonically Eb.
+  </Accordion>
+
+  <Accordion title="Can I transpose by a full octave?">
+    Yes. Enter 12 or -12 semitones to shift by one octave. The note name remains the same.
+  </Accordion>
+
+  <Accordion title="Does transposition change the mode or scale?">
+    No. Transposition moves every note by the same interval, preserving the relationships between pitches. A major key transposed remains major; a minor key remains minor.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Capo Key Finder" icon="guitar" href="/tools/capo-key">
+    Find the sounding key when using a capo on guitar.
+  </Card>
+
+  <Card title="Chord Notes Finder" icon="music" href="/tools/chord-notes">
+    Find the notes that make up a chord.
+  </Card>
+
+  <Card title="Scale Finder" icon="scale-balanced" href="/tools/scale-finder">
+    Find the notes of major and minor scales.
+  </Card>
+
+  <Card title="Interval Trainer" icon="ear-listen" href="/tools/interval-trainer">
+    Train your ear to recognize intervals between notes.
+  </Card>
+</CardGroup>
+
+export const TransposeKey = () => {
+  const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const [key, setKey] = useState("C");
+  const [semitones, setSemitones] = useState(2);
+
+  const result = useMemo(() => {
+    const idx = noteNames.indexOf(key);
+    if (idx === -1) return "—";
+    const st = Math.round(Number(semitones) || 0);
+    const newIdx = ((idx + st) % 12 + 12) % 12;
+    return noteNames[newIdx];
+  }, [key, semitones]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Original key
+        <select
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "rgba(127,127,127,.08)", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        >
+          {noteNames.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </select>
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Semitones (+ up, - down)
+        <input
+          type="number"
+          step={1}
+          value={semitones}
+          onChange={(e) => setSemitones(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {result}
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.7 }}>
+        {key} transposed by {semitones >= 0 ? "+" : ""}{semitones} semitones
+      </div>
+    </div>
+  );
+};

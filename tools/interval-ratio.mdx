@@ -1,0 +1,200 @@
+---
+title: "Interval Frequency Ratio"
+sidebarTitle: "Interval Ratio"
+description: "The FASTSONG Interval Frequency Ratio tool gives the exact frequency multiplier for any number of semitones in 12-tone equal temperament."
+keywords:
+  - "interval ratio"
+  - "semitone ratio"
+  - "frequency multiplier"
+  - "equal temperament"
+  - "music theory"
+---
+
+{/* repo sync */}
+
+The FASTSONG Interval Frequency Ratio tool calculates the frequency multiplier for any number of semitones in 12-tone equal temperament. Multiply a base frequency by this ratio to shift it up or down by the entered interval.
+
+## Try it
+
+<IntervalRatio />
+
+<Card title="Open Interval Frequency Ratio on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/interval-ratio">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The ratio for n semitones is:
+
+```text
+ratio = 2^(n / 12)
+```
+
+For example, 7 semitones (a perfect fifth) gives approximately 1.4983, very close to the just intonation ratio of 3/2.
+
+## How to use
+
+<Steps>
+  <Step title="Enter semitones">
+    Type the number of semitones. The default is 7 (a perfect fifth).
+  </Step>
+  <Step title="Click Calculate">
+    The tool displays the exact frequency multiplier.
+  </Step>
+  <Step title="Play the interval (optional)">
+    Click **Play base** then **Play shifted** to hear the interval.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does 12 semitones equal a ratio of 2?">
+    In equal temperament, an octave is divided into 12 equal multiplicative steps. 12 semitones therefore multiply the frequency by exactly 2.
+  </Accordion>
+
+  <Accordion title="What is the ratio for a perfect fifth?">
+    7 semitones gives a ratio of approximately 1.4983, which is very close to the pure ratio 3/2.
+  </Accordion>
+
+  <Accordion title="Can I enter negative semitones?">
+    Yes. Negative values produce a ratio smaller than 1, representing intervals downwards.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Cents to Frequency Ratio" icon="right-left" href="/tools/cents-to-ratio">
+    Convert cents to a frequency ratio.
+  </Card>
+
+  <Card title="Octave Distance Calculator" icon="layer-group" href="/tools/octave-distance">
+    Count octaves between two frequencies.
+  </Card>
+
+  <Card title="Cents Difference Calculator" icon="arrows-left-right" href="/tools/cents-difference">
+    Find the interval between two pitches in cents.
+  </Card>
+
+  <Card title="Note to Frequency Calculator" icon="wave-square" href="/tools/note-frequency-calculator">
+    Convert note names to Hz.
+  </Card>
+</CardGroup>
+
+export const IntervalRatio = () => {
+  const [semi, setSemi] = useState(7);
+  const [ratio, setRatio] = useState(null);
+  const [active, setActive] = useState(null);
+  const oscRef = useRef(null);
+  const gainRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const compute = (n) => {
+    if (n === "") return null;
+    return Math.pow(2, Number(n) / 12);
+  };
+
+  const baseFreq = 440;
+
+  const playTone = (targetFreq) => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    stopTone();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = Number(targetFreq) || 0;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    oscRef.current = osc;
+    gainRef.current = gain;
+    setActive(Number(targetFreq));
+  };
+
+  const stopTone = () => {
+    if (oscRef.current && gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      try { oscRef.current.stop(now + 0.12); } catch (e) {}
+    }
+    oscRef.current = null;
+    gainRef.current = null;
+    setActive(null);
+  };
+
+  useEffect(() => {
+    setRatio(compute(semi));
+  }, [semi]);
+
+  useEffect(() => {
+    return () => {
+      if (oscRef.current) {
+        try { oscRef.current.stop(); } catch (e) {}
+      }
+      if (ctxRef.current) {
+        try { ctxRef.current.close(); } catch (e) {}
+      }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Semitones
+        <input
+          type="number"
+          step={1}
+          value={semi}
+          onChange={(e) => setSemi(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setRatio(compute(Number(semi)))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Calculate
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(baseFreq)}
+          disabled={active === baseFreq}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === baseFreq ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === baseFreq ? "not-allowed" : "pointer" }}
+        >
+          Play base
+        </button>
+        <button
+          type="button"
+          onClick={() => playTone(baseFreq * (ratio || 1))}
+          disabled={active === baseFreq * (ratio || 1)}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: active === baseFreq * (ratio || 1) ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: active === baseFreq * (ratio || 1) ? "not-allowed" : "pointer" }}
+        >
+          Play shifted
+        </button>
+        <button
+          type="button"
+          onClick={stopTone}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      {ratio !== null && (
+        <div style={{ fontSize: 18, fontWeight: 700 }}>
+          Ratio: {ratio.toFixed(6)}
+        </div>
+      )}
+    </div>
+  );
+};

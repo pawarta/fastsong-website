@@ -1,0 +1,166 @@
+---
+title: "Nyquist Frequency Calculator"
+sidebarTitle: "Nyquist"
+description: "Calculate the Nyquist frequency, the highest frequency a digital system can faithfully represent for a given sample rate."
+keywords:
+  - "Nyquist frequency"
+  - "sample rate"
+  - "aliasing"
+  - "digital audio"
+  - "Shannon theorem"
+---
+
+{/* repo sync */}
+
+Calculate the Nyquist frequency for any sample rate. The Nyquist-Shannon theorem states that a digital system can only accurately represent frequencies up to half the sample rate. Anything above that aliases and folds back into the audible range.
+
+## Try it
+
+<NyquistCalc />
+
+<Card title="Open Nyquist Frequency Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/nyquist">
+</Card>
+
+## Formula
+
+**Nyquist frequency** = sample rate / 2
+
+For a sample rate of 48 kHz, the Nyquist frequency is 24 kHz. Content above 24 kHz must be filtered out before sampling to prevent aliasing.
+
+## How to use
+
+<Steps>
+  <Step title="Enter the sample rate">
+    Type the sample rate in Hz, such as 44100 or 48000.
+  </Step>
+  <Step title="Read the Nyquist frequency">
+    The highest representable frequency appears instantly.
+  </Step>
+  <Step title="Check common rates">
+    44.1 kHz Nyquist = 22.05 kHz. 48 kHz Nyquist = 24 kHz. 96 kHz Nyquist = 48 kHz.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What happens if audio above Nyquist is recorded?">
+    Frequencies above Nyquist alias, folding back into the audible range as false tones. Anti-aliasing filters remove this content before the analog-to-digital converter.
+  </Accordion>
+
+  <Accordion title="Is 44.1 kHz enough for human hearing?">
+    Yes, for most purposes. The theoretical range is up to 22.05 kHz, well above the adult hearing threshold of roughly 16 to 20 kHz. Higher rates are mainly useful for processing headroom and ultrasonic content.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="PCM Bitrate" icon="gauge-high" href="/tools/pcm-bitrate">
+    Calculate uncompressed audio bitrate.
+  </Card>
+
+  <Card title="Bit Depth Range" icon="sliders" href="/tools/bit-depth-range">
+    Calculate dynamic range from bit depth.
+  </Card>
+
+  <Card title="WAV File Size" icon="file-waveform" href="/tools/wav-size">
+    Estimate uncompressed audio file size.
+  </Card>
+
+  <Card title="MP3 File Size" icon="file-audio" href="/tools/mp3-size">
+    Estimate compressed audio file size.
+  </Card>
+</CardGroup>
+
+export const NyquistCalc = () => {
+  const [rate, setRate] = useState(48000);
+
+  const nyquist = rate / 2;
+
+  const presets = [
+    { label: "44.1 kHz", value: 44100 },
+    { label: "48 kHz", value: 48000 },
+    { label: "88.2 kHz", value: 88200 },
+    { label: "96 kHz", value: 96000 },
+    { label: "192 kHz", value: 192000 },
+  ];
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Sample rate (Hz)
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={rate}
+          onChange={(e) => setRate(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {presets.map((p) => (
+          <button
+            key={p.value}
+            type="button"
+            onClick={() => setRate(p.value)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: rate === p.value ? "#0d6efd" : "transparent",
+              color: rate === p.value ? "#fff" : "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        style={{
+          border: "1px solid rgba(127,127,127,.2)",
+          borderRadius: 8,
+          padding: 12,
+          marginTop: 4,
+        }}
+      >
+        <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+          Nyquist frequency
+        </div>
+        <div
+          style={{
+            fontSize: 28,
+            fontWeight: 700,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {nyquist.toLocaleString()} Hz
+        </div>
+        <div style={{ fontSize: 13, opacity: 0.75, marginTop: 4 }}>
+          Formula: {rate.toLocaleString()} / 2 = {nyquist.toLocaleString()} Hz
+        </div>
+      </div>
+    </div>
+  );
+};

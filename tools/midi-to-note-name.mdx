@@ -1,0 +1,224 @@
+---
+title: "MIDI Number to Note Name"
+sidebarTitle: "MIDI to Note"
+description: "The FASTSONG MIDI Number to Note Name tool converts any MIDI note number to its pitch name and octave, using A4 = 440 Hz as the standard reference."
+keywords:
+  - "MIDI note name"
+  - "MIDI to note"
+  - "note name converter"
+  - "MIDI number"
+  - "music theory"
+  - "A4 440"
+---
+
+{/* repo sync */}
+
+The FASTSONG MIDI Number to Note Name tool converts any MIDI note number (0-127) into its pitch name and octave. It also calculates the frequency in hertz using A4 = 440 Hz as the default reference.
+
+## Try it
+
+<MidiToNoteName />
+
+<Card title="Open MIDI Number to Note Name on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/midi-to-note-name">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The note name is derived from the MIDI number modulo 12:
+
+```text
+MIDI 60 = C4   (middle C)
+MIDI 69 = A4   (A above middle C at 440 Hz)
+```
+
+Frequency is calculated with:
+
+```text
+frequency = reference_A4 × 2^((MIDI - 69) / 12)
+```
+
+## How to use
+
+<Steps>
+  <Step title="Enter a MIDI note">
+    Type a MIDI note number between 0 and 127. The default is 60 (middle C).
+  </Step>
+  <Step title="Adjust reference (optional)">
+    Change the reference A4 if you are working in a different tuning.
+  </Step>
+  <Step title="Click Calculate">
+    The tool shows the note name, octave, and frequency.
+  </Step>
+  <Step title="Play the pitch (optional)">
+    Click **Play** to hear the computed frequency.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What is MIDI note 60?">
+    MIDI note 60 is middle C, written as C4 in scientific pitch notation.
+  </Accordion>
+
+  <Accordion title="Can this handle microtones?">
+    Standard MIDI note numbers map only to 12-tone equal temperament. The tool shows exact equal-tempered frequencies; for microtonal adjustments, see the Detune Frequency Calculator.
+  </Accordion>
+
+  <Accordion title="Why is A4 = 440 Hz the default?">
+    440 Hz is the modern ISO standard pitch for A4. Some musicians prefer 432 Hz or 442 Hz, which you can enter in the reference field.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Note to Frequency Calculator" icon="wave-square" href="/tools/note-frequency-calculator">
+    Convert note names directly to Hz.
+  </Card>
+
+  <Card title="Frequency to Note Finder" icon="magnifying-glass" href="/tools/hz-to-note">
+    Convert Hz back to a note name.
+  </Card>
+
+  <Card title="Detune Frequency Calculator" icon="sliders" href="/tools/detune-hz">
+    Add cents of detune to any note.
+  </Card>
+
+  <Card title="Cents Difference Calculator" icon="arrows-left-right" href="/tools/cents-difference">
+    Measure pitch differences in cents.
+  </Card>
+</CardGroup>
+
+export const MidiToNoteName = () => {
+  const [midi, setMidi] = useState(60);
+  const [ref, setRef] = useState(440);
+  const [result, setResult] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const oscRef = useRef(null);
+  const gainRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+  const compute = (m, r) => {
+    if (m === "" || r === "" || Number(r) <= 0) return null;
+    const n = Math.max(0, Math.min(127, Math.round(Number(m))));
+    const name = noteNames[((n % 12) + 12) % 12];
+    const octave = Math.floor((n - 12) / 12);
+    const freq = r * Math.pow(2, (n - 69) / 12);
+    return { noteName: name, octave, freq };
+  };
+
+  const playTone = () => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    if (oscRef.current) {
+      try { oscRef.current.stop(); } catch (e) {}
+    }
+    const f = result ? result.freq : 261.63;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    oscRef.current = osc;
+    gainRef.current = gain;
+    setPlaying(true);
+  };
+
+  const stopTone = () => {
+    if (oscRef.current && gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      try { oscRef.current.stop(now + 0.12); } catch (e) {}
+    }
+    oscRef.current = null;
+    gainRef.current = null;
+    setPlaying(false);
+  };
+
+  useEffect(() => {
+    setResult(compute(midi, ref));
+  }, [midi, ref]);
+
+  useEffect(() => {
+    return () => {
+      if (oscRef.current) {
+        try { oscRef.current.stop(); } catch (e) {}
+      }
+      if (ctxRef.current) {
+        try { ctxRef.current.close(); } catch (e) {}
+      }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        MIDI note number
+        <input
+          type="number"
+          min={0}
+          max={127}
+          step={1}
+          value={midi}
+          onChange={(e) => setMidi(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Reference A4 (Hz)
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={ref}
+          onChange={(e) => setRef(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setResult(compute(Number(midi), Number(ref)))}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Calculate
+        </button>
+        <button
+          type="button"
+          onClick={playTone}
+          disabled={playing}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: playing ? "rgba(127,127,127,.12)" : "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: playing ? "not-allowed" : "pointer" }}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          onClick={stopTone}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      {result && (
+        <div style={{ fontSize: 18, fontWeight: 700, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <span>Note:</span>
+          <span>{result.noteName}{result.octave}</span>
+          <span style={{ fontWeight: 400, opacity: 0.8 }}>{result.freq.toFixed(2)} Hz</span>
+        </div>
+      )}
+    </div>
+  );
+};

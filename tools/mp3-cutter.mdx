@@ -15,22 +15,30 @@ keywords:
 
 An MP3 cutter lets you select a start and end point in an audio file and save only that portion. It is useful for making ringtones, removing unwanted sections, and extracting highlights from longer recordings.
 
-<Card title="Open MP3 Cutter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/mp3-cutter.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<Mp3Cutter />
 
 ## How to use
 
 <Steps>
   <Step title="Upload your MP3 file">
+    Click **Choose file** and select any audio file.
   </Step>
   <Step title="Set the start and end times">
+    Use the sliders to pick the segment you want to keep.
   </Step>
   <Step title="Preview the selection">
+    Click **Play preview** to hear the trimmed segment.
   </Step>
   <Step title="Download the trimmed audio">
+    Choose WAV or MP3 and click download.
   </Step>
 </Steps>
+
+<Card title="Open MP3 Cutter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/mp3-cutter.html">
+  Use the full tool on the FASTSONG website.
+</Card>
 
 ## Use cases
 
@@ -76,3 +84,233 @@ An MP3 cutter lets you select a start and end point in an audio file and save on
   <Card title="MP3 Converter" icon="file-audio" href="/tools/mp3-converter">
   </Card>
 </CardGroup>
+
+export const Mp3Cutter = () => {
+  const [status, setStatus] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [duration, setDuration] = useState(0);
+  const [startTime, setStartTime] = useState(0);
+  const [endTime, setEndTime] = useState(0);
+  const [lameLoaded, setLameLoaded] = useState(false);
+  const [exportFormat, setExportFormat] = useState("wav");
+  const audioBufferRef = useRef(null);
+  const sourceRef = useRef(null);
+  const ctxRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.lamejs) {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js";
+      script.onload = () => setLameLoaded(true);
+      script.onerror = () => setStatus("Failed to load MP3 encoder.");
+      document.head.appendChild(script);
+    } else if (typeof window !== "undefined" && window.lamejs) {
+      setLameLoaded(true);
+    }
+  }, []);
+
+  const handleFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setFileName(file.name);
+    setStatus("Decoding...");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctxRef.current = ctx;
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+      audioBufferRef.current = audioBuffer;
+      setDuration(audioBuffer.duration);
+      setStartTime(0);
+      setEndTime(Math.min(30, audioBuffer.duration));
+      setStatus("Loaded: " + audioBuffer.duration.toFixed(2) + "s");
+    } catch (err) {
+      setStatus("Error decoding file.");
+    }
+  };
+
+  const getSegmentBuffer = () => {
+    const src = audioBufferRef.current;
+    if (!src) return null;
+    const sr = src.sampleRate;
+    const ch = src.numberOfChannels;
+    const startSample = Math.max(0, Math.floor(startTime * sr));
+    const endSample = Math.min(src.length, Math.floor(endTime * sr));
+    const len = Math.max(1, endSample - startSample);
+    const offline = new OfflineAudioContext(ch, len, sr);
+    const bufSource = offline.createBufferSource();
+    const slice = offline.createBuffer(ch, len, sr);
+    for (let c = 0; c < ch; c++) {
+      slice.copyToChannel(src.getChannelData(c).subarray(startSample, endSample), c);
+    }
+    bufSource.buffer = slice;
+    bufSource.connect(offline.destination);
+    bufSource.start();
+    return offline.startRendering();
+  };
+
+  const preview = async () => {
+    const rendered = await getSegmentBuffer();
+    if (!rendered || !ctxRef.current) return;
+    const src = ctxRef.current.createBufferSource();
+    src.buffer = rendered;
+    src.connect(ctxRef.current.destination);
+    src.start();
+  };
+
+  const encodeWav = (buffer) => {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataLength = buffer.length * blockAlign;
+    const arrayBuffer = new ArrayBuffer(44 + dataLength);
+    const view = new DataView(arrayBuffer);
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataLength, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, dataLength, true);
+    for (let i = 0; i < buffer.length; i++) {
+      for (let channel = 0; channel < numChannels; channel++) {
+        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+        const s = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(44 + i * blockAlign + channel * bytesPerSample, s, true);
+      }
+    }
+    return new Blob([arrayBuffer], { type: "audio/wav" });
+  };
+
+  const download = async () => {
+    const rendered = await getSegmentBuffer();
+    if (!rendered) return;
+    if (exportFormat === "wav") {
+      const blob = encodeWav(rendered);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (fileName.replace(/\.[^.]+$/, "") || "cut") + ".wav";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("Downloaded WAV.");
+    } else if (exportFormat === "mp3" && lameLoaded && window.lamejs) {
+      try {
+        const channels = rendered.numberOfChannels;
+        const sampleRate = rendered.sampleRate;
+        const left = rendered.getChannelData(0);
+        const right = channels > 1 ? rendered.getChannelData(1) : left;
+        const samples = new Int16Array(left.length);
+        for (let i = 0; i < left.length; i++) {
+          const l = Math.max(-1, Math.min(1, left[i]));
+          const r = Math.max(-1, Math.min(1, right[i]));
+          samples[i] = ((l + r) / 2) * 0x7FFF;
+        }
+        const mp3encoder = new window.lamejs.Mp3Encoder(1, sampleRate, 192);
+        const blockSize = 1152;
+        const mp3Data = [];
+        for (let i = 0; i < samples.length; i += blockSize) {
+          const block = samples.subarray(i, i + blockSize);
+          const mp3buf = mp3encoder.encodeBuffer(block);
+          if (mp3buf.length > 0) mp3Data.push(mp3buf);
+        }
+        const endBuf = mp3encoder.flush();
+        if (endBuf.length > 0) mp3Data.push(endBuf);
+        const blob = new Blob(mp3Data, { type: "audio/mp3" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = (fileName.replace(/\.[^.]+$/, "") || "cut") + ".mp3";
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus("Downloaded MP3.");
+      } catch (err) {
+        setStatus("MP3 encoding failed.");
+      }
+    } else {
+      setStatus("MP3 encoder not ready.");
+    }
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio file
+        <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {status && <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>}
+      {duration > 0 && (
+        <>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            Start: {startTime.toFixed(2)}s
+            <input
+              type="range"
+              min={0}
+              max={Math.max(0, duration - 0.1)}
+              step={0.01}
+              value={startTime}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setStartTime(v);
+                if (endTime <= v) setEndTime(Math.min(v + 1, duration));
+              }}
+              style={{ width: "100%" }}
+            />
+          </label>
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            End: {endTime.toFixed(2)}s
+            <input
+              type="range"
+              min={0.1}
+              max={duration}
+              step={0.01}
+              value={endTime}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setEndTime(v);
+                if (startTime >= v) setStartTime(Math.max(0, v - 1));
+              }}
+              style={{ width: "100%" }}
+            />
+          </label>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={preview}
+              style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+            >
+              Play preview
+            </button>
+            <select
+              value={exportFormat}
+              onChange={(e) => setExportFormat(e.target.value)}
+              style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+            >
+              <option value="wav">WAV</option>
+              <option value="mp3">MP3</option>
+            </select>
+            <button
+              type="button"
+              onClick={download}
+              style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+            >
+              Download
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

@@ -7,15 +7,20 @@ keywords:
   - "money converter"
   - "online currency tool"
   - "forex calculator"
+sidebarTitle: "Currency converter"
 ---
 
 {/* repo sync */}
 
 The FASTSONG currency converter helps you quickly translate amounts between major world currencies. Whether you are budgeting for gear, comparing international pricing, or planning travel, enter an amount and pick the currencies you need.
 
-<Card title="Open currency converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/currency-converter.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<CurrencyConverter />
+
+<Note>
+  This widget uses manually entered exchange rates. For actual transactions, check the current rate with your bank or an official source.
+</Note>
 
 ## How to use
 
@@ -23,11 +28,14 @@ The FASTSONG currency converter helps you quickly translate amounts between majo
   <Step title="Enter an amount">
     Type the monetary value you want to convert in the source amount field.
   </Step>
-  <Step title="Choose currencies">
-    Select the source currency and the target currency from the dropdown lists.
+  <Step title="Enter the exchange rate">
+    Input the current rate from a reliable source (for example, 1 USD = 0.92 EUR).
+  </Step>
+  <Step title="Swap if needed">
+    Use the swap button to reverse source and target currencies instantly.
   </Step>
   <Step title="View the result">
-    The tool shows the converted amount based on current exchange data. Results are estimates and may differ from exact bank rates.
+    The widget shows the converted amount. Results are estimates and may differ from exact bank rates.
   </Step>
 </Steps>
 
@@ -48,7 +56,7 @@ The FASTSONG currency converter helps you quickly translate amounts between majo
 
 <AccordionGroup>
   <Accordion title="Are the exchange rates live?">
-    The tool uses current data sources, but rates are estimates. For large transactions, verify with your bank or exchange service.
+    The widget uses rates you enter manually. For live data, use the full tool on the FASTSONG website or a financial data provider.
   </Accordion>
 
   <Accordion title="Which currencies are supported?">
@@ -79,3 +87,91 @@ The FASTSONG currency converter helps you quickly translate amounts between majo
     Compare times across international locations.
   </Card>
 </CardGroup>
+
+<Card title="Open currency converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/currency-converter.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const CurrencyConverter = () => {
+  const [amount, setAmount] = useState(100);
+  const [rate, setRate] = useState(0.92);
+  const [from, setFrom] = useState("USD");
+  const [to, setTo] = useState("EUR");
+
+  const result = (amount * rate).toFixed(2);
+
+  const swap = () => {
+    setFrom(to);
+    setTo(from);
+    setRate(rate === 0 ? 0 : Number((1 / rate).toFixed(6)));
+  };
+
+  const currencies = ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "CNY", "INR", "IDR", "SGD", "MYR", "THB", "KRW", "MXN", "BRL", "NZD", "AED"];
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Amount
+        <input
+          type="number"
+          min={0}
+          step={0.01}
+          value={amount}
+          onChange={(e) => setAmount(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 120 }}>
+          From
+          <select
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+          >
+            {currencies.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <div style={{ display: "flex", alignItems: "flex-end" }}>
+          <button
+            type="button"
+            onClick={swap}
+            style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "transparent", color: "inherit", font: "inherit", cursor: "pointer" }}
+            aria-label="Swap currencies"
+          >
+            &#8644;
+          </button>
+        </div>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 120 }}>
+          To
+          <select
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+          >
+            {currencies.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Exchange rate (1 {from} = ? {to})
+        <input
+          type="number"
+          min={0}
+          step={0.0001}
+          value={rate}
+          onChange={(e) => setRate(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", padding: 14, textAlign: "center", background: "rgba(127,127,127,.06)" }}>
+        <div style={{ fontSize: 13, opacity: 0.7 }}>{amount.toFixed(2)} {from} =</div>
+        <div style={{ fontSize: 32, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{result} {to}</div>
+      </div>
+    </div>
+  );
+};

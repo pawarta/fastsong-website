@@ -1,0 +1,118 @@
+---
+title: "Delay Time Calculator"
+sidebarTitle: "Delay Time"
+description: "Calculate delay times in milliseconds synced to a given BPM for quarter, eighth, dotted, and triplet notes."
+keywords:
+  - "delay time"
+  - "BPM"
+  - "synced delay"
+  - "music calculator"
+  - "effects tool"
+---
+
+{/* repo sync */}
+
+Sync a delay effect to your song tempo. Enter the BPM and get delay times for quarter notes, eighth notes, dotted eighths, and eighth-note triplets in milliseconds.
+
+## Try it
+
+<DelayTime />
+
+<Card title="Open Delay Time Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/delay-time">
+  Use the full version with additional features.
+</Card>
+
+## Formula
+
+```text
+1/4 note        = 60000 / BPM ms
+1/8 note        = 30000 / BPM ms
+dotted 1/8      = 45000 / BPM ms
+1/8 triplet     = 20000 / BPM ms
+```
+
+## How to use
+
+<Steps>
+  <Step title="Enter BPM">
+    Type the tempo of your track in beats per minute.
+  </Step>
+  <Step title="Read the delay times">
+    The calculator shows four common synced values automatically.
+  </Step>
+  <Step title="Set your delay plugin">
+    Copy the desired value into your delay effect in your DAW.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Which delay value should I use?">
+    Quarter notes give a roomy slap-back, eighth notes create a tighter rhythm, dotted eighths add a bouncy feel, and triplets create a rolling effect.
+  </Accordion>
+
+  <Accordion title="Why are the times in milliseconds?">
+    Most delay plugins accept milliseconds as a direct input for precise tempo syncing.
+  </Accordion>
+
+  <Accordion title="Can I get other subdivisions?">
+    Halve or double any shown value to move to the next subdivision.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Tempo Delay Calculator" icon="gauge-high" href="/tools/tempo-delay-calculator">
+    Advanced BPM to delay conversion.
+  </Card>
+
+  <Card title="Bar Length Calculator" icon="ruler" href="/tools/bar-length">
+    Calculate how long one bar lasts.
+  </Card>
+
+  <Card title="LFO Rate Calculator" icon="wave-square" href="/tools/lfo-rate">
+    Sync an LFO to tempo.
+  </Card>
+
+  <Card title="Metronome" icon="timer" href="/tools/metronome">
+    Practice with a steady click track.
+  </Card>
+</CardGroup>
+
+export const DelayTime = () => {
+  const [bpm, setBpm] = useState(120);
+  const q = 60000 / bpm;
+  const e = 30000 / bpm;
+  const dotted = 45000 / bpm;
+  const triplet = 20000 / bpm;
+
+  const row = (label, val) => (
+    <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid rgba(127,127,127,.15)" }}>
+      <span style={{ fontSize: 14 }}>{label}</span>
+      <span style={{ fontSize: 16, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{val.toFixed(1)} ms</span>
+    </div>
+  );
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12, maxWidth: 480 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        BPM
+        <input
+          type="number"
+          min={1}
+          value={bpm}
+          onChange={(e) => setBpm(Number(e.target.value))}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div>
+        {row("1/4 note", q)}
+        {row("1/8 note", e)}
+        {row("Dotted 1/8", dotted)}
+        {row("1/8 triplet", triplet)}
+      </div>
+    </div>
+  );
+};

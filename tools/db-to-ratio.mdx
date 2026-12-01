@@ -1,0 +1,225 @@
+---
+title: "Decibels to Ratio"
+sidebarTitle: "dB to Ratio"
+description: "Convert decibels to amplitude and power ratios, and convert ratios back to decibels."
+keywords:
+  - "dB to ratio"
+  - "amplitude ratio"
+  - "power ratio"
+  - "decibel calculator"
+  - "audio conversion"
+---
+
+{/* repo sync */}
+
+Convert decibels to linear ratios and back. Use amplitude ratio for voltage, sound pressure, and current. Use power ratio for watts and intensity. These conversions are essential for understanding gain stages, attenuation, and SPL changes.
+
+## Try it
+
+<DbToRatio />
+
+<Card title="Open Decibels to Ratio on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/db-to-ratio">
+</Card>
+
+## Formula
+
+- **Amplitude ratio** (voltage, pressure, current): ratio = 10^(dB / 20)
+- **Power ratio** (watts, intensity): ratio = 10^(dB / 10)
+- **dB from ratio**: dB = 20 × log₁₀(ratio) for amplitude, 10 × log₁₀(ratio) for power
+
+## How to use
+
+<Steps>
+  <Step title="Enter a decibel value">
+    Type any dB value, positive or negative.
+  </Step>
+  <Step title="Read the ratios">
+    The amplitude and power ratios update instantly.
+  </Step>
+  <Step title="Try ratio to dB">
+    Switch to the ratio input to convert the other direction.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="When do I use amplitude ratio vs power ratio?">
+    Use amplitude ratio for voltage, sound pressure level, and current. Use power ratio for watts, acoustic intensity, and energy.
+  </Accordion>
+
+  <Accordion title="What does +6 dB mean in amplitude and power?">
+    +6 dB is about 2× the amplitude and about 4× the power. The rule of thumb: +20 dB = 10× amplitude = 100× power.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Add Decibel Levels" icon="plus" href="/tools/add-db">
+    Sum multiple decibel levels together.
+  </Card>
+
+  <Card title="Compressor Output" icon="sliders" href="/tools/compressor-output">
+    Find output level given input over threshold and ratio.
+  </Card>
+
+  <Card title="SPL Distance" icon="bullseye" href="/tools/spl-distance">
+    Estimate sound level drop over distance.
+  </Card>
+
+  <Card title="EQ Bandwidth" icon="gauge-high" href="/tools/eq-bandwidth">
+    Convert Q to bandwidth in Hz.
+  </Card>
+</CardGroup>
+
+export const DbToRatio = () => {
+  const [mode, setMode] = useState("db");
+  const [db, setDb] = useState(6);
+  const [ratio, setRatio] = useState(2);
+
+  const amplitudeRatio = mode === "db" ? Math.pow(10, db / 20) : ratio;
+  const powerRatio = mode === "db" ? Math.pow(10, db / 10) : Math.pow(ratio, 2);
+  const computedDb = mode === "ratio" ? 20 * Math.log10(ratio) : db;
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          onClick={() => setMode("db")}
+          style={{
+            padding: "6px 12px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: mode === "db" ? "#0d6efd" : "transparent",
+            color: mode === "db" ? "#fff" : "inherit",
+            font: "inherit",
+            cursor: "pointer",
+          }}
+        >
+          dB to ratio
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode("ratio")}
+          style={{
+            padding: "6px 12px",
+            borderRadius: 8,
+            border: "1px solid rgba(127,127,127,.35)",
+            background: mode === "ratio" ? "#0d6efd" : "transparent",
+            color: mode === "ratio" ? "#fff" : "inherit",
+            font: "inherit",
+            cursor: "pointer",
+          }}
+        >
+          Ratio to dB
+        </button>
+      </div>
+
+      {mode === "db" ? (
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Decibels (dB)
+          <input
+            type="number"
+            step={0.1}
+            value={db}
+            onChange={(e) => setDb(parseFloat(e.target.value) || 0)}
+            style={{
+              font: "inherit",
+              color: "inherit",
+              background: "transparent",
+              border: "1px solid rgba(127,127,127,.35)",
+              borderRadius: 8,
+              padding: 8,
+            }}
+          />
+        </label>
+      ) : (
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Amplitude ratio
+          <input
+            type="number"
+            step={0.1}
+            min={0.001}
+            value={ratio}
+            onChange={(e) => setRatio(parseFloat(e.target.value) || 0)}
+            style={{
+              font: "inherit",
+              color: "inherit",
+              background: "transparent",
+              border: "1px solid rgba(127,127,127,.35)",
+              borderRadius: 8,
+              padding: 8,
+            }}
+          />
+        </label>
+      )}
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 12,
+          marginTop: 4,
+        }}
+      >
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            Amplitude ratio
+          </div>
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {amplitudeRatio.toFixed(4)}
+          </div>
+        </div>
+        <div
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+            Power ratio
+          </div>
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {powerRatio.toFixed(4)}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 13, opacity: 0.75 }}>
+        {mode === "db"
+          ? `dB = ${db} | Amplitude: 10^(${db}/20) = ${amplitudeRatio.toFixed(4)}`
+          : `Ratio = ${ratio} | dB = 20 log₁₀(${ratio}) = ${computedDb.toFixed(2)} dB`}
+      </div>
+    </div>
+  );
+};

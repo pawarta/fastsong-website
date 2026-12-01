@@ -10,27 +10,28 @@ keywords:
   - "address postal code"
   - "online postal code"
   - "worldwide postcode"
+sidebarTitle: "Postal Code Finder"
 ---
 
 {/* repo sync */}
 
 The postal code finder helps you look up postal codes, ZIP codes, and area codes for locations around the world. You can search by city name, street address, or country to find the correct code for mailing, shipping, and address verification purposes.
 
-<Card title="Open Postal Code Finder" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/postal-code-finder.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<PostalCodeHelper />
 
 ## How to use
 
 <Steps>
-  <Step title="Enter a location">
-    Type a city name, address, or region into the search field. Some tools also allow reverse lookup by entering a postal code.
+  <Step title="Select a country">
+    Choose the country from the dropdown list.
   </Step>
-  <Step title="Select from suggestions">
-    Choose the correct match from the dropdown or results list to ensure accuracy.
+  <Step title="Enter a postal code or location">
+    Type a city name, address, or region into the search field. For Indonesia, enter a 5-digit postal code to validate.
   </Step>
-  <Step title="Copy the code">
-    Copy the postal code to your clipboard for use on envelopes, shipping labels, or online forms.
+  <Step title="Use lookup links">
+    Follow the links to official postal services or Wikipedia for detailed lookup.
   </Step>
 </Steps>
 
@@ -93,3 +94,75 @@ The postal code finder helps you look up postal codes, ZIP codes, and area codes
     Convert amounts between global currencies using live rates.
   </Card>
 </CardGroup>
+
+<Card title="Open Postal Code Finder" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/postal-code-finder.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const PostalCodeHelper = () => {
+  const [country, setCountry] = useState("Indonesia");
+  const [code, setCode] = useState("");
+  const [valid, setValid] = useState(null);
+
+  const countries = [
+    { name: "Indonesia", format: "5 digits", regex: /^\d{5}$/, example: "10110", links: [{ label: "Pos Indonesia", url: "https://www.posindonesia.co.id/id/tracking" }] },
+    { name: "United States", format: "5 digits or ZIP+4", regex: /^\d{5}(-\d{4})?$/, example: "10001", links: [{ label: "USPS", url: "https://tools.usps.com/go/ZipLookupAction_input" }] },
+    { name: "United Kingdom", format: "Alphanumeric", regex: /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i, example: "SW1A 1AA", links: [{ label: "Royal Mail", url: "https://www.royalmail.com/find-a-postcode" }] },
+    { name: "Germany", format: "5 digits", regex: /^\d{5}$/, example: "10115", links: [{ label: "Deutsche Post", url: "https://www.dhl.de/en/privatkunden/pakete-empfangen/adressdaten-herausfinden.html" }] },
+    { name: "France", format: "5 digits", regex: /^\d{5}$/, example: "75001", links: [{ label: "La Poste", url: "https://www.laposte.fr/colissimo/conseils/pratique/codes-postaux" }] },
+    { name: "Japan", format: "7 digits (or 3-4)", regex: /^\d{3}-?\d{4}$/, example: "100-0001", links: [{ label: "Japan Post", url: "https://www.post.japanpost.jp/zipcode/" }] },
+    { name: "India", format: "6 digits", regex: /^\d{6}$/, example: "110001", links: [{ label: "India Post", url: "https://www.indiapost.gov.in/VAS/Pages/FindPinCode.aspx" }] },
+    { name: "Australia", format: "4 digits", regex: /^\d{4}$/, example: "2000", links: [{ label: "AusPost", url: "https://auspost.com.au/postcode" }] },
+    { name: "Brazil", format: "8 digits (5-3)", regex: /^\d{5}-?\d{3}$/, example: "01001-000", links: [{ label: "Correios", url: "https://buscacepinter.correios.com.br/app/endereco/index.php" }] },
+    { name: "Canada", format: "A1A 1A1", regex: /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\s?\d[ABCEGHJ-NPRSTV-Z]\d$/i, example: "K1A 0B1", links: [{ label: "Canada Post", url: "https://www.canadapost-postescanada.ca/cpc/en/tools/find-a-postal-code.page" }] },
+  ];
+
+  const selected = countries.find((c) => c.name === country) || countries[0];
+
+  const validate = (value) => {
+    if (!value) {
+      setValid(null);
+      return;
+    }
+    setValid(selected.regex.test(value));
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Country
+        <select value={country} onChange={(e) => { setCountry(e.target.value); setCode(""); setValid(null); }} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}>
+          {countries.map((c) => (
+            <option key={c.name} value={c.name}>{c.name}</option>
+          ))}
+        </select>
+      </label>
+      <div style={{ fontSize: 13, opacity: 0.8 }}>
+        Format: {selected.format}. Example: {selected.example}
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Postal code
+        <input
+          type="text"
+          value={code}
+          onChange={(e) => { setCode(e.target.value); validate(e.target.value); }}
+          placeholder={selected.example}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      {valid === true && <div style={{ fontSize: 14, color: "#198754" }}>Valid {selected.name} postal code format.</div>}
+      {valid === false && <div style={{ fontSize: 14, color: "#dc3545" }}>Invalid format for {selected.name}.</div>}
+      <div style={{ display: "grid", gap: 6 }}>
+        <div style={{ fontSize: 13, opacity: 0.8 }}>Official lookup:</div>
+        {selected.links.map((link) => (
+          <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" style={{ color: "#0d6efd", fontSize: 14, textDecoration: "none" }}>
+            {link.label} &#8599;
+          </a>
+        ))}
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.7 }}>
+        Live postal code lookup runs on the FASTSONG website. Use the link above for the full search tool.
+      </div>
+    </div>
+  );
+};

@@ -15,22 +15,29 @@ keywords:
 
 An audio joiner merges several audio clips into a single file. It is useful for creating playlists as one track, stitching podcast segments, assembling song chapters, or combining field recordings.
 
-<Card title="Open Audio Joiner" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/audio-joiner.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<AudioJoiner />
 
 ## How to use
 
 <Steps>
   <Step title="Upload your audio clips">
+    Click **Choose files** and select multiple audio files.
   </Step>
   <Step title="Arrange the order">
+    Files are joined in the order selected.
   </Step>
   <Step title="Set output format and quality">
+    Export as WAV (browser) or use the FASTSONG server tool for more options.
   </Step>
   <Step title="Download the merged file">
   </Step>
 </Steps>
+
+<Card title="Open Audio Joiner" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/audio-joiner.html">
+  Use the full tool on the FASTSONG website.
+</Card>
 
 ## Use cases
 
@@ -76,3 +83,126 @@ An audio joiner merges several audio clips into a single file. It is useful for 
   <Card title="Audio Normalizer" icon="waveform-lines" href="/tools/audio-normalizer">
   </Card>
 </CardGroup>
+
+export const AudioJoiner = () => {
+  const [status, setStatus] = useState("");
+  const [files, setFiles] = useState([]);
+
+  const handleFiles = async (e) => {
+    const incoming = Array.from(e.target.files || []);
+    if (incoming.length === 0) return;
+    setStatus("Decoding " + incoming.length + " file(s)...");
+    const decoded = [];
+    for (const file of incoming) {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+        decoded.push({ name: file.name, buffer: audioBuffer });
+      } catch (err) {
+        decoded.push({ name: file.name, error: true });
+      }
+    }
+    const valid = decoded.filter((f) => !f.error);
+    setFiles(valid);
+    setStatus(valid.length + " file(s) loaded. Total duration: " + valid.reduce((s, f) => s + f.buffer.duration, 0).toFixed(2) + "s");
+  };
+
+  const encodeWav = (buffer) => {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataLength = buffer.length * blockAlign;
+    const arrayBuffer = new ArrayBuffer(44 + dataLength);
+    const view = new DataView(arrayBuffer);
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataLength, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, dataLength, true);
+    for (let i = 0; i < buffer.length; i++) {
+      for (let channel = 0; channel < numChannels; channel++) {
+        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+        const s = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(44 + i * blockAlign + channel * bytesPerSample, s, true);
+      }
+    }
+    return new Blob([arrayBuffer], { type: "audio/wav" });
+  };
+
+  const concatenate = () => {
+    if (files.length === 0) return;
+    const targetRate = files[0].buffer.sampleRate;
+    const targetChannels = files[0].buffer.numberOfChannels;
+    let totalLength = 0;
+    for (const f of files) {
+      totalLength += f.buffer.length;
+    }
+    const output = new AudioContext().createBuffer(targetChannels, totalLength, targetRate);
+    let offset = 0;
+    for (const f of files) {
+      for (let c = 0; c < Math.min(targetChannels, f.buffer.numberOfChannels); c++) {
+        output.getChannelData(c).set(f.buffer.getChannelData(c), offset);
+      }
+      offset += f.buffer.length;
+    }
+    const blob = encodeWav(output);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "joined.wav";
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus("Downloaded joined.wav.");
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio files
+        <input type="file" accept="audio/*" multiple onChange={handleFiles} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {status && <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>}
+      {files.length > 0 && (
+        <ol style={{ fontSize: 13, margin: 0, paddingLeft: 16 }}>
+          {files.map((f, i) => (
+            <li key={i}>{f.name} ({f.buffer.duration.toFixed(2)}s)</li>
+          ))}
+        </ol>
+      )}
+      <button
+        type="button"
+        onClick={concatenate}
+        disabled={files.length === 0}
+        style={{
+          padding: "10px 18px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.35)",
+          background: files.length > 0 ? "#0d6efd" : "rgba(127,127,127,.12)",
+          color: files.length > 0 ? "#fff" : "inherit",
+          font: "inherit",
+          cursor: files.length > 0 ? "pointer" : "not-allowed",
+        }}
+      >
+        Download joined WAV
+      </button>
+      <div style={{ fontSize: 12, opacity: 0.7 }}>
+        Files are concatenated in the upload order. For best results use files with the same sample rate.
+      </div>
+    </div>
+  );
+};

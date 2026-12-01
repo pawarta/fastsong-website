@@ -15,6 +15,10 @@ keywords:
 
 The FASTSONG Playlist Analyzer gives you data-driven insights into any playlist. Upload a playlist or paste a link to see visual breakdowns of tempo, key, energy, mood, and duration. This helps DJs, curators, and listeners understand the overall character of a collection and identify gaps or imbalances.
 
+## Try it
+
+<PlaylistAnalyzer />
+
 ## How to use
 
 <Steps>
@@ -87,3 +91,95 @@ The FASTSONG Playlist Analyzer gives you data-driven insights into any playlist.
 <Card title="Open Playlist Analyzer" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/playlist-analyzer.html">
   Use the full tool on the FASTSONG website.
 </Card>
+
+export const PlaylistAnalyzer = () => {
+  const [input, setInput] = useState("");
+  const [parsed, setParsed] = useState([]);
+
+  const durationToSeconds = (str) => {
+    const parts = str.trim().split(":").map(Number);
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return 0;
+  };
+
+  const secondsToMmss = (s) => {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return m + ":" + String(sec).padStart(2, "0");
+  };
+
+  const analyze = () => {
+    const lines = input.split("\n").filter((l) => l.trim());
+    const tracks = [];
+    lines.forEach((line) => {
+      // Accept lines like: Artist - Title - 3:45 - 120
+      const m = line.match(/^(.+?)\s+-\s+(.+?)\s+-\s+(\d+:\d+)\s*(?:-\s*(\d+))?$/);
+      if (m) {
+        tracks.push({ artist: m[1].trim(), title: m[2].trim(), duration: durationToSeconds(m[3]), bpm: m[4] ? Number(m[4]) : null });
+      }
+    });
+    setParsed(tracks);
+  };
+
+  const totalSec = parsed.reduce((s, t) => s + t.duration, 0);
+  const avgSec = parsed.length ? totalSec / parsed.length : 0;
+  const bpms = parsed.map((t) => t.bpm).filter(Boolean);
+  const avgBpm = bpms.length ? Math.round(bpms.reduce((a, b) => a + b, 0) / bpms.length) : null;
+  const minBpm = bpms.length ? Math.min(...bpms) : null;
+  const maxBpm = bpms.length ? Math.max(...bpms) : null;
+  const artistCounts = {};
+  parsed.forEach((t) => { artistCounts[t.artist] = (artistCounts[t.artist] || 0) + 1; });
+  const topArtists = Object.entries(artistCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Playlist lines
+        <textarea
+          rows={6}
+          placeholder="Artist - Title - mm:ss - BPM"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button type="button" onClick={analyze} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>Analyze</button>
+        <button type="button" onClick={() => { setInput(""); setParsed([]); }} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>Clear</button>
+      </div>
+      {parsed.length > 0 && (
+        <div style={{ display: "grid", gap: 8 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <div style={{ padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", minWidth: 120 }}>
+              <div style={{ fontSize: 12, opacity: 0.6 }}>Tracks</div>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>{parsed.length}</div>
+            </div>
+            <div style={{ padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", minWidth: 120 }}>
+              <div style={{ fontSize: 12, opacity: 0.6 }}>Total</div>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>{secondsToMmss(totalSec)}</div>
+            </div>
+            <div style={{ padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", minWidth: 120 }}>
+              <div style={{ fontSize: 12, opacity: 0.6 }}>Avg length</div>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>{secondsToMmss(avgSec)}</div>
+            </div>
+            {avgBpm !== null && (
+              <div style={{ padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", minWidth: 120 }}>
+                <div style={{ fontSize: 12, opacity: 0.6 }}>BPM range</div>
+                <div style={{ fontSize: 20, fontWeight: 700 }}>{minBpm}-{maxBpm}</div>
+              </div>
+            )}
+          </div>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>Top artists</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {topArtists.map(([name, count]) => (
+              <div key={name} style={{ padding: "4px 8px", borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", fontSize: 12 }}>
+                {name} ({count})
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

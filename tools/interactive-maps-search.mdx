@@ -10,27 +10,28 @@ keywords:
   - "address lookup map"
   - "browser map tool"
   - "location search"
+sidebarTitle: "Interactive Maps Search"
 ---
 
 {/* repo sync */}
 
 The interactive maps search tool lets you explore the world from your browser. You can search for addresses, landmarks, and businesses, view satellite and street maps, and get directions between two points without installing a dedicated map application.
 
-<Card title="Open Interactive Maps Search" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/interactive-maps-search.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<MapSearch />
 
 ## How to use
 
 <Steps>
-  <Step title="Enter a location">
-    Type an address, city, landmark, or business name into the search bar.
+  <Step title="Enter a location or coordinates">
+    Type a place name, address, or latitude and longitude into the fields.
+  </Step>
+  <Step title="Adjust zoom">
+    Use the zoom slider to control how close the map view is.
   </Step>
   <Step title="Explore the map">
-    Pan, zoom, and switch between map types such as road, satellite, or terrain views.
-  </Step>
-  <Step title="Get directions (if available)">
-    Enter a starting point and destination to see a suggested route, distance, and estimated travel time.
+    Pan and zoom in the embedded OpenStreetMap view. Click "Open in OpenStreetMap" for full interactivity.
   </Step>
 </Steps>
 
@@ -93,3 +94,68 @@ The interactive maps search tool lets you explore the world from your browser. Y
     Convert prices when planning international trips.
   </Card>
 </CardGroup>
+
+<Card title="Open Interactive Maps Search" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/interactive-maps-search.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const MapSearch = () => {
+  const [lat, setLat] = useState(51.505);
+  const [lon, setLon] = useState(-0.09);
+  const [zoom, setZoom] = useState(15);
+  const [query, setQuery] = useState("London");
+
+  const halfDelta = 0.005 * (20 / zoom);
+  const bbox = `${lon - halfDelta},${lat - halfDelta},${lon + halfDelta},${lat + halfDelta}`;
+  const iframeSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat},${lon}`;
+  const osmLink = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${zoom}/${lat}/${lon}`;
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Place name
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="e.g. Eiffel Tower"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 120 }}>
+          Latitude
+          <input
+            type="number"
+            step={0.001}
+            value={lat}
+            onChange={(e) => setLat(Number(e.target.value))}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+          />
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 120 }}>
+          Longitude
+          <input
+            type="number"
+            step={0.001}
+            value={lon}
+            onChange={(e) => setLon(Number(e.target.value))}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+          />
+        </label>
+      </div>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Zoom: {zoom}
+        <input type="range" min={3} max={19} step={1} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} style={{ width: "100%" }} />
+      </label>
+      <iframe
+        src={iframeSrc}
+        style={{ width: "100%", height: 320, border: "1px solid rgba(127,127,127,.25)", borderRadius: 8 }}
+        title="OpenStreetMap"
+      />
+      <a href={osmLink} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", textAlign: "center", textDecoration: "none" }}>
+        Open in OpenStreetMap
+      </a>
+    </div>
+  );
+};

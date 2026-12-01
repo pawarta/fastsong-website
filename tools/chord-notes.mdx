@@ -1,0 +1,218 @@
+---
+title: "Chord Notes Finder"
+sidebarTitle: "Chord Notes"
+description: "Find the notes that make up major and minor chords from any root. Useful for songwriting, theory study, and learning chord construction."
+keywords:
+  - "chord notes"
+  - "chord finder"
+  - "major chord"
+  - "minor chord"
+  - "music theory"
+  - "songwriting"
+---
+
+{/* repo sync */}
+
+The FASTSONG Chord Notes Finder lists the three notes that make up a major or minor triad from any starting root. Understanding chord construction helps with songwriting, improvisation, and reading chord charts.
+
+## Try it
+
+<ChordNotes />
+
+<Card title="Open Chord Notes Finder on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/chord-notes">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+A triad is built from a root and two stacked intervals:
+
+**Major chord:** root, major 3rd, perfect 5th<br />**Minor chord:** root, minor 3rd, perfect 5th
+
+In semitones from the root:
+
+- Major: 0, 4, 7
+- Minor: 0, 3, 7
+
+For example, C major = C, E, G. C minor = C, Eb, G.
+
+## How to use
+
+<Steps>
+  <Step title="Enter the root note">
+    Type a note name using sharps, such as C, C#, D, D#, E, F, F#, G, G#, A, A#, or B.
+  </Step>
+  <Step title="Choose the chord type">
+    Select major or minor from the dropdown.
+  </Step>
+  <Step title="Read the chord notes">
+    The three notes of the triad appear instantly.
+  </Step>
+  <Step title="Play the chord (optional)">
+    Click **Play chord** to hear the triad.
+  </Step>
+</Steps>
+
+## Tips
+
+<Tip>
+  Memorize the interval pattern: major = 4 then 3 semitones, minor = 3 then 4 semitones. This pattern repeats for every root.
+</Tip>
+
+- Major chords sound bright and resolved; minor chords sound darker and more introspective
+- The perfect 5th adds stability to both major and minor chords
+- Try transposing a chord you know to a new root using this tool
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does this tool only show major and minor chords?">
+    Major and minor triads are the foundation of most Western harmony. The full FASTSONG website expands this to include diminished, augmented, seventh, and extended chords.
+  </Accordion>
+
+  <Accordion title="Can I use flats instead of sharps?">
+    This widget accepts sharps for input. C# is enharmonically equivalent to Db, D# to Eb, and so on. Choose the spelling that matches your key.
+  </Accordion>
+
+  <Accordion title="What is the fifth called perfect?">
+    In traditional music theory, an interval of 7 semitones is called a perfect fifth. It is considered consonant and stable in both major and minor contexts.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Scale Finder" icon="music" href="/tools/scale-finder">
+    Find the notes of major and minor scales.
+  </Card>
+
+  <Card title="Key Transposer" icon="arrows-left-right" href="/tools/transpose-key">
+    Move chords and keys up or down by semitones.
+  </Card>
+
+  <Card title="Capo Key Finder" icon="guitar" href="/tools/capo-key">
+    Find the sounding key when using a capo.
+  </Card>
+
+  <Card title="Interval Trainer" icon="ear-listen" href="/tools/interval-trainer">
+    Train your ear to recognize intervals.
+  </Card>
+</CardGroup>
+
+export const ChordNotes = () => {
+  const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const [root, setRoot] = useState("C");
+  const [type, setType] = useState("maj");
+  const [playing, setPlaying] = useState(false);
+  const ctxRef = useRef(null);
+  const oscsRef = useRef([]);
+  const gainRef = useRef(null);
+
+  const notes = useMemo(() => {
+    const idx = noteNames.indexOf(root);
+    if (idx === -1) return [];
+    const intervals = type === "min" ? [0, 3, 7] : [0, 4, 7];
+    return intervals.map((n) => noteNames[(idx + n) % 12]);
+  }, [root, type]);
+
+  const playChord = () => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    stopChord();
+    const idx = noteNames.indexOf(root);
+    if (idx === -1) return;
+    const baseFreq = 261.63 * Math.pow(2, (idx - 0) / 12);
+    const intervals = type === "min" ? [0, 3, 7] : [0, 4, 7];
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.05);
+    gain.connect(ctx.destination);
+    gainRef.current = gain;
+    intervals.forEach((st) => {
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.value = baseFreq * Math.pow(2, st / 12);
+      osc.connect(gain);
+      osc.start();
+      oscsRef.current.push(osc);
+    });
+    setPlaying(true);
+  };
+
+  const stopChord = () => {
+    if (gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    }
+    setTimeout(() => {
+      oscsRef.current.forEach((osc) => { try { osc.stop(); } catch (e) {} });
+      oscsRef.current = [];
+      setPlaying(false);
+    }, 120);
+  };
+
+  useEffect(() => {
+    return () => {
+      oscsRef.current.forEach((osc) => { try { osc.stop(); } catch (e) {} });
+      if (ctxRef.current) { try { ctxRef.current.close(); } catch (e) {} }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Root note
+        <select
+          value={root}
+          onChange={(e) => setRoot(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "rgba(127,127,127,.08)", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        >
+          {noteNames.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </select>
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Chord type
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "rgba(127,127,127,.08)", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        >
+          <option value="maj">Major</option>
+          <option value="min">Minor</option>
+        </select>
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <button
+          type="button"
+          onClick={playChord}
+          disabled={playing}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: playing ? "rgba(127,127,127,.12)" : "#0d6efd", color: playing ? "inherit" : "#fff", font: "inherit", cursor: playing ? "not-allowed" : "pointer" }}
+        >
+          Play chord
+        </button>
+        <button
+          type="button"
+          onClick={stopChord}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      <div style={{ fontSize: 22, fontWeight: 700, display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {notes.map((n, i) => (
+          <span key={i} style={{ padding: "6px 12px", borderRadius: 8, background: "rgba(127,127,127,.12)" }}>{n}</span>
+        ))}
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.7 }}>
+        {root} {type === "maj" ? "major" : "minor"} triad
+      </div>
+    </div>
+  );
+};

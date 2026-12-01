@@ -15,17 +15,21 @@ keywords:
 
 The FASTSONG Chord Finder lets you search for chords by name or by the notes they contain. It displays common fingerings for guitar, piano, and ukulele, along with interval breakdowns and alternative voicings. This is ideal for songwriters learning new shapes, transposing arrangements, or analyzing progressions.
 
+## Try it
+
+<ChordFinder />
+
 ## How to use
 
 <Steps>
   <Step title="Enter a chord name">
     Type a chord such as Cmaj7, Dm, or G#dim into the search field.
   </Step>
-  <Step title="Select an instrument">
-    Choose guitar, piano, or ukulele to see the appropriate diagram.
+  <Step title="Review notes and intervals">
+    The widget shows the chord tones with intervals and highlights them on a piano keyboard.
   </Step>
-  <Step title="Browse voicings">
-    Explore different fingerings and positions for the same chord.
+  <Step title="Play the chord">
+    Click Play to hear the chord voiced using the Web Audio synthesizer.
   </Step>
 </Steps>
 
@@ -87,3 +91,191 @@ The FASTSONG Chord Finder lets you search for chords by name or by the notes the
 <Card title="Open Chord Finder" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/chord-finder.html">
   Use the full tool on the FASTSONG website.
 </Card>
+
+export const ChordFinder = () => {
+  const [query, setQuery] = useState("C");
+  const [chordData, setChordData] = useState(null);
+  const audioCtxRef = useRef(null);
+
+  const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+  const INTERVAL_NAMES = {
+    0: "Root",
+    1: "m2",
+    2: "M2",
+    3: "m3",
+    4: "M3",
+    5: "P4",
+    6: "TT",
+    7: "P5",
+    8: "m6",
+    9: "M6",
+    10: "m7",
+    11: "M7",
+  };
+
+  const CHORD_MAP = {
+    "C": { notes: [0, 4, 7] },
+    "Cm": { notes: [0, 3, 7] },
+    "C7": { notes: [0, 4, 7, 10] },
+    "CM7": { notes: [0, 4, 7, 11] },
+    "Cm7": { notes: [0, 3, 7, 10] },
+    "Cdim": { notes: [0, 3, 6] },
+    "Csus4": { notes: [0, 5, 7] },
+    "Cadd9": { notes: [0, 4, 7, 14] },
+    "D": { notes: [2, 6, 9] },
+    "Dm": { notes: [2, 5, 9] },
+    "D7": { notes: [2, 6, 9, 0] },
+    "DM7": { notes: [2, 6, 9, 1] },
+    "Dm7": { notes: [2, 5, 9, 0] },
+    "Ddim": { notes: [2, 5, 8] },
+    "Dsus4": { notes: [2, 7, 9] },
+    "Dadd9": { notes: [2, 6, 9, 4] },
+    "E": { notes: [4, 8, 11] },
+    "Em": { notes: [4, 7, 11] },
+    "E7": { notes: [4, 8, 11, 2] },
+    "EM7": { notes: [4, 8, 11, 3] },
+    "Em7": { notes: [4, 7, 11, 2] },
+    "Edim": { notes: [4, 7, 10] },
+    "Esus4": { notes: [4, 9, 11] },
+    "Eadd9": { notes: [4, 8, 11, 6] },
+    "F": { notes: [5, 9, 0] },
+    "Fm": { notes: [5, 8, 0] },
+    "F7": { notes: [5, 9, 0, 3] },
+    "FM7": { notes: [5, 9, 0, 4] },
+    "Fm7": { notes: [5, 8, 0, 3] },
+    "Fdim": { notes: [5, 8, 11] },
+    "Fsus4": { notes: [5, 10, 0] },
+    "Fadd9": { notes: [5, 9, 0, 7] },
+    "G": { notes: [7, 11, 2] },
+    "Gm": { notes: [7, 10, 2] },
+    "G7": { notes: [7, 11, 2, 5] },
+    "GM7": { notes: [7, 11, 2, 6] },
+    "Gm7": { notes: [7, 10, 2, 5] },
+    "Gdim": { notes: [7, 10, 1] },
+    "Gsus4": { notes: [7, 0, 2] },
+    "Gadd9": { notes: [7, 11, 2, 9] },
+    "A": { notes: [9, 1, 4] },
+    "Am": { notes: [9, 0, 4] },
+    "A7": { notes: [9, 1, 4, 7] },
+    "AM7": { notes: [9, 1, 4, 8] },
+    "Am7": { notes: [9, 0, 4, 7] },
+    "Adim": { notes: [9, 0, 3] },
+    "Asus4": { notes: [9, 2, 4] },
+    "Aadd9": { notes: [9, 1, 4, 11] },
+    "B": { notes: [11, 3, 6] },
+    "Bm": { notes: [11, 2, 6] },
+    "B7": { notes: [11, 3, 6, 9] },
+    "BM7": { notes: [11, 3, 6, 10] },
+    "Bm7": { notes: [11, 2, 6, 9] },
+    "Bdim": { notes: [11, 2, 5] },
+    "Bsus4": { notes: [11, 4, 6] },
+    "Badd9": { notes: [11, 3, 6, 1] },
+  };
+
+  const parseChord = (name) => {
+    const normalized = name.trim();
+    const match = normalized.match(/^([A-G])(#|b)?(.*)$/);
+    if (!match) return null;
+    let rootName = match[1];
+    const accidental = match[2];
+    const quality = match[3] || "";
+    let rootIndex = NOTE_NAMES.indexOf(rootName);
+    if (rootIndex === -1) return null;
+    if (accidental === "#") rootIndex = (rootIndex + 1) % 12;
+    if (accidental === "b") rootIndex = (rootIndex + 11) % 12;
+    const baseKey = rootName + quality;
+    const baseData = CHORD_MAP[baseKey];
+    if (!baseData) return null;
+    const notes = baseData.notes.map((n) => (n + rootIndex) % 12);
+    return { rootIndex, quality, notes };
+  };
+
+  const update = (q) => {
+    setQuery(q);
+    setChordData(parseChord(q));
+  };
+
+  const playChord = () => {
+    if (!chordData) return;
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    chordData.notes.forEach((n, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const freq = 440 * Math.pow(2, (n - 9) / 12);
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.02);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + i * 0.02 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.02 + 0.8);
+      osc.stop(ctx.currentTime + i * 0.02 + 0.85);
+    });
+  };
+
+  const KEY_WHITE_X = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
+  const WHITE_WIDTH = 36;
+  const BLACK_WIDTH = 24;
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Chord name
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => update(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div>
+        {chordData ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {chordData.notes.map((n, i) => {
+              const interval = (n - chordData.rootIndex + 12) % 12;
+              return (
+                <div key={i} style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", display: "flex", alignItems: "center", gap: 6 }}>
+                  <strong>{NOTE_NAMES[n]}</strong>
+                  <span style={{ opacity: 0.7, fontSize: 12 }}>{INTERVAL_NAMES[interval] || interval}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div style={{ fontSize: 14, opacity: 0.7 }}>Type a chord like C, Dm, G7, or FM7.</div>
+        )}
+      </div>
+      <div style={{ display: "flex", gap: 12 }}>
+        <button
+          type="button"
+          onClick={playChord}
+          disabled={!chordData}
+          style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: chordData ? "#0d6efd" : "rgba(127,127,127,.12)", color: chordData ? "#fff" : "inherit", font: "inherit", cursor: chordData ? "pointer" : "not-allowed" }}
+        >
+          Play chord
+        </button>
+      </div>
+      <svg width="272" height="80" viewBox="0 0 272 80" style={{ width: "100%", maxWidth: 272 }}>
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <rect key={"w" + i} x={i * WHITE_WIDTH} y={0} width={WHITE_WIDTH - 1} height={80} rx={2} ry={2} fill="#f5f5f5" stroke="rgba(127,127,127,.35)" />
+        ))}
+        {[1, 2, 4, 5, 6].map((i) => (
+          <rect key={"b" + i} x={i * WHITE_WIDTH - BLACK_WIDTH / 2} y={0} width={BLACK_WIDTH} height={48} rx={2} ry={2} fill="#1a1a1a" stroke="rgba(127,127,127,.35)" />
+        ))}
+        {chordData && chordData.notes.map((n) => {
+          const isBlack = [1, 3, 6, 8, 10].includes(n);
+          const whiteX = KEY_WHITE_X[n];
+          const cx = isBlack ? whiteX * WHITE_WIDTH + WHITE_WIDTH / 2 : whiteX * WHITE_WIDTH + (WHITE_WIDTH - 1) / 2;
+          const cy = isBlack ? 24 : 56;
+          return <circle key={n} cx={cx} cy={cy} r={6} fill="#0d6efd" />;
+        })}
+      </svg>
+    </div>
+  );
+};

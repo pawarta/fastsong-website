@@ -10,30 +10,28 @@ keywords:
   - "online Quran studio"
   - "Quran text overlay"
   - "Islamic content creator"
+sidebarTitle: "QuranClip Studio Live"
 ---
 
 {/* repo sync */}
 
 QuranClip Studio Live is an online tool for creating and sharing Quranic video clips. You can combine Quranic verses with recitation audio, apply styled text overlays, and customize visual themes to produce content suitable for social media, educational presentations, and personal reflection.
 
-<Card title="Open QuranClip Studio Live" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/quranclip-studio-live.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<QuranClipDesigner />
 
 ## How to use
 
 <Steps>
-  <Step title="Select a verse or surah">
-    Choose the Quranic passage you want to feature. Some tools let you search by surah name, verse number, or keyword.
+  <Step title="Enter Arabic text and translation">
+    Type the Quranic verse in Arabic and add a translation or caption below it.
   </Step>
-  <Step title="Pick recitation and theme">
-    Select a recitation voice and a visual theme or background style for your clip.
+  <Step title="Customize the design">
+    Choose background colors or gradients, text colors, and sizes to match your style.
   </Step>
-  <Step title="Customize text and timing">
-    Adjust font size, color, text position, and how the verses appear synced with the audio.
-  </Step>
-  <Step title="Generate and share">
-    Render the clip and download it, or share directly to social platforms.
+  <Step title="Preview and download">
+    The canvas renders your design in real time. Download it as a PNG image when ready.
   </Step>
 </Steps>
 
@@ -96,3 +94,131 @@ QuranClip Studio Live is an online tool for creating and sharing Quranic video c
     Convert and compress video files to different formats.
   </Card>
 </CardGroup>
+
+<Card title="Open QuranClip Studio Live" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/quranclip-studio-live.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const QuranClipDesigner = () => {
+  const [arabic, setArabic] = useState("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ");
+  const [translation, setTranslation] = useState("In the name of Allah, the Most Gracious, the Most Merciful.");
+  const [bgType, setBgType] = useState("solid");
+  const [bgColor, setBgColor] = useState("#0f172a");
+  const [bgColor2, setBgColor2] = useState("#1e293b");
+  const [textColor, setTextColor] = useState("#ffffff");
+  const [arabicSize, setArabicSize] = useState(32);
+  const [transSize, setTransSize] = useState(16);
+  const canvasRef = useRef(null);
+  const [dataUrl, setDataUrl] = useState(null);
+
+  const draw = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = 1080;
+    const h = 1080;
+    canvas.width = w;
+    canvas.height = h;
+
+    if (bgType === "gradient") {
+      const grd = ctx.createLinearGradient(0, 0, w, h);
+      grd.addColorStop(0, bgColor);
+      grd.addColorStop(1, bgColor2);
+      ctx.fillStyle = grd;
+    } else {
+      ctx.fillStyle = bgColor;
+    }
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.font = `${arabicSize}px serif`;
+    const arabicY = h / 2 - transSize;
+    ctx.fillText(arabic, w / 2, arabicY);
+
+    ctx.font = `${transSize}px sans-serif`;
+    const transY = h / 2 + arabicSize;
+    ctx.fillText(translation, w / 2, transY);
+
+    setDataUrl(canvas.toDataURL("image/png"));
+  };
+
+  useEffect(() => {
+    draw();
+  }, [arabic, translation, bgType, bgColor, bgColor2, textColor, arabicSize, transSize]);
+
+  const download = () => {
+    if (!dataUrl) return;
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "quranclip.png";
+    a.click();
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Arabic text
+        <textarea
+          value={arabic}
+          onChange={(e) => setArabic(e.target.value)}
+          dir="rtl"
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, minHeight: 60, resize: "vertical" }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Translation / caption
+        <textarea
+          value={translation}
+          onChange={(e) => setTranslation(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, minHeight: 60, resize: "vertical" }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 120 }}>
+          Arabic size: {arabicSize}px
+          <input type="range" min={16} max={72} value={arabicSize} onChange={(e) => setArabicSize(Number(e.target.value))} style={{ width: "100%" }} />
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14, flex: 1, minWidth: 120 }}>
+          Caption size: {transSize}px
+          <input type="range" min={10} max={36} value={transSize} onChange={(e) => setTransSize(Number(e.target.value))} style={{ width: "100%" }} />
+        </label>
+      </div>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
+          <input type="radio" name="bgType" checked={bgType === "solid"} onChange={() => setBgType("solid")} />
+          Solid
+        </label>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
+          <input type="radio" name="bgType" checked={bgType === "gradient"} onChange={() => setBgType("gradient")} />
+          Gradient
+        </label>
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Background
+          <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} style={{ width: 48, height: 32, border: "none", background: "none", cursor: "pointer" }} />
+        </label>
+        {bgType === "gradient" && (
+          <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+            Gradient end
+            <input type="color" value={bgColor2} onChange={(e) => setBgColor2(e.target.value)} style={{ width: 48, height: 32, border: "none", background: "none", cursor: "pointer" }} />
+          </label>
+        )}
+        <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+          Text color
+          <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} style={{ width: 48, height: 32, border: "none", background: "none", cursor: "pointer" }} />
+        </label>
+      </div>
+      <canvas ref={canvasRef} style={{ width: "100%", maxWidth: 400, height: "auto", borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", display: "block", margin: "0 auto" }} />
+      {dataUrl && (
+        <button type="button" onClick={download} style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>
+          Download PNG
+        </button>
+      )}
+      <div style={{ fontSize: 13, opacity: 0.8 }}>
+        Audio and video rendering run on the FASTSONG website. Use the link below for full clip creation with recitation.
+      </div>
+    </div>
+  );
+};

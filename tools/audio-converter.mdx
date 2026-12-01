@@ -16,14 +16,15 @@ keywords:
 
 An audio converter changes a recording from one file format to another. Different formats store sound with different compression and quality settings, so choosing the right one matters for playback, editing, and sharing.
 
-<Card title="Open Audio Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/audio-converter.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<AudioConverter />
 
 ## How to use
 
 <Steps>
   <Step title="Upload your audio file">
+    Click **Choose file** and select any audio your browser can play.
   </Step>
   <Step title="Select the target format">
   </Step>
@@ -32,6 +33,10 @@ An audio converter changes a recording from one file format to another. Differen
   <Step title="Download the converted file">
   </Step>
 </Steps>
+
+<Card title="Open Audio Converter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/audio-converter.html">
+  Use the full tool on the FASTSONG website.
+</Card>
 
 ## Use cases
 
@@ -54,7 +59,7 @@ An audio converter changes a recording from one file format to another. Differen
   </Accordion>
 
   <Accordion title="Which format is best for music?">
-    FLAC is great for preserving full quality. MP3 at 256–320 kbps is a practical balance of size and quality for everyday listening.
+    FLAC is great for preserving full quality. MP3 at 256-320 kbps is a practical balance of size and quality for everyday listening.
   </Accordion>
 
   <Accordion title="Can I convert multiple files at once?">
@@ -77,3 +82,120 @@ An audio converter changes a recording from one file format to another. Differen
   <Card title="Sample Rate Converter" icon="wave-square" href="/tools/sample-rate-converter">
   </Card>
 </CardGroup>
+
+export const AudioConverter = () => {
+  const [status, setStatus] = useState("");
+  const [fileName, setFileName] = useState("");
+  const audioBufferRef = useRef(null);
+  const [format, setFormat] = useState("wav");
+
+  const encodeWav = (buffer) => {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataLength = buffer.length * blockAlign;
+    const arrayBuffer = new ArrayBuffer(44 + dataLength);
+    const view = new DataView(arrayBuffer);
+    const writeString = (offset, string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + dataLength, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, dataLength, true);
+    for (let i = 0; i < buffer.length; i++) {
+      for (let channel = 0; channel < numChannels; channel++) {
+        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+        const s = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+        view.setInt16(44 + i * blockAlign + channel * bytesPerSample, s, true);
+      }
+    }
+    return new Blob([arrayBuffer], { type: "audio/wav" });
+  };
+
+  const handleFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setFileName(file.name);
+    setStatus("Decoding...");
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+      audioBufferRef.current = audioBuffer;
+      setStatus("Loaded: " + audioBuffer.duration.toFixed(2) + "s, " + audioBuffer.sampleRate + " Hz");
+    } catch (err) {
+      setStatus("Error decoding file.");
+    }
+  };
+
+  const exportFile = () => {
+    const buffer = audioBufferRef.current;
+    if (!buffer) return;
+    if (format === "wav") {
+      const blob = encodeWav(buffer);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (fileName.replace(/\.[^.]+$/, "") || "converted") + ".wav";
+      a.click();
+      URL.revokeObjectURL(url);
+    } else {
+      setStatus("MP3/AAC/FLAC export requires the server tool. Use WAV or visit the FASTSONG site.");
+    }
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Audio file
+        <input type="file" accept="audio/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      {status && <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>}
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Target format
+        <select
+          value={format}
+          onChange={(e) => setFormat(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        >
+          <option value="wav">WAV (browser export)</option>
+          <option value="mp3">MP3 (server only)</option>
+          <option value="aac">AAC (server only)</option>
+          <option value="flac">FLAC (server only)</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        onClick={exportFile}
+        disabled={!audioBufferRef.current}
+        style={{
+          padding: "10px 18px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.35)",
+          background: audioBufferRef.current ? "#0d6efd" : "rgba(127,127,127,.12)",
+          color: audioBufferRef.current ? "#fff" : "inherit",
+          font: "inherit",
+          cursor: audioBufferRef.current ? "pointer" : "not-allowed",
+        }}
+      >
+        Download
+      </button>
+      <div style={{ fontSize: 12, opacity: 0.7 }}>
+        The browser can decode many formats and export WAV. MP3/AAC/FLAC encoding requires the full server tool.
+      </div>
+    </div>
+  );
+};

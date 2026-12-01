@@ -19,6 +19,10 @@ The CSS minifier reduces the size of your stylesheets by stripping out whitespac
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<CssMinifier />
+
 ## How to use
 
 <Steps>
@@ -68,6 +72,85 @@ The CSS minifier reduces the size of your stylesheets by stripping out whitespac
     This tool is for plain CSS. Compile SCSS or Less to CSS first, then minify the output.
   </Accordion>
 </AccordionGroup>
+
+export const CssMinifier = () => {
+  const [input, setInput] = useState("");
+  const [output, setOutput] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const minify = () => {
+    let css = input;
+    // Remove comments /* ... */
+    css = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    // Remove leading/trailing whitespace from each line
+    css = css.replace(/^[ \t]+|[ \t]+$/gm, "");
+    // Collapse multiple whitespace chars into single space
+    css = css.replace(/\s+/g, " ");
+    // Remove whitespace around specific punctuation
+    css = css.replace(/\s*([{}:;,>+~])\s*/g, "$1");
+    // Remove unnecessary semicolons before closing brace
+    css = css.replace(/;\}/g, "}");
+    // Remove leading/trailing whitespace
+    css = css.trim();
+    setOutput(css);
+  };
+
+  const copy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {}
+  };
+
+  const originalBytes = new Blob([input]).size;
+  const minifiedBytes = new Blob([output]).size;
+  const savings = originalBytes > 0 ? Math.round((1 - minifiedBytes / originalBytes) * 100) : 0;
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        CSS input
+        <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Paste your CSS here..."
+          rows={8}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+        />
+      </label>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+        <button
+          type="button"
+          onClick={minify}
+          style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Minify
+        </button>
+        {output && (
+          <button
+            type="button"
+            onClick={copy}
+            style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+          >
+            {copied ? "Copied!" : "Copy result"}
+          </button>
+        )}
+      </div>
+      {output && (
+        <div style={{ display: "grid", gap: 6 }}>
+          <div style={{ fontSize: 12, opacity: 0.8 }}>
+            Original: {originalBytes.toLocaleString()} bytes | Minified: {minifiedBytes.toLocaleString()} bytes | Saved: {savings}%
+          </div>
+          <pre style={{ margin: 0, padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", background: "rgba(127,127,127,.06)", overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all", fontSize: 13 }}>
+            <code>{output}</code>
+          </pre>
+        </div>
+      )}
+    </div>
+  );
+};
 
 ## Related tools
 

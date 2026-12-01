@@ -1,0 +1,204 @@
+---
+title: "Pan Law Calculator"
+sidebarTitle: "Pan Law"
+description: "Calculate left and right channel gains for any pan position under common pan law settings."
+keywords:
+  - "pan law"
+  - "panning"
+  - "stereo"
+  - "L R gain"
+  - "audio mixing"
+---
+
+{/* repo sync */}
+
+Set a pan position and see left and right channel gains under −3 dB, −4.5 dB, and −6 dB pan laws. The pan law determines how loud a center-panned signal sounds when the stereo mix is summed to mono.
+
+## Try it
+
+<PanLaw />
+
+<Card title="Open Pan Law Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/pan-law">
+</Card>
+
+## Formula
+
+For pan position p from −1 (full left) to +1 (full right):
+
+- **−3 dB (equal power)**: L = cos((p+1) × π/4), R = sin((p+1) × π/4)
+- **−4.5 dB (compromise)**: L = cos((p+1) × π/4)^1.5, R = sin((p+1) × π/4)^1.5
+- **−6 dB (equal amplitude)**: L = (1 − p) / 2, R = (1 + p) / 2
+
+Center pan (p=0) gives −3 dB, −4.5 dB, or −6 dB per channel depending on the law.
+
+## How to use
+
+<Steps>
+  <Step title="Set the pan position">
+    Use the slider from −100 (hard left) to +100 (hard right).
+  </Step>
+  <Step title="Compare pan laws">
+    The table shows left and right gains for all three common laws.
+  </Step>
+  <Step title="Choose your DAW setting">
+    Match the law to your DAW or console for consistent mono compatibility.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="What pan law should I use?">
+    −3 dB is most common for equal-power panning, keeping constant perceived loudness as a source moves across the stereo field. −4.5 dB is a compromise between power and amplitude. −6 dB preserves exact amplitude in mono but sounds slightly quieter for center-panned sources.
+  </Accordion>
+
+  <Accordion title="Why does center pan reduce level?">
+    Without pan law, a center-panned signal would be 6 dB louder in mono than in stereo because both channels sum. Pan law attenuates the center to keep levels consistent.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Compressor Output" icon="sliders" href="/tools/compressor-output">
+    Calculate compressor output level and gain reduction.
+  </Card>
+
+  <Card title="Add Decibel Levels" icon="plus" href="/tools/add-db">
+    Sum multiple dB values together.
+  </Card>
+
+  <Card title="SPL Distance" icon="bullseye" href="/tools/spl-distance">
+    Estimate loudness change over distance.
+  </Card>
+
+  <Card title="EQ Bandwidth" icon="gauge-high" href="/tools/eq-bandwidth">
+    Convert Q factor to bandwidth in Hz.
+  </Card>
+</CardGroup>
+
+export const PanLaw = () => {
+  const [pan, setPan] = useState(0);
+
+  const angle = ((pan + 100) / 200) * (Math.PI / 2);
+
+  const law3L = Math.cos(angle).toFixed(4);
+  const law3R = Math.sin(angle).toFixed(4);
+  const law3LdB = (20 * Math.log10(Math.max(Math.cos(angle), 0.0001))).toFixed(2);
+  const law3RdB = (20 * Math.log10(Math.max(Math.sin(angle), 0.0001))).toFixed(2);
+
+  const law45L = Math.pow(Math.cos(angle), 1.5).toFixed(4);
+  const law45R = Math.pow(Math.sin(angle), 1.5).toFixed(4);
+  const law45LdB = (20 * Math.log10(Math.max(Math.pow(Math.cos(angle), 1.5), 0.0001))).toFixed(2);
+  const law45RdB = (20 * Math.log10(Math.max(Math.pow(Math.sin(angle), 1.5), 0.0001))).toFixed(2);
+
+  const law6L = ((100 - pan) / 200).toFixed(4);
+  const law6R = ((pan + 100) / 200).toFixed(4);
+  const law6LdB = (20 * Math.log10(Math.max((100 - pan) / 200, 0.0001))).toFixed(2);
+  const law6RdB = (20 * Math.log10(Math.max((pan + 100) / 200, 0.0001))).toFixed(2);
+
+  const laws = [
+    {
+      name: "-3 dB (equal power)",
+      l: law3L,
+      r: law3R,
+      ldB: law3LdB,
+      rdB: law3RdB,
+    },
+    {
+      name: "-4.5 dB (compromise)",
+      l: law45L,
+      r: law45R,
+      ldB: law45LdB,
+      rdB: law45RdB,
+    },
+    {
+      name: "-6 dB (equal amplitude)",
+      l: law6L,
+      r: law6R,
+      ldB: law6LdB,
+      rdB: law6RdB,
+    },
+  ];
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <div style={{ textAlign: "center", fontSize: 28, fontWeight: 700 }}>
+        {pan > 0 ? "R " + pan : pan < 0 ? "L " + Math.abs(pan) : "Center"}
+      </div>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Pan position
+        <input
+          type="range"
+          min={-100}
+          max={100}
+          value={pan}
+          onChange={(e) => setPan(Number(e.target.value))}
+          style={{ width: "100%" }}
+        />
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            fontSize: 12,
+            opacity: 0.7,
+          }}
+        >
+          <span>L</span>
+          <span>Center</span>
+          <span>R</span>
+        </div>
+      </label>
+
+      {laws.map((law) => (
+        <div
+          key={law.name}
+          style={{
+            border: "1px solid rgba(127,127,127,.2)",
+            borderRadius: 8,
+            padding: 12,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              marginBottom: 8,
+            }}
+          >
+            {law.name}
+          </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 12,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>Left gain</div>
+              <div style={{ fontSize: 18, fontWeight: 700 }}>{law.l}</div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>{law.ldB} dB</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>Right gain</div>
+              <div style={{ fontSize: 18, fontWeight: 700 }}>{law.r}</div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>{law.rdB} dB</div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};

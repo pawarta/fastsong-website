@@ -1,0 +1,187 @@
+---
+title: "MP3 File Size Calculator"
+sidebarTitle: "MP3 Size"
+description: "Estimate the size of an MP3 or other compressed audio file from bitrate and duration."
+keywords:
+  - "MP3 file size"
+  - "compressed audio size"
+  - "bitrate calculator"
+  - "audio storage"
+  - "file size"
+---
+
+{/* repo sync */}
+
+Estimate the size of a compressed audio file. For a constant bitrate (CBR) MP3 or AAC file, multiply the bitrate by the duration. Variable bitrate (VBR) files will vary, but this gives a useful approximation.
+
+## Try it
+
+<Mp3Size />
+
+<Card title="Open MP3 File Size Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/mp3-size">
+</Card>
+
+## Formula
+
+- **Total kilobits** = bitrate (kbps) × duration (minutes) × 60
+- **Size in MB** = total kilobits / 8 / 1024
+
+Example: 5 minutes at 320 kbps = 320 × 5 × 60 = 96,000 kilobits = 11.72 MB.
+
+## How to use
+
+<Steps>
+  <Step title="Enter bitrate">
+    Type the bitrate in kbps, such as 128, 192, or 320.
+  </Step>
+  <Step title="Enter duration">
+    Type the duration in minutes.
+  </Step>
+  <Step title="Read the size">
+    The estimated file size appears in MB.
+  </Step>
+</Steps>
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Does this work for AAC and Ogg Vorbis?">
+    Yes, for approximate sizes at similar bitrates. AAC is typically more efficient than MP3, so a 128 kbps AAC may sound similar to a 192 kbps MP3.
+  </Accordion>
+
+  <Accordion title="What about VBR files?">
+    Variable bitrate files change over time. Use the average bitrate or pick a target VBR quality level to estimate size.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="WAV File Size" icon="file-waveform" href="/tools/wav-size">
+    Estimate uncompressed WAV file size.
+  </Card>
+
+  <Card title="PCM Bitrate" icon="gauge-high" href="/tools/pcm-bitrate">
+    Calculate uncompressed PCM bitrate.
+  </Card>
+
+  <Card title="Bit Depth Range" icon="sliders" href="/tools/bit-depth-range">
+    Calculate dynamic range from bit depth.
+  </Card>
+
+  <Card title="Nyquist Frequency" icon="waveform" href="/tools/nyquist">
+    Find the highest representable frequency.
+  </Card>
+</CardGroup>
+
+export const Mp3Size = () => {
+  const [bitrate, setBitrate] = useState(320);
+  const [minutes, setMinutes] = useState(5);
+
+  const totalKb = bitrate * minutes * 60;
+  const sizeMB = totalKb / 8 / 1024;
+
+  const presets = [
+    { label: "128 kbps", value: 128 },
+    { label: "192 kbps", value: 192 },
+    { label: "256 kbps", value: 256 },
+    { label: "320 kbps", value: 320 },
+  ];
+
+  return (
+    <div
+      className="not-prose"
+      style={{
+        border: "1px solid rgba(127,127,127,.25)",
+        borderRadius: 12,
+        padding: 16,
+        display: "grid",
+        gap: 12,
+      }}
+    >
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Bitrate (kbps)
+        <input
+          type="number"
+          step={1}
+          min={1}
+          value={bitrate}
+          onChange={(e) => setBitrate(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {presets.map((p) => (
+          <button
+            key={p.value}
+            type="button"
+            onClick={() => setBitrate(p.value)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: bitrate === p.value ? "#0d6efd" : "transparent",
+              color: bitrate === p.value ? "#fff" : "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Duration (minutes)
+        <input
+          type="number"
+          step={0.1}
+          min={0}
+          value={minutes}
+          onChange={(e) => setMinutes(parseFloat(e.target.value) || 0)}
+          style={{
+            font: "inherit",
+            color: "inherit",
+            background: "transparent",
+            border: "1px solid rgba(127,127,127,.35)",
+            borderRadius: 8,
+            padding: 8,
+          }}
+        />
+      </label>
+
+      <div
+        style={{
+          border: "1px solid rgba(127,127,127,.2)",
+          borderRadius: 8,
+          padding: 12,
+          marginTop: 4,
+        }}
+      >
+        <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>
+          Estimated file size
+        </div>
+        <div
+          style={{
+            fontSize: 28,
+            fontWeight: 700,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {sizeMB.toFixed(2)} MB
+        </div>
+        <div style={{ fontSize: 13, opacity: 0.75, marginTop: 4 }}>
+          {bitrate} kbps × {minutes} min × 60 / 8 / 1024 = {sizeMB.toFixed(2)} MB
+        </div>
+      </div>
+    </div>
+  );
+};

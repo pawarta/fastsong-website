@@ -14,9 +14,9 @@ keywords:
 
 The Lyrics Syllable Counter helps songwriters and lyricists analyze the rhythmic structure of text. By counting syllables per line, you can check consistency in verse meter, match lyrical phrasing to melody, and ensure rhyme schemes land where intended.
 
-<Card title="Open Lyrics Syllable Counter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/lyrics-syllable-counter.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+<LyricsSyllableCounter />
 
 ## How to use
 
@@ -83,3 +83,64 @@ The Lyrics Syllable Counter helps songwriters and lyricists analyze the rhythmic
     Hear your lyrics spoken aloud for rhythm checking.
   </Card>
 </CardGroup>
+
+<Card title="Open Lyrics Syllable Counter" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/lyrics-syllable-counter.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const LyricsSyllableCounter = () => {
+  const [text, setText] = useState("");
+  const [lines, setLines] = useState([]);
+
+  // Heuristic English syllable count
+  const countSyllables = (word) => {
+    if (!word) return 0;
+    const w = word.toLowerCase().replace(/[^a-z]/g, "");
+    if (!w) return 0;
+    const m = w.match(/[aeiouy]+/g);
+    let count = m ? m.length : 0;
+    if (w.endsWith("e") && count > 1 && !w.match(/[aeiouy]e$/)) count -= 1;
+    if (w.endsWith("le") && w.length > 2 && !/[aeiouy]/.test(w[w.length - 3])) count += 1;
+    return count || 1;
+  };
+
+  const run = () => {
+    const out = text.split("\n").map((line) => {
+      const words = line.trim().split(/\s+/).filter(Boolean);
+      return { text: line, count: words.reduce((sum, w) => sum + countSyllables(w), 0) };
+    });
+    setLines(out);
+  };
+
+  const total = lines.reduce((s, l) => s + l.count, 0);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Lyrics
+        <textarea
+          rows={8}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8, resize: "vertical" }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button type="button" onClick={run} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}>Count syllables</button>
+        <button type="button" onClick={() => { setText(""); setLines([]); }} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}>Clear</button>
+      </div>
+      {lines.length > 0 && (
+        <div style={{ display: "grid", gap: 4 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>Results (total {total})</div>
+          {lines.map((l, i) => (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "4px 8px", borderRadius: 6, background: "rgba(127,127,127,.08)" }}>
+              <span style={{ fontSize: 13, opacity: 0.9 }}>{l.text || <em style={{ opacity: 0.5 }}>(empty line)</em>}</span>
+              <span style={{ fontSize: 13, opacity: 0.7, minWidth: 24, textAlign: "right" }}>{l.count}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ fontSize: 12, opacity: 0.6 }}>This uses a simple English heuristic. Regional pronunciation may shift syllable counts slightly.</div>
+    </div>
+  );
+};

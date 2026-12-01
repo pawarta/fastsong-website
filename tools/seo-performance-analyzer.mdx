@@ -13,9 +13,13 @@ keywords:
 
 An SEO Performance Analyzer gives you a quick overview of on-page SEO factors for any public URL. It inspects elements like title tags, meta descriptions, heading structure, mobile viewport settings, and basic page size signals. Use it to spot missing metadata, structural issues, or quick wins before a deeper audit.
 
-<Card title="Open SEO Performance Analyzer" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/seo-performance-analyzer.html">
-  Use the full tool on the FASTSONG website.
-</Card>
+## Try it
+
+- Paste your page HTML source into the box below and run the analyzer.
+- The widget checks title length, meta description, headings, images, Open Graph tags, and word count.
+- For live URL fetching, use the full FASTSONG tool linked below.
+
+<SeoAnalyzer />
 
 ## How to use
 
@@ -91,3 +95,88 @@ An SEO Performance Analyzer gives you a quick overview of on-page SEO factors fo
     Analyze word usage on any page.
   </Card>
 </CardGroup>
+
+<Card title="Open SEO Performance Analyzer" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/seo-performance-analyzer.html">
+  Use the full tool on the FASTSONG website.
+</Card>
+
+export const SeoAnalyzer = () => {
+  const [html, setHtml] = useState(`<!DOCTYPE html>\n<html>\n<head>\n  <title>Welcome to Example</title>\n  <meta name="description" content="Example description for SEO." />\n  <meta property="og:title" content="Example" />\n  <link rel="canonical" href="https://example.com/" />\n</head>\n<body>\n  <h1>Hello world</h1>\n  <p>This is sample content.</p>\n  <img src="a.jpg" alt="A photo" />\n  <img src="b.jpg" />\n</body>\n</html>`);
+  const [result, setResult] = useState(null);
+
+  const analyze = () => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+    const titleTag = doc.querySelector("title");
+    const title = titleTag ? titleTag.textContent : "";
+    const metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute("content") || "";
+    const h1s = doc.querySelectorAll("h1").length;
+    const h2s = doc.querySelectorAll("h2").length;
+    const imgs = Array.from(doc.querySelectorAll("img"));
+    const imgMissingAlt = imgs.filter((img) => !(img.getAttribute("alt") || "").trim()).length;
+    const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute("href") || "";
+    const ogTitle = doc.querySelector('meta[property="og:title"]')?.getAttribute("content") || "";
+    const ogDesc = doc.querySelector('meta[property="og:description"]')?.getAttribute("content") || "";
+    const ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute("content") || "";
+    const viewport = doc.querySelector('meta[name="viewport"]')?.getAttribute("content") || "";
+    const text = (doc.body?.textContent || "").replace(/\s+/g, " ").trim();
+    const words = text ? text.split(/\s+/).length : 0;
+
+    const checks = [
+      { name: "Title present", ok: !!title },
+      { name: "Title length 30-60 chars", ok: title.length >= 30 && title.length <= 60 },
+      { name: "Meta description present", ok: !!metaDesc },
+      { name: "Meta description length 120-160 chars", ok: metaDesc.length >= 120 && metaDesc.length <= 160 },
+      { name: "Exactly one H1", ok: h1s === 1 },
+      { name: "At least one H2", ok: h2s >= 1 },
+      { name: "Canonical tag present", ok: !!canonical },
+      { name: "OG title present", ok: !!ogTitle },
+      { name: "OG description present", ok: !!ogDesc },
+      { name: "OG image present", ok: !!ogImage },
+      { name: "Viewport meta present", ok: !!viewport },
+      { name: "All images have alt text", ok: imgs.length === 0 || imgMissingAlt === 0 },
+      { name: "At least 300 words", ok: words >= 300 },
+    ];
+
+    const score = Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
+    setResult({ title, titleLen: title.length, metaDesc, metaDescLen: metaDesc.length, h1s, h2s, imgCount: imgs.length, imgMissingAlt, canonical, ogTitle, ogDesc, ogImage, viewport, words, checks, score });
+  };
+
+  useEffect(() => {
+    analyze();
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Paste HTML source
+        <textarea value={html} onChange={(e) => setHtml(e.target.value)} rows={8} style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }} />
+      </label>
+      <button type="button" onClick={analyze} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer", justifySelf: "start" }}>Analyze HTML</button>
+      {result && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <div style={{ fontSize: 28, fontWeight: 700 }}>Score: {result.score}/100</div>
+          <div style={{ display: "grid", gap: 8 }}>
+            <div style={{ fontSize: 14 }}><strong>Title:</strong> {result.title || "(missing)"} ({result.titleLen} chars)</div>
+            <div style={{ fontSize: 14 }}><strong>Meta description:</strong> {result.metaDesc || "(missing)"} ({result.metaDescLen} chars)</div>
+            <div style={{ fontSize: 14 }}><strong>H1 count:</strong> {result.h1s} &nbsp;|&nbsp; <strong>H2 count:</strong> {result.h2s}</div>
+            <div style={{ fontSize: 14 }}><strong>Images:</strong> {result.imgCount} &nbsp;|&nbsp; Missing alt: {result.imgMissingAlt}</div>
+            <div style={{ fontSize: 14 }}><strong>Canonical:</strong> {result.canonical || "(missing)"}</div>
+            <div style={{ fontSize: 14 }}><strong>OG title:</strong> {result.ogTitle || "(missing)"}</div>
+            <div style={{ fontSize: 14 }}><strong>OG image:</strong> {result.ogImage || "(missing)"}</div>
+            <div style={{ fontSize: 14 }}><strong>Viewport:</strong> {result.viewport || "(missing)"}</div>
+            <div style={{ fontSize: 14 }}><strong>Word count:</strong> {result.words}</div>
+          </div>
+          <div style={{ display: "grid", gap: 6 }}>
+            {result.checks.map((c) => (
+              <div key={c.name} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: c.ok ? "#198754" : "#dc3545", display: "inline-block" }} />
+                {c.name}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

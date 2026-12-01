@@ -19,6 +19,10 @@ The Lorem Ipsum generator produces placeholder text for use in design mockups, w
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<LoremIpsumGenerator />
+
 ## How to use
 
 <Steps>
@@ -68,6 +72,151 @@ The Lorem Ipsum generator produces placeholder text for use in design mockups, w
     No. The words are rearranged Latin passages that do not form coherent sentences. This is intentional so viewers focus on design rather than reading.
   </Accordion>
 </AccordionGroup>
+
+export const LoremIpsumGenerator = () => {
+  const [count, setCount] = useState(3);
+  const [unit, setUnit] = useState("paragraphs");
+  const [startWithLorem, setStartWithLorem] = useState(true);
+  const [output, setOutput] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const words = [
+    "lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit",
+    "sed", "do", "eiusmod", "tempor", "incididunt", "ut", "labore", "et", "dolore",
+    "magna", "aliqua", "ut", "enim", "ad", "minim", "veniam", "quis", "nostrud",
+    "exercitation", "ullamco", "laboris", "nisi", "ut", "aliquip", "ex", "ea",
+    "commodo", "consequat", "duis", "aute", "irure", "dolor", "in", "reprehenderit",
+    "in", "voluptate", "velit", "esse", "cillum", "dolore", "eu", "fugiat", "nulla",
+    "pariatur", "excepteur", "sint", "occaecat", "cupidatat", "non", "proident",
+    "sunt", "in", "culpa", "qui", "officia", "deserunt", "mollit", "anim", "id", "est", "laborum"
+  ];
+
+  const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const generateSentence = () => {
+    const len = Math.floor(Math.random() * 8) + 8;
+    const parts = [];
+    for (let i = 0; i < len; i++) parts.push(rand(words));
+    let s = parts.join(" ");
+    s = s.charAt(0).toUpperCase() + s.slice(1) + ".";
+    return s;
+  };
+
+  const generateParagraph = () => {
+    const sentences = [];
+    const num = Math.floor(Math.random() * 3) + 4;
+    for (let i = 0; i < num; i++) sentences.push(generateSentence());
+    return sentences.join(" ");
+  };
+
+  const generate = () => {
+    if (unit === "words") {
+      const list = [];
+      for (let i = 0; i < count; i++) list.push(rand(words));
+      let result = list.join(" ");
+      if (startWithLorem) {
+        const prefix = "Lorem ipsum";
+        result = prefix + (result.toLowerCase().startsWith("lorem ipsum") ? result.slice(prefix.length) : " " + result);
+      }
+      setOutput(result);
+    } else if (unit === "sentences") {
+      const list = [];
+      for (let i = 0; i < count; i++) list.push(generateSentence());
+      let result = list.join(" ");
+      if (startWithLorem) {
+        result = "Lorem ipsum dolor sit amet, " + result.charAt(0).toLowerCase() + result.slice(1);
+      }
+      setOutput(result);
+    } else {
+      const list = [];
+      for (let i = 0; i < count; i++) list.push(generateParagraph());
+      let result = list.join("\n\n");
+      if (startWithLorem && !result.toLowerCase().startsWith("lorem ipsum")) {
+        result = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " + result;
+      }
+      setOutput(result);
+    }
+  };
+
+  const copy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {}
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+          Count
+          <input
+            type="number"
+            min={1}
+            max={50}
+            value={count}
+            onChange={(e) => setCount(Math.max(1, Math.min(50, Number(e.target.value))))}
+            style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: "6px 10px", width: 80 }}
+          />
+        </label>
+        <div style={{ display: "flex", gap: 8 }}>
+          {["paragraphs", "sentences", "words"].map((u) => (
+            <button
+              key={u}
+              type="button"
+              onClick={() => setUnit(u)}
+              style={{
+                padding: "6px 14px",
+                borderRadius: 8,
+                border: "1px solid rgba(127,127,127,.35)",
+                background: unit === u ? "#0d6efd" : "rgba(127,127,127,.08)",
+                color: unit === u ? "#fff" : "inherit",
+                font: "inherit",
+                cursor: "pointer",
+                textTransform: "capitalize",
+              }}
+            >
+              {u}
+            </button>
+          ))}
+        </div>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={startWithLorem}
+            onChange={(e) => setStartWithLorem(e.target.checked)}
+          />
+          Start with "Lorem ipsum"
+        </label>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+        <button
+          type="button"
+          onClick={generate}
+          style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "#0d6efd", color: "#fff", font: "inherit", cursor: "pointer" }}
+        >
+          Generate
+        </button>
+        {output && (
+          <button
+            type="button"
+            onClick={copy}
+            style={{ padding: "8px 18px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+          >
+            {copied ? "Copied!" : "Copy"}
+          </button>
+        )}
+      </div>
+      {output && (
+        <pre style={{ margin: 0, padding: 10, borderRadius: 8, border: "1px solid rgba(127,127,127,.25)", background: "rgba(127,127,127,.06)", overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 14, lineHeight: 1.5 }}>
+          {output}
+        </pre>
+      )}
+    </div>
+  );
+};
 
 ## Related tools
 

@@ -1,0 +1,219 @@
+---
+title: "Beat Frequency Calculator"
+sidebarTitle: "Beat Frequency"
+description: "Calculate the beat frequency produced by two slightly different tones. Useful for tuning instruments and understanding acoustic interference."
+keywords:
+  - "beat frequency"
+  - "acoustic beats"
+  - "tuning"
+  - "interference"
+  - "music theory"
+  - "audio physics"
+---
+
+{/* repo sync */}
+
+The FASTSONG Beat Frequency Calculator finds the number of beats per second heard when two tones of slightly different frequencies are played together. Beats occur due to wave interference and are commonly used to tune instruments by ear.
+
+## Try it
+
+<BeatFrequency />
+
+<Card title="Open Beat Frequency Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/beat-frequency">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The beat frequency is the absolute difference between the two input frequencies:
+
+```text
+beat_frequency = |frequency_A - frequency_B|
+```
+
+For example:
+
+- 440 Hz and 442 Hz produce 2 beats per second
+- 220 Hz and 222 Hz also produce 2 beats per second
+
+## How to use
+
+<Steps>
+  <Step title="Enter Frequency A">
+    Type the first frequency in hertz.
+  </Step>
+  <Step title="Enter Frequency B">
+    Type the second frequency in hertz.
+  </Step>
+  <Step title="Read the beat frequency">
+    The result shows how many beats per second you would hear if both tones played together.
+  </Step>
+  <Step title="Play the tones (optional)">
+    Click **Play both** to hear the two tones and the resulting beats.
+  </Step>
+</Steps>
+
+## Tips
+
+<Tip>
+  When tuning a guitar or piano, play a reference pitch and the instrument together. Adjust the instrument until the beats slow to zero.
+</Tip>
+
+- Fewer beats per second mean the tones are closer in pitch
+- Zero beats per second means the frequencies are identical
+- Beats become harder to perceive above about 10 to 15 Hz
+- This principle is the basis of many electronic tuner designs
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why do beats happen?">
+    When two sound waves of different frequencies meet, their peaks and troughs alternately reinforce and cancel each other. You hear this as a periodic variation in loudness called beats.
+  </Accordion>
+
+  <Accordion title="Can I use this for tuning my instrument?">
+    Yes. Play a reference tone (from a tuner, pitch pipe, or this tool) and your instrument together. If you hear beats, the pitches are not matched. Adjust until the beating stops.
+  </Accordion>
+
+  <Accordion title="What is the maximum beat frequency humans can perceive?">
+    Most people can hear distinct beats up to about 10 to 15 Hz. Above that, the ear perceives the two tones as separate pitches rather than a single wavering tone.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Tuner" icon="waveform-lines" href="/tools/tuner">
+    Visual tuning reference for instruments.
+  </Card>
+
+  <Card title="Pitch Pipe" icon="circle-dot" href="/tools/pitch-pipe">
+    Play reference pitches to match by ear.
+  </Card>
+
+  <Card title="Cents Difference Calculator" icon="arrows-left-right" href="/tools/cents-difference">
+    Measure pitch differences in cents.
+  </Card>
+
+  <Card title="Hz to Note Finder" icon="wave-square" href="/tools/hz-to-note">
+    Convert frequencies to musical note names.
+  </Card>
+</CardGroup>
+
+export const BeatFrequency = () => {
+  const [freqA, setFreqA] = useState(440);
+  const [freqB, setFreqB] = useState(442);
+  const [playing, setPlaying] = useState(false);
+  const ctxRef = useRef(null);
+  const oscARef = useRef(null);
+  const oscBRef = useRef(null);
+  const gainRef = useRef(null);
+
+  const beatHz = useMemo(() => {
+    const a = Number(freqA) || 0;
+    const b = Number(freqB) || 0;
+    return Math.abs(a - b).toFixed(2);
+  }, [freqA, freqB]);
+
+  const playBoth = () => {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    if (ctx.state === "suspended") ctx.resume();
+    stopAudio();
+    const a = Number(freqA) || 0;
+    const b = Number(freqB) || 0;
+    if (a <= 0 || b <= 0) return;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.05);
+    gain.connect(ctx.destination);
+    gainRef.current = gain;
+    const osc1 = ctx.createOscillator();
+    osc1.type = "sine";
+    osc1.frequency.value = a;
+    osc1.connect(gain);
+    osc1.start();
+    oscARef.current = osc1;
+    const osc2 = ctx.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.value = b;
+    osc2.connect(gain);
+    osc2.start();
+    oscBRef.current = osc2;
+    setPlaying(true);
+  };
+
+  const stopAudio = () => {
+    if (gainRef.current && ctxRef.current) {
+      const now = ctxRef.current.currentTime;
+      gainRef.current.gain.cancelScheduledValues(now);
+      gainRef.current.gain.setValueAtTime(gainRef.current.gain.value, now);
+      gainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    }
+    setTimeout(() => {
+      if (oscARef.current) { try { oscARef.current.stop(); } catch (e) {} oscARef.current = null; }
+      if (oscBRef.current) { try { oscBRef.current.stop(); } catch (e) {} oscBRef.current = null; }
+      setPlaying(false);
+    }, 120);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (oscARef.current) { try { oscARef.current.stop(); } catch (e) {} }
+      if (oscBRef.current) { try { oscBRef.current.stop(); } catch (e) {} }
+      if (ctxRef.current) { try { ctxRef.current.close(); } catch (e) {} }
+    };
+  }, []);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency A (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freqA}
+          onChange={(e) => setFreqA(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Frequency B (Hz)
+        <input
+          type="number"
+          min={1}
+          step={0.01}
+          value={freqB}
+          onChange={(e) => setFreqB(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <button
+          type="button"
+          onClick={playBoth}
+          disabled={playing}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: playing ? "rgba(127,127,127,.12)" : "#0d6efd", color: playing ? "inherit" : "#fff", font: "inherit", cursor: playing ? "not-allowed" : "pointer" }}
+        >
+          Play both
+        </button>
+        <button
+          type="button"
+          onClick={stopAudio}
+          style={{ padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(127,127,127,.35)", background: "rgba(127,127,127,.08)", color: "inherit", font: "inherit", cursor: "pointer" }}
+        >
+          Stop
+        </button>
+      </div>
+      <div style={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {beatHz} beats/second
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.7 }}>
+        Beat frequency = |{freqA} - {freqB}| Hz
+      </div>
+    </div>
+  );
+};

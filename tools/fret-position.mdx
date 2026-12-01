@@ -1,0 +1,146 @@
+---
+title: "Guitar Fret Position Calculator"
+sidebarTitle: "Fret Position"
+description: "Calculate the distance from the nut to any fret on a guitar neck using the standard 12th-root-of-2 formula. Useful for luthiers and instrument builders."
+keywords:
+  - "fret position"
+  - "guitar fret"
+  - "scale length"
+  - "fret spacing"
+  - "luthier"
+  - "instrument building"
+---
+
+{/* repo sync */}
+
+The FASTSONG Guitar Fret Position Calculator finds the exact distance from the nut to any fret for a given scale length. This is based on the standard formula used by luthiers to place frets on guitars, basses, and other fretted instruments.
+
+## Try it
+
+<FretPosition />
+
+<Card title="Open Fret Position Calculator on the FASTSONG website" icon="arrow-up-right-from-square" href="https://fastsong.eu.org/tools/fret-position">
+  Use the full version with extra options.
+</Card>
+
+## Formula
+
+The position of the nth fret from the nut is calculated using the constant ratio of the 12th root of 2:
+
+```text
+distance = scale_length × (1 - 2^(-n / 12))
+```
+
+Where:
+
+- scale_length is the distance from the nut to the bridge in millimeters
+- n is the fret number (1, 2, 3, ...)
+
+For example, on a 650 mm scale length guitar, fret 12 is at approximately 325 mm from the nut, which is exactly half the scale length.
+
+## How to use
+
+<Steps>
+  <Step title="Enter the scale length">
+    Type the scale length in millimeters. Common values are 650 mm for classical guitars, 648 mm (25.5 inches) for Fender-style electrics, and 629 mm (24.75 inches) for Gibson-style electrics.
+  </Step>
+  <Step title="Enter the fret number">
+    Type the fret number you want to locate. Fret 1 is closest to the nut.
+  </Step>
+  <Step title="Read the distance">
+    The result shows the distance from the nut to that fret in millimeters.
+  </Step>
+</Steps>
+
+## Tips
+
+<Tip>
+  Always measure from the front edge of the nut (the side facing the bridge) when building or checking an instrument. Small measurement errors compound toward higher frets.
+</Tip>
+
+- The 12th fret is always at exactly half the scale length
+- Each successive fret is closer to the previous one; frets do not have equal spacing
+- Common electric guitar scale lengths: 25.5 inches (648 mm), 24.75 inches (629 mm), 25 inches (635 mm)
+- Common bass guitar scale lengths: 34 inches (864 mm), 30 inches (762 mm)
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why does the formula use the 12th root of 2?">
+    In equal temperament, each semitone represents a frequency ratio of 2^(1/12). Since each fret raises the pitch by one semitone, the string must be shortened by this factor at each fret.
+  </Accordion>
+
+  <Accordion title="Can I use inches instead of millimeters?">
+    Yes. The formula works with any unit as long as you use the same unit for both input and output. Just enter the scale length in inches and the result will also be in inches.
+  </Accordion>
+
+  <Accordion title="Does string gauge or tension affect fret position?">
+    No. Fret positions are determined purely by mathematics and scale length. String gauge and tension affect intonation, which is why saddles are adjusted individually on the bridge.
+  </Accordion>
+</AccordionGroup>
+
+## Related tools
+
+<CardGroup cols={2}>
+  <Card title="Note to Frequency Calculator" icon="wave-square" href="/tools/note-frequency-calculator">
+    Convert notes to frequencies for any pitch.
+  </Card>
+
+  <Card title="Capo Key Finder" icon="guitar" href="/tools/capo-key">
+    Find the sounding key when using a capo.
+  </Card>
+
+  <Card title="Hz to Note Finder" icon="waveform-lines" href="/tools/hz-to-note">
+    Find the nearest note for any frequency.
+  </Card>
+
+  <Card title="Key Transposer" icon="arrows-left-right" href="/tools/transpose-key">
+    Move keys up or down by semitones.
+  </Card>
+</CardGroup>
+
+export const FretPosition = () => {
+  const [scaleLength, setScaleLength] = useState(650);
+  const [fretNumber, setFretNumber] = useState(12);
+
+  const result = useMemo(() => {
+    const sl = Number(scaleLength) || 0;
+    const n = Math.max(0, Math.floor(Number(fretNumber) || 0));
+    if (sl <= 0) return "0.00";
+    const dist = sl * (1 - Math.pow(2, -n / 12));
+    return dist.toFixed(2);
+  }, [scaleLength, fretNumber]);
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Scale length (mm)
+        <input
+          type="number"
+          min={1}
+          step={0.1}
+          value={scaleLength}
+          onChange={(e) => setScaleLength(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Fret number
+        <input
+          type="number"
+          min={0}
+          step={1}
+          value={fretNumber}
+          onChange={(e) => setFretNumber(e.target.value)}
+          style={{ font: "inherit", color: "inherit", background: "transparent", border: "1px solid rgba(127,127,127,.35)", borderRadius: 8, padding: 8 }}
+        />
+      </label>
+      <div style={{ fontSize: 22, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {result} mm
+      </div>
+      <div style={{ fontSize: 13, opacity: 0.7 }}>
+        Distance from nut to fret {fretNumber} on a {scaleLength} mm scale
+      </div>
+    </div>
+  );
+};

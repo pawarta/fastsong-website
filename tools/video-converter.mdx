@@ -19,6 +19,14 @@ A video converter changes a video file from one format to another. Different for
   Use the full tool on the FASTSONG website.
 </Card>
 
+## Try it
+
+<VideoConverter />
+
+<Note>
+  This widget extracts audio to WAV and can re-encode to WebM using your browser's MediaRecorder. Re-encoding support varies by browser. The full FASTSONG tool offers more format options on the server.
+</Note>
+
 ## How to use
 
 <Steps>
@@ -76,3 +84,213 @@ A video converter changes a video file from one format to another. Different for
   <Card title="Audio Speed Changer" icon="gauge" href="/tools/audio-speed-changer">
   </Card>
 </CardGroup>
+
+export const encodeWav = (audioBuffer) => {
+  const numOfChan = audioBuffer.numberOfChannels;
+  const length = audioBuffer.length * numOfChan * 2 + 44;
+  const buffer = new ArrayBuffer(length);
+  const view = new DataView(buffer);
+  const writeString = (v, off, str) => {
+    for (let i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i));
+  };
+  writeString(view, 0, "RIFF");
+  view.setUint32(4, 36 + audioBuffer.length * numOfChan * 2, true);
+  writeString(view, 8, "WAVE");
+  writeString(view, 12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numOfChan, true);
+  view.setUint32(24, audioBuffer.sampleRate, true);
+  view.setUint32(28, audioBuffer.sampleRate * 2 * numOfChan, true);
+  view.setUint16(32, numOfChan * 2, true);
+  view.setUint16(34, 16, true);
+  writeString(view, 36, "data");
+  view.setUint32(40, audioBuffer.length * numOfChan * 2, true);
+  const interleaved = new Float32Array(audioBuffer.length * numOfChan);
+  for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
+    interleaved.set(audioBuffer.getChannelData(i), i * audioBuffer.length);
+  }
+  let off = 44;
+  for (let i = 0; i < interleaved.length; i++) {
+    let s = Math.max(-1, Math.min(1, interleaved[i]));
+    s = s < 0 ? s * 0x8000 : s * 0x7fff;
+    view.setInt16(off, s, true);
+    off += 2;
+  }
+  return new Blob([view], { type: "audio/wav" });
+};
+
+export const VideoConverter = () => {
+  const [file, setFile] = useState(null);
+  const [status, setStatus] = useState("Upload a video to extract audio or re-encode.");
+  const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState("audio");
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [videoUrl, setVideoUrl] = useState(null);
+  const audioCtxRef = useRef(null);
+  const videoRef = useRef(null);
+
+  const initCtx = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+  };
+
+  const handleFile = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setFile(f);
+    setAudioUrl(null);
+    setVideoUrl(null);
+    setStatus(`Loaded ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB). Choose a mode.`);
+  };
+
+  const extractAudio = async () => {
+    if (!file) return;
+    setBusy(true);
+    setStatus("Extracting audio track...");
+    initCtx();
+    const arrayBuffer = await file.arrayBuffer();
+    try {
+      const decoded = await audioCtxRef.current.decodeAudioData(arrayBuffer.slice(0));
+      const blob = encodeWav(decoded);
+      const url = URL.createObjectURL(blob);
+      setAudioUrl(url);
+      setStatus(`Audio extracted (${decoded.duration.toFixed(1)} s).`);
+    } catch (err) {
+      setStatus("Could not extract audio. The file may not have a decodable audio track.");
+    }
+    setBusy(false);
+  };
+
+  const reencode = async () => {
+    if (!file) return;
+    setBusy(true);
+    setStatus("Re-encoding to WebM via MediaRecorder...");
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.src = URL.createObjectURL(file);
+    await new Promise((res) => { video.onloadedmetadata = () => res(); });
+    video.currentTime = 0;
+    await video.play();
+    const stream = video.captureStream ? video.captureStream() : (video.mozCaptureStream ? video.mozCaptureStream() : null);
+    if (!stream) {
+      setStatus("captureStream not supported in this browser.");
+      setBusy(false);
+      return;
+    }
+    const recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
+    const chunks = [];
+    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      setVideoUrl(url);
+      setStatus("Re-encoded to WebM.");
+      setBusy(false);
+      video.pause();
+      URL.revokeObjectURL(video.src);
+    };
+    recorder.start();
+    const duration = video.duration || 5;
+    setTimeout(() => { recorder.stop(); }, Math.min(duration * 1000, 30000));
+  };
+
+  const process = () => {
+    if (mode === "audio") extractAudio();
+    else reencode();
+  };
+
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 12 }}>
+      <label style={{ display: "grid", gap: 6, fontSize: 14 }}>
+        Video file
+        <input type="file" accept="video/*" onChange={handleFile} style={{ font: "inherit", color: "inherit" }} />
+      </label>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {[
+          { key: "audio", label: "Extract Audio (WAV)" },
+          { key: "video", label: "Re-encode (WebM)" },
+        ].map((opt) => (
+          <button
+            key={opt.key}
+            type="button"
+            onClick={() => setMode(opt.key)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: mode === opt.key ? "#0d6efd" : "transparent",
+              color: mode === opt.key ? "#fff" : "inherit",
+              font: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={process}
+        disabled={busy || !file}
+        style={{
+          padding: "8px 16px",
+          borderRadius: 8,
+          border: "1px solid rgba(127,127,127,.35)",
+          background: !busy && file ? "#0d6efd" : "rgba(127,127,127,.12)",
+          color: !busy && file ? "#fff" : "inherit",
+          font: "inherit",
+          cursor: !busy && file ? "pointer" : "not-allowed",
+        }}
+      >
+        {busy ? "Processing..." : "Process"}
+      </button>
+      {audioUrl && (
+        <div style={{ display: "grid", gap: 8 }}>
+          <audio controls src={audioUrl} style={{ width: "100%" }} />
+          <a
+            download={file ? `${file.name.replace(/\.[^/.]+$/, "")}.wav` : "audio.wav"}
+            href={audioUrl}
+            style={{
+              padding: "8px 16px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: "#0d6efd",
+              color: "#fff",
+              font: "inherit",
+              textDecoration: "none",
+              display: "inline-block",
+            }}
+          >
+            Download WAV
+          </a>
+        </div>
+      )}
+      {videoUrl && (
+        <div style={{ display: "grid", gap: 8 }}>
+          <video controls src={videoUrl} style={{ width: "100%", maxHeight: 240 }} />
+          <a
+            download={file ? `${file.name.replace(/\.[^/.]+$/, "")}.webm` : "output.webm"}
+            href={videoUrl}
+            style={{
+              padding: "8px 16px",
+              borderRadius: 8,
+              border: "1px solid rgba(127,127,127,.35)",
+              background: "#0d6efd",
+              color: "#fff",
+              font: "inherit",
+              textDecoration: "none",
+              display: "inline-block",
+            }}
+          >
+            Download WebM
+          </a>
+        </div>
+      )}
+      <div style={{ fontSize: 13, opacity: 0.8 }}>{status}</div>
+    </div>
+  );
+};
