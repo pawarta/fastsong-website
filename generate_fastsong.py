@@ -1,6 +1,8 @@
 from datetime import date
 from pathlib import Path
 from textwrap import dedent
+from build_mdx_docs import build_mdx_docs
+build_mdx_docs()
 import json
 import re
 
