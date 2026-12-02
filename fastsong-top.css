@@ -125,6 +125,9 @@ img.nav-logo {
   object-fit: cover;
   border-radius: 50%;
 }
+/* Tampilkan hanya 1 logo (light & dark memakai gambar yang sama) */
+img.nav-logo:first-of-type { display: block !important; }
+img.nav-logo ~ img.nav-logo { display: none !important; }
 @media (max-width: 1024px) {
   img.nav-logo { height: 2rem !important; width: 2rem !important; }
 }
