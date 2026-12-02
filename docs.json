@@ -8,10 +8,11 @@
     "dark": "#0a58ca"
   },
   "logo": {
-    "light": "/images/fastsong-logo-main.jpeg",
-    "dark": "/images/fastsong-logo-main.jpeg"
+    "light": "/images/fastsong-logo.png",
+    "dark": "/images/fastsong-logo.png",
+    "href": "/"
   },
-  "favicon": "/images/fastsong-logo-main.jpeg",
+  "favicon": "/images/fastsong-logo.png",
   "appearance": {
     "default": "system",
     "strict": false
