@@ -11,6 +11,8 @@ keywords:
   - "break timer"
 ---
 
+import { PartnerLinks } from "/snippets/partner-links.jsx";
+
 {/* repo sync */}
 
 The FASTSONG Practice Timer helps you structure music practice into focused work intervals and short breaks. This Pomodoro-style approach prevents fatigue and keeps your sessions productive. You can set custom work and break durations, start the countdown, and hear an audible beep when each phase ends.
@@ -90,6 +92,10 @@ The FASTSONG Practice Timer helps you structure music practice into focused work
     Set a single countdown to any target time.
   </Card>
 </CardGroup>
+
+## Partner sites
+
+<PartnerLinks />
 
 export const PracticeTimer = () => {
   const [workMin, setWorkMin] = useState(25);
