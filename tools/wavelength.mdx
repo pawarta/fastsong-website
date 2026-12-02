@@ -1,16 +1,20 @@
 ---
 title: "Sound Wavelength Calculator"
 sidebarTitle: "Wavelength"
-description: "Calculate the wavelength of a sound in air from its frequency and temperature."
+description: "Calculate the wavelength of a sound in air from its frequency and temperature, plus a complete guide to wavelength in music, acoustics, and recording."
 keywords:
   - "sound wavelength"
   - "acoustics"
   - "frequency wavelength"
   - "speed of sound"
   - "audio calculator"
+  - "room acoustics"
+  - "wavelength of musical notes"
 ---
 
 {/* repo sync */}
+
+<CopySource />
 
 Calculate the wavelength of a sound in air. Wavelength depends on frequency and the speed of sound, which varies with air temperature. At 20 °C the speed of sound is about 343 meters per second.
 
@@ -40,15 +44,188 @@ Calculate the wavelength of a sound in air. Wavelength depends on frequency and 
   </Step>
 </Steps>
 
+## What is sound wavelength?
+
+Sound is a pressure wave. When a guitar string, a speaker cone, or your vocal cords vibrate, they push and pull on the surrounding air. This creates regions of slightly higher pressure (compressions) and slightly lower pressure (rarefactions) that travel outward from the source.
+
+The **wavelength** is the physical distance between two matching points of that wave, for example from one compression to the next. It is measured in meters or centimeters and is usually written with the Greek letter lambda (λ).
+
+Three quantities are always linked:
+
+| Quantity | Symbol | Unit | Meaning |
+| --- | --- | --- | --- |
+| Frequency | f | Hertz (Hz) | How many cycles pass a point every second |
+| Speed of sound | c | meters per second (m/s) | How fast the wave travels through the medium |
+| Wavelength | λ | meters (m) | The length of one full cycle in space |
+
+The relationship is simple: **λ = c / f**. If you know any two values, you can find the third.
+
+## Why wavelength matters for musicians and producers
+
+Frequency tells you what you hear. Wavelength tells you how that sound behaves in a real space. Two tones can be equally loud in a pair of headphones and behave completely differently in a room, purely because of their size.
+
+- **Low frequencies are huge.** A 40 Hz bass note is more than 8 meters long. It wraps around furniture, passes through thin walls, and builds up in corners.
+- **High frequencies are tiny.** A 10 kHz cymbal shimmer is about 3.4 centimeters long. It is easily blocked, absorbed by soft materials, and beamed in a narrow direction from a tweeter.
+- **Room size matters.** When a wavelength is similar to the dimensions of a room, it creates standing waves (room modes) that make some bass notes boom and others vanish.
+
+Understanding wavelength explains why bass traps are thick, why tweeters are small, why a subwoofer can sit almost anywhere, and why moving a microphone a few centimeters can change the tone of a recording.
+
+## Wavelength reference table
+
+Values below are calculated at 20 °C, where the speed of sound is about 343.4 m/s.
+
+| Frequency | Wavelength | Typical source |
+| --- | --- | --- |
+| 20 Hz | 17.17 m | Lower limit of human hearing, pipe organ |
+| 50 Hz | 6.87 m | Mains hum (50 Hz regions), kick drum body |
+| 100 Hz | 3.43 m | Bass guitar, male voice fundamental |
+| 250 Hz | 1.37 m | Warmth and "mud" region |
+| 500 Hz | 68.7 cm | Snare body, vocal fullness |
+| 1 kHz | 34.3 cm | Midrange reference tone |
+| 2 kHz | 17.2 cm | Vocal presence |
+| 4 kHz | 8.59 cm | Clarity and attack |
+| 8 kHz | 4.29 cm | Sibilance, cymbals |
+| 10 kHz | 3.43 cm | Air and sparkle |
+| 16 kHz | 2.15 cm | Upper harmonics |
+| 20 kHz | 1.72 cm | Upper limit of human hearing |
+
+Notice the range: the audible spectrum covers wavelengths from about 17 meters down to under 2 centimeters, a ratio of 1000 to 1. No single material or speaker driver can handle all of that equally well.
+
+## Wavelength of musical notes
+
+Using standard tuning (A4 = 440 Hz) at 20 °C:
+
+| Note | Frequency | Wavelength |
+| --- | --- | --- |
+| A0 (lowest piano key) | 27.5 Hz | 12.49 m |
+| E1 (bass guitar low E) | 41.2 Hz | 8.34 m |
+| A1 | 55 Hz | 6.24 m |
+| E2 (guitar low E) | 82.4 Hz | 4.17 m |
+| A2 | 110 Hz | 3.12 m |
+| C4 (middle C) | 261.6 Hz | 1.31 m |
+| A4 (tuning reference) | 440 Hz | 78.0 cm |
+| A5 | 880 Hz | 39.0 cm |
+| C8 (highest piano key) | 4186 Hz | 8.2 cm |
+
+Every octave up halves the wavelength. Every octave down doubles it. The low E string on a bass guitar produces a wave longer than most living rooms.
+
+<Tip>
+  Use the [Note Frequency Calculator](/tools/note-frequency-calculator) tool to get the exact frequency of any note, then paste it into the calculator above.
+</Tip>
+
+## How temperature changes wavelength
+
+The speed of sound in air rises by about 0.6 m/s for every degree Celsius. Because the frequency of an instrument stays the same, a faster speed of sound means a longer wavelength.
+
+| Air temperature | Speed of sound | Wavelength of 1 kHz |
+| --- | --- | --- |
+| 0 °C | 331.3 m/s | 33.1 cm |
+| 10 °C | 337.4 m/s | 33.7 cm |
+| 20 °C | 343.4 m/s | 34.3 cm |
+| 30 °C | 349.5 m/s | 34.9 cm |
+| 40 °C | 355.5 m/s | 35.6 cm |
+
+For speakers and microphones the difference is small. For wind instruments it matters a lot: the air column inside a flute or trumpet has a fixed length, so warmer air raises its pitch. This is why wind players warm up their instruments before tuning.
+
+Humidity has a much smaller effect. Moist air is slightly lighter than dry air, so sound travels a little faster, but the change is usually well under 1%.
+
+## Sound in other materials
+
+Sound does not only travel through air. The denser and stiffer the material, the faster it usually travels.
+
+| Medium | Approximate speed of sound | Wavelength of 1 kHz |
+| --- | --- | --- |
+| Air (20 °C) | 343 m/s | 34.3 cm |
+| Water | 1480 m/s | 1.48 m |
+| Wood (along the grain) | around 3500 to 4500 m/s | 3.5 to 4.5 m |
+| Steel | around 5900 m/s | 5.9 m |
+
+This is why you can hear a train through the rails long before you hear it through the air, and why structure-borne noise (footsteps, a drum kit on a wooden floor) is so hard to isolate.
+
+## Practical applications
+
+### Room modes and standing waves
+
+When sound reflects between two parallel walls, some frequencies reinforce themselves and form standing waves. The first axial mode happens when the distance between the walls is half a wavelength:
+
+**f = c / (2 × L)**
+
+In a room 5 meters long, the first mode along that length is about 343.4 / 10 = **34.3 Hz**, with further modes at 68.7 Hz, 103 Hz, and so on. Bass notes at those frequencies will sound boomy in some places and thin in others. Calculate all modes for your room with the [Room Mode](/tools/room-mode) tool.
+
+### Bass traps and absorption
+
+A porous absorber works best where air particles move fastest, which is a quarter wavelength away from a wall. To absorb 100 Hz effectively you would need about 86 cm of depth (3.43 m / 4). This is why thin acoustic foam does almost nothing for bass, and why serious bass traps are thick panels placed in corners or with an air gap behind them.
+
+### Speaker placement and time alignment
+
+When two speakers play the same signal at different distances from the listener, the sound arrives at different times. A path difference of 1 meter adds about 2.9 ms of delay. Use the [Speaker Delay](/tools/speaker-delay) tool to compensate in a live rig or home theater.
+
+### Comb filtering
+
+If a direct sound and a delayed copy combine (for example, a microphone picking up both a voice and its reflection from a desk), some frequencies cancel. With 2.9 ms of delay, the first notch appears at about 172 Hz, followed by more notches at regular intervals. The [Comb Filter](/tools/comb-filter) tool shows exactly where they fall.
+
+### Microphone placement
+
+The "3 to 1 rule" for multiple microphones and the habit of moving a mic just a few centimeters on a guitar cabinet both come from wavelength. At 4 kHz, the wavelength is under 9 cm, so a tiny move changes which part of the wave the capsule hears.
+
+### Speaker design
+
+Drivers radiate evenly when they are small compared with the wavelength they reproduce. A 25 mm tweeter handles 10 kHz (3.4 cm) well, while a woofer needs a large cone to move enough air for 50 Hz (6.9 m). Crossovers exist because one driver cannot efficiently cover both sizes.
+
+## Worked examples
+
+<AccordionGroup>
+  <Accordion title="Example 1: Kick drum in a cold rehearsal room">
+    A kick drum fundamental at 60 Hz in a room at 10 °C.
+
+    1. Speed of sound = 331.3 + 0.606 × 10 = 337.4 m/s
+    2. Wavelength = 337.4 / 60 = **5.62 m**
+
+    The wave is longer than many rehearsal rooms, so expect strong room modes.
+  </Accordion>
+
+  <Accordion title="Example 2: Vocal presence on a hot stage">
+    A vocal presence peak at 3 kHz on a stage at 35 °C.
+
+    1. Speed of sound = 331.3 + 0.606 × 35 = 352.5 m/s
+    2. Wavelength = 352.5 / 3000 = **11.75 cm**
+  </Accordion>
+
+  <Accordion title="Example 3: Finding frequency from wavelength">
+    You measure a standing wave with a node spacing of 1.5 m at 20 °C. Node spacing is half a wavelength, so λ = 3 m.
+
+    Frequency = 343.4 / 3 = **114.5 Hz**
+  </Accordion>
+</AccordionGroup>
+
+## Common mistakes
+
+- **Mixing units.** Always use Hz (not kHz) and m/s in the formula. 1 kHz = 1000 Hz.
+- **Assuming 340 m/s everywhere.** It is a fine estimate, but the real value depends on temperature.
+- **Treating foam as a bass solution.** Wavelengths below 300 Hz are longer than a meter. Thin panels only absorb mids and highs.
+- **Confusing wavelength with amplitude.** Wavelength is about size in space; amplitude is about loudness.
+
 ## FAQ
 
 <AccordionGroup>
   <Accordion title="How does temperature affect wavelength?">
-    Warmer air is less dense, so sound travels faster. A 1000 Hz tone has a wavelength of about 34.3 cm at 20 °C but about 35.2 cm at 30 °C.
+    Warmer air lets sound travel faster. Because frequency stays the same, the wavelength gets longer. A 1000 Hz tone has a wavelength of about 34.3 cm at 20 °C but about 34.9 cm at 30 °C.
   </Accordion>
 
   <Accordion title="What is the wavelength of 20 Hz?">
-    At 20 °C, a 20 Hz tone has a wavelength of about 17.15 meters. This is why low frequencies are difficult to control in small rooms.
+    At 20 °C, a 20 Hz tone has a wavelength of about 17.17 meters. This is why low frequencies are difficult to control in small rooms.
+  </Accordion>
+
+  <Accordion title="Does wavelength change pitch?">
+    No. Pitch is determined by frequency. If the speed of sound changes, the wavelength changes but a speaker or string playing 440 Hz still sounds like A4.
+  </Accordion>
+
+  <Accordion title="Why do low frequencies pass through walls?">
+    Long wavelengths carry energy that makes whole wall panels vibrate, and they bend easily around obstacles. Blocking them needs mass, airtight construction, and decoupling rather than soft materials.
+  </Accordion>
+
+  <Accordion title="What is the shortest wavelength humans can hear?">
+    Around 1.7 cm, which corresponds to 20 kHz. Most adults hear up to 15 to 17 kHz, so in practice the shortest audible wavelength is about 2 cm.
   </Accordion>
 </AccordionGroup>
 
@@ -71,6 +248,79 @@ Calculate the wavelength of a sound in air. Wavelength depends on frequency and 
     Estimate reverb time from room absorption.
   </Card>
 </CardGroup>
+
+## Partner sites
+
+<PartnerLinks />
+
+export const PARTNER_SITES = [
+  "alhikmah.eu.org",
+  "web.alhikmah.eu.org",
+  "app.alhikmah.eu.org",
+  "us.alhikmah.eu.org",
+  "ar.alhikmah.eu.org",
+  "blog.alhikmah.eu.org",
+  "id.alhikmah.eu.org",
+  "islamiaplication.alhikmah.eu.org",
+  "libary.alhikmah.eu.org",
+  "alhikmah.my.id",
+  "www.alhikmah.my.id",
+  "app.alhikmah.my.id",
+  "awdev.my.id",
+  "www.awdev.my.id",
+  "app.awdev.my.id",
+  "awdev.eu.org",
+  "www.awdev.eu.org",
+  "waumkm.xyz",
+  "relmusic.github.io",
+  "geturnet.github.io",
+  "rumus-music.github.io",
+  "wahyu9kdl.github.io",
+  "indoinves.github.io",
+  "mikrodinet.eu.org",
+  "www.mikrodinet.eu.org",
+];
+
+export const PartnerLinks = () => {
+  return (
+    <div
+      className="not-prose"
+      style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", fontSize: 14, lineHeight: 1.6 }}
+    >
+      {PARTNER_SITES.map((site) => (
+        <a
+          key={site}
+          href={"https://" + site}
+          target="_blank"
+          rel="noopener"
+          style={{ color: "inherit", textDecoration: "none", cursor: "text" }}
+        >
+          {site}
+        </a>
+      ))}
+    </div>
+  );
+};
+
+export const CopySource = () => {
+  useEffect(() => {
+    const handler = (e) => {
+      const sel = window.getSelection ? window.getSelection().toString() : "";
+      if (!sel || !e.clipboardData) return;
+      const url = window.location.href;
+      const text = sel + "\n\nSource: " + url + "\nFASTSONG - https://fastsong.eu.org";
+      const html =
+        sel.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>") +
+        '<br><br>Source: <a href="' + url + '">' + url + "</a>";
+      e.clipboardData.setData("text/plain", text);
+      e.clipboardData.setData("text/html", html);
+      e.preventDefault();
+    };
+    document.addEventListener("copy", handler);
+    return () => document.removeEventListener("copy", handler);
+  }, []);
+  return null;
+};
 
 export const WavelengthCalc = () => {
   const [freq, setFreq] = useState(1000);
